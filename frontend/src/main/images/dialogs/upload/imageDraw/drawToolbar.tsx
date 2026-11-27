@@ -4,12 +4,16 @@ import CropSquareIcon from '@mui/icons-material/CropSquare';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
+import GestureIcon from '@mui/icons-material/Gesture';
 import UndoIcon from '@mui/icons-material/Undo';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { InkColor } from '../imageOverlay/overlayBase';
 import Row from '../imageOverlay/toolbarRow';
 import { actionButtonSx, twoColumnsSx } from '../imageOverlay/toolbarStyles';
 import { MIN_STROKE_WIDTH, ShapeOverlay, SHAPES, ShapeType } from './shapeOverlays';
+import { StrokeOverlay } from './strokeOverlays';
+
+export type Drawing = ShapeOverlay | StrokeOverlay;
 
 const SHAPE_ICONS: Record<ShapeType, React.ReactElement> = {
     rect: <CropSquareIcon />,
@@ -18,25 +22,70 @@ const SHAPE_ICONS: Record<ShapeType, React.ReactElement> = {
     line: <HorizontalRuleIcon />,
 };
 
+const STROKE_LABEL = 'Strich';
+
+const drawingLabel = (drawing: Drawing) => (drawing.kind === 'stroke' ? STROKE_LABEL : SHAPES[drawing.shape].label);
+
 // Numbered per type, so two arrows can be told apart in the list.
-const chipLabels = (drawings: ShapeOverlay[]) => {
-    const counts = new Map<ShapeType, number>();
+const chipLabels = (drawings: Drawing[]) => {
+    const counts = new Map<string, number>();
     return drawings.map((drawing) => {
-        const count = (counts.get(drawing.shape) ?? 0) + 1;
-        counts.set(drawing.shape, count);
-        return `${SHAPES[drawing.shape].label} ${count}`;
+        const label = drawingLabel(drawing);
+        const count = (counts.get(label) ?? 0) + 1;
+        counts.set(label, count);
+        return `${label} ${count}`;
     });
 };
 
-interface DrawToolbarProps {
-    drawings: ShapeOverlay[];
+const InkRows: React.FC<{
+    color: InkColor;
+    strokeWidth: number;
     maxStrokeWidth: number;
-    selected: ShapeOverlay | null;
+    label: string;
+    onChange: (ink: { color: InkColor; strokeWidth: number }) => void;
+}> = ({ color, strokeWidth, maxStrokeWidth, label, onChange }) => (
+    <>
+        <Row label="Farbe">
+            <ToggleButtonGroup
+                value={color}
+                exclusive
+                size="small"
+                fullWidth
+                aria-label={`${label}: Farbe`}
+                onChange={(_, next: InkColor | null) => next && onChange({ color: next, strokeWidth })}
+                sx={{ bgcolor: 'background.paper' }}
+            >
+                <ToggleButton value="black">Schwarz</ToggleButton>
+                <ToggleButton value="white">Weiß</ToggleButton>
+            </ToggleButtonGroup>
+        </Row>
+        <Row label="Linie">
+            <Slider
+                value={strokeWidth}
+                min={MIN_STROKE_WIDTH}
+                max={Math.max(maxStrokeWidth, strokeWidth)}
+                onChange={(_, next) => onChange({ color, strokeWidth: next as number })}
+                aria-label={`${label}: Linienstärke`}
+                sx={{ mx: 1 }}
+            />
+        </Row>
+    </>
+);
+
+const panelSx = { mt: 2, p: 1, pt: 0.5, border: 2, borderColor: 'primary.main', borderRadius: 1 };
+
+interface DrawToolbarProps {
+    drawings: Drawing[];
+    maxStrokeWidth: number;
+    selected: Drawing | null;
     disabled: boolean;
+    pen: { active: boolean; color: InkColor; strokeWidth: number };
+    onTogglePen: () => void;
+    onPenChange: (ink: { color: InkColor; strokeWidth: number }) => void;
     onAddShape: (shape: ShapeType) => void;
     onUndo: () => void;
     onSelect: (id: string) => void;
-    onChange: (drawing: ShapeOverlay) => void;
+    onChange: (drawing: Drawing) => void;
     onDelete: (id: string) => void;
 }
 
@@ -45,6 +94,9 @@ const DrawToolbar: React.FC<DrawToolbarProps> = ({
     maxStrokeWidth,
     selected,
     disabled,
+    pen,
+    onTogglePen,
+    onPenChange,
     onAddShape,
     onUndo,
     onSelect,
@@ -68,12 +120,32 @@ const DrawToolbar: React.FC<DrawToolbarProps> = ({
                         {SHAPES[shape].label}
                     </Button>
                 ))}
-            </Box>
-            <Box sx={{ ...twoColumnsSx, gridTemplateColumns: '1fr' }}>
+                <Button
+                    startIcon={<GestureIcon />}
+                    variant={pen.active ? 'contained' : 'text'}
+                    sx={pen.active ? undefined : actionButtonSx}
+                    onClick={onTogglePen}
+                    disabled={disabled}
+                    aria-pressed={pen.active}
+                >
+                    Stift
+                </Button>
                 <Button startIcon={<UndoIcon />} sx={actionButtonSx} onClick={onUndo} disabled={disabled || drawings.length === 0}>
                     Rückgängig
                 </Button>
             </Box>
+
+            {pen.active && (
+                <Box role="group" aria-label="Stift" sx={panelSx}>
+                    <Typography variant="overline" sx={{ color: 'primary.main', px: 1 }}>
+                        Stift
+                    </Typography>
+                    <Typography variant="body2" sx={{ px: 1, color: 'text.secondary' }}>
+                        Zeichne mit dem Finger oder der Maus auf das Foto.
+                    </Typography>
+                    <InkRows color={pen.color} strokeWidth={pen.strokeWidth} maxStrokeWidth={maxStrokeWidth} label="Stift" onChange={onPenChange} />
+                </Box>
+            )}
 
             {drawings.length > 0 && (
                 <Row label="Formen">
@@ -93,46 +165,25 @@ const DrawToolbar: React.FC<DrawToolbarProps> = ({
                 </Row>
             )}
 
-            {drawings.length > 0 && !selected && (
+            {drawings.length > 0 && !selected && !pen.active && (
                 <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
                     Tippe auf eine Form, um sie zu bearbeiten.
                 </Typography>
             )}
 
-            {selected && (
-                <Box
-                    role="group"
-                    aria-label="Ausgewählte Form"
-                    sx={{ mt: 2, p: 1, pt: 0.5, border: 2, borderColor: 'primary.main', borderRadius: 1 }}
-                >
+            {selected && !pen.active && (
+                <Box role="group" aria-label="Ausgewählte Form" sx={panelSx}>
                     <Typography variant="overline" sx={{ color: 'primary.main', px: 1 }}>
                         Ausgewählte Form
                     </Typography>
-                    <Row label="Farbe">
-                        <ToggleButtonGroup
-                            value={selected.color}
-                            exclusive
-                            size="small"
-                            fullWidth
-                            aria-label="Linienfarbe"
-                            onChange={(_, color: InkColor | null) => color && onChange({ ...selected, color })}
-                            sx={{ bgcolor: 'background.paper' }}
-                        >
-                            <ToggleButton value="black">Schwarz</ToggleButton>
-                            <ToggleButton value="white">Weiß</ToggleButton>
-                        </ToggleButtonGroup>
-                    </Row>
-                    {/* Dragging the handles has no keyboard equivalent, these do the same. */}
-                    <Row label="Linie">
-                        <Slider
-                            value={selected.strokeWidth}
-                            min={MIN_STROKE_WIDTH}
-                            max={Math.max(maxStrokeWidth, selected.strokeWidth)}
-                            onChange={(_, strokeWidth) => onChange({ ...selected, strokeWidth: strokeWidth as number })}
-                            aria-label="Linienstärke"
-                            sx={{ mx: 1 }}
-                        />
-                    </Row>
+                    <InkRows
+                        color={selected.color}
+                        strokeWidth={selected.strokeWidth}
+                        maxStrokeWidth={maxStrokeWidth}
+                        label="Form"
+                        onChange={(ink) => onChange({ ...selected, ...ink })}
+                    />
+                    {/* Dragging the handles has no keyboard equivalent, this does the same. */}
                     <Row label="Drehung">
                         <Slider
                             value={selected.rotation}

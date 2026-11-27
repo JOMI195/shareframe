@@ -13,6 +13,8 @@ import OverlayEditor from './overlayEditor';
 import { exportStageToBlob } from './exportImage';
 import { useLoadedImage } from './useLoadedImage';
 import { Overlay, OverlayKind, scaleOverlays } from './overlays';
+import { InkColor } from './overlayBase';
+import { defaultStrokeWidth } from '../imageDraw/shapeOverlays';
 
 export interface OverlayToolProps {
     epaper: boolean;
@@ -38,8 +40,16 @@ export interface OverlayToolbarApi {
     remove: (id: string) => void;
 }
 
+export interface OverlayToolPen {
+    color: InkColor;
+    // null follows the photo's size
+    strokeWidth: number | null;
+    toOverlay: (path: number[], strokeWidth: number) => Overlay | null;
+}
+
 interface Props extends OverlayToolProps {
     editableKinds: OverlayKind[];
+    pen?: OverlayToolPen | null;
     label: string;
     hint: string;
     renderToolbar: (api: OverlayToolbarApi) => React.ReactNode;
@@ -59,6 +69,7 @@ const OverlayTool: React.FC<Props> = ({
     editableKinds,
     label,
     hint,
+    pen = null,
     renderToolbar,
 }) => {
     const dispatch = useAppDispatch();
@@ -103,6 +114,18 @@ const OverlayTool: React.FC<Props> = ({
         setSelectedId(null);
     };
 
+    const penStrokeWidth = pen && image ? pen.strokeWidth ?? defaultStrokeWidth(image.height) : 0;
+    const editorPen = pen && image
+        ? {
+            color: pen.color,
+            strokeWidth: penStrokeWidth,
+            onStroke: (path: number[]) => {
+                const overlay = pen.toOverlay(path, penStrokeWidth);
+                if (overlay) add(overlay);
+            },
+        }
+        : null;
+
     useEffect(() => {
         if (!exportRequested || !ready || exportingRef.current) return;
         exportingRef.current = true;
@@ -142,6 +165,7 @@ const OverlayTool: React.FC<Props> = ({
                                 onChange={update}
                                 onDelete={remove}
                                 stageRef={stageRef}
+                                pen={editorPen}
                             />
                         ) : (
                             <FrameAspectBox />

@@ -1,7 +1,7 @@
 import { canvasBackground } from '@/common/utils/canvas/canvasBackground';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Konva from 'konva';
-import { Image as KonvaImage, Layer, Rect, Stage, Transformer } from 'react-konva';
+import { Image as KonvaImage, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
 import { Box as MuiBox } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { useTheme } from '@mui/material/styles';
@@ -11,6 +11,9 @@ import OverlayText from '../imageText/overlayText';
 import { TEXT_TRANSFORMER } from '../imageText/textOverlays';
 import OverlayShape from '../imageDraw/overlayShape';
 import { shapeTransformer } from '../imageDraw/shapeOverlays';
+import OverlayStroke from '../imageDraw/overlayStroke';
+import { STROKE_STYLE, STROKE_TRANSFORMER } from '../imageDraw/strokeOverlays';
+import { PenSettings, usePenDrawing } from '../imageDraw/usePenDrawing';
 import { boxCenter, fitsSafeArea } from './geometry';
 import { Overlay, OverlayKind } from './overlays';
 
@@ -28,6 +31,8 @@ const transformerFor = (overlay: Overlay | undefined) => {
     switch (overlay?.kind) {
         case 'shape':
             return shapeTransformer(overlay.shape);
+        case 'stroke':
+            return STROKE_TRANSFORMER;
         default:
             return TEXT_TRANSFORMER;
     }
@@ -81,6 +86,8 @@ interface OverlayEditorProps {
     stageRef: React.RefObject<Konva.Stage | null>;
     label: string;
     hint: string;
+    // While set, dragging on the photo draws instead of moving overlays.
+    pen?: PenSettings | null;
 }
 
 const OverlayEditor: React.FC<OverlayEditorProps> = ({
@@ -95,6 +102,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
     stageRef,
     label,
     hint,
+    pen = null,
 }) => {
     const theme = useTheme();
     const containerRef = useRef<HTMLDivElement>(null);
@@ -120,7 +128,8 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
         }
     }, []);
 
-    const selected = overlays.find((overlay) => overlay.id === selectedId && editableKinds.includes(overlay.kind));
+    const isEditable = (overlay: Overlay) => !pen && editableKinds.includes(overlay.kind);
+    const selected = overlays.find((overlay) => overlay.id === selectedId && isEditable(overlay));
 
     useEffect(() => {
         const transformer = transformerRef.current;
@@ -133,6 +142,8 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
 
     const scale = displayWidth / image.width;
     const safe = useMemo(() => safeArea(image.width, image.height), [image]);
+
+    const { lineRef: penLineRef, start: startPen, move: movePen } = usePenDrawing(pen, stageRef, safe, image.height);
 
     const activeAnchor = useCallback(() => transformerRef.current?.getActiveAnchor() ?? '', []);
 
@@ -152,7 +163,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
     };
 
     const deselectOnEmpty = (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
-        if (e.target === e.target.getStage()) onSelect(null);
+        if (!pen && e.target === e.target.getStage()) onSelect(null);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -174,7 +185,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
         const common = {
             safe,
             scale,
-            editable: editableKinds.includes(overlay.kind),
+            editable: isEditable(overlay),
             activeAnchor,
             onSelect,
             registerNode,
@@ -184,6 +195,8 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
                 return <OverlayText key={overlay.id} overlay={overlay} onChange={onChange} {...common} />;
             case 'shape':
                 return <OverlayShape key={overlay.id} overlay={overlay} onChange={onChange} {...common} />;
+            case 'stroke':
+                return <OverlayStroke key={overlay.id} overlay={overlay} onChange={onChange} {...common} />;
         }
     };
 
@@ -224,11 +237,23 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
                     scaleY={scale}
                     onMouseDown={deselectOnEmpty}
                     onTouchStart={deselectOnEmpty}
+                    onPointerDown={pen ? startPen : undefined}
+                    onPointerMove={pen ? movePen : undefined}
                 >
                     <Layer>
                         <KonvaImage image={image} name={PHOTO} visible={!backdrop} listening={false} />
                         <Passepartout image={image} safe={safe} />
                         {overlays.map(renderOverlay)}
+                        {pen && (
+                            <Line
+                                ref={penLineRef}
+                                stroke={pen.color}
+                                strokeWidth={pen.strokeWidth}
+                                listening={false}
+                                name={EDITOR_ONLY}
+                                {...STROKE_STYLE}
+                            />
+                        )}
                         <Transformer
                             ref={transformerRef}
                             {...transformerFor(selected)}

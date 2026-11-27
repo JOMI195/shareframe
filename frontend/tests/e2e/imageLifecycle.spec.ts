@@ -177,6 +177,25 @@ test.describe('photo lifecycle', () => {
       expect(dragged.box.y).toBeGreaterThanOrEqual(dragged.safe.y - 1);
     });
 
+    await test.step('draw with the pen', async () => {
+      const canvas = page.getByLabel('Zeichen-Editor').locator('canvas');
+      const { safe } = await selectedOverlayState(page);
+      await page.getByRole('button', { name: 'Stift' }).click();
+
+      // Starts in the passepartout, so the line has to be pulled inside.
+      await dragOnCanvas(page, canvas, { x: 2, y: safe.y + safe.height / 2 }, { x: safe.x + safe.width / 2, y: safe.y + safe.height - 1 });
+
+      const strokeChip = page.getByRole('group', { name: 'Formen' }).getByRole('button', { name: 'Strich 1' });
+      await expect(strokeChip).toBeVisible();
+      await page.getByRole('button', { name: 'Stift' }).click();
+      await expect(page.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'false');
+      await strokeChip.click();
+
+      const stroke = await selectedOverlayState(page);
+      expect(stroke.box.x).toBeGreaterThanOrEqual(stroke.safe.x - 1);
+      expect(stroke.box.y + stroke.box.height).toBeLessThanOrEqual(stroke.safe.y + stroke.safe.height + 1);
+    });
+
     await test.step('preview', async () => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await expect.poll(() => isEpaperImage(page.getByRole('img', { name: 'E-Paper-Vorschau von upload-fixture.jpg' }))).toBe(true);

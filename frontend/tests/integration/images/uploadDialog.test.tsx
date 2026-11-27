@@ -690,6 +690,33 @@ describe('UploadDialog draw step', () => {
     expect(screen.getByRole('button', { name: 'Rückgängig' })).toBeDisabled();
   });
 
+  it('switches to the pen and back to editing a shape', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    expect(screen.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Stift' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ausgewählte Form' })).not.toBeInTheDocument();
+
+    await user.click(within(shapes()).getByRole('button', { name: 'Rechteck 1' }));
+
+    expect(screen.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('group', { name: 'Ausgewählte Form' })).toBeInTheDocument();
+  });
+
+  it('keeps the pen colour for the next strokes', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    await user.click(within(screen.getByRole('group', { name: 'Stift' })).getByRole('button', { name: 'Weiß' }));
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    expect(within(screen.getByRole('group', { name: 'Stift' })).getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('keeps texts and shapes in their own tool', async () => {
     const { user } = await goToText();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));

@@ -32,6 +32,8 @@ const ARROW_HEAD_RATIO = 3;
 const CASCADE_STEPS = 4;
 const CASCADE_RATIO = 0.08;
 export const MIN_STROKE_WIDTH = 1;
+// Thin lines are hard to hit with a finger, so their hit area has a minimum on-screen width.
+export const MIN_HIT_PX = 24;
 
 export const isStraight = (shape: ShapeType) => shape === 'arrow' || shape === 'line';
 
