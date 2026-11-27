@@ -9,6 +9,8 @@ import type { Box } from 'konva/lib/shapes/Transformer';
 import { Bounds, passepartoutShade, safeArea } from '../passepartout';
 import OverlayText from '../imageText/overlayText';
 import { TEXT_TRANSFORMER } from '../imageText/textOverlays';
+import OverlayShape from '../imageDraw/overlayShape';
+import { shapeTransformer } from '../imageDraw/shapeOverlays';
 import { boxCenter, fitsSafeArea } from './geometry';
 import { Overlay, OverlayKind } from './overlays';
 
@@ -22,9 +24,17 @@ const ARROW_KEYS: Record<string, { x: number; y: number }> = {
 };
 export const PHOTO = 'photo';
 
-const TRANSFORMERS: Record<OverlayKind, { enabledAnchors: string[]; keepRatio: boolean }> = {
-    text: TEXT_TRANSFORMER,
+const transformerFor = (overlay: Overlay | undefined) => {
+    switch (overlay?.kind) {
+        case 'shape':
+            return shapeTransformer(overlay.shape);
+        default:
+            return TEXT_TRANSFORMER;
+    }
 };
+
+// Lines are as thin as their stroke, so only shrinking below the minimum is refused.
+const tooSmall = (next: number, previous: number) => Math.abs(next) < MIN_BOX_SIZE && Math.abs(next) < Math.abs(previous);
 
 export interface OverlayNodeProps<T extends Overlay> {
     overlay: T;
@@ -128,7 +138,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
 
     // Shrinking stays possible, so an overlay that already overflows can be fixed.
     const boundBox = (oldBox: Box, newBox: Box) => {
-        if (Math.abs(newBox.width) < MIN_BOX_SIZE || Math.abs(newBox.height) < MIN_BOX_SIZE) return oldBox;
+        if (tooSmall(newBox.width, oldBox.width) || tooSmall(newBox.height, oldBox.height)) return oldBox;
         const center = boxCenter(newBox);
         const fits = fitsSafeArea(
             { x: center.x / scale, y: center.y / scale },
@@ -172,6 +182,8 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
         switch (overlay.kind) {
             case 'text':
                 return <OverlayText key={overlay.id} overlay={overlay} onChange={onChange} {...common} />;
+            case 'shape':
+                return <OverlayShape key={overlay.id} overlay={overlay} onChange={onChange} {...common} />;
         }
     };
 
@@ -219,7 +231,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
                         {overlays.map(renderOverlay)}
                         <Transformer
                             ref={transformerRef}
-                            {...(selected ? TRANSFORMERS[selected.kind] : TEXT_TRANSFORMER)}
+                            {...transformerFor(selected)}
                             flipEnabled={false}
                             rotationSnaps={[0, 90, 180, 270]}
                             anchorSize={14}

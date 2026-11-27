@@ -3,7 +3,7 @@ import { expect, test } from '../support/e2e/fixtures';
 import { boxOf } from '../support/e2e/layout';
 import { FIXTURE, enterSelectionMode, photoCount, runSpeedDialAction } from '../support/e2e/photos';
 
-const tab = (page: Page, name: 'Zuschnitt' | 'Anpassen' | 'Text') => page.getByRole('tab', { name });
+const tab = (page: Page, name: 'Zuschnitt' | 'Anpassen' | 'Text' | 'Zeichnen') => page.getByRole('tab', { name });
 
 const openWithPhoto = async (page: Page) => {
   await page.getByRole('button', { name: 'Foto hinzufügen' }).click();
@@ -132,9 +132,20 @@ test.describe('upload dialog on a phone', () => {
       await expect(page.getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
     });
 
-    await test.step('a text added earlier is burned in from the crop tool', async () => {
+    await test.step('all four tools fit next to each other', async () => {
+      for (const name of ['Zuschnitt', 'Anpassen', 'Text', 'Zeichnen'] as const) {
+        await expect(tab(page, name)).toBeInViewport({ ratio: 1 });
+      }
+      const tablist = page.getByRole('tablist', { name: 'Werkzeuge' });
+      expect(await tablist.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    });
+
+    await test.step('a text and a shape added earlier are burned in from the crop tool', async () => {
       await tab(page, 'Text').click();
       await page.getByRole('button', { name: 'Text hinzufügen' }).click();
+      await tab(page, 'Zeichnen').click();
+      await page.getByRole('button', { name: 'Pfeil hinzufügen' }).click();
+      await expect(page.getByRole('group', { name: 'Formen' }).getByRole('button')).toHaveCount(1);
       await tab(page, 'Zuschnitt').click();
       await page.getByRole('button', { name: 'Weiter zur Vorschau' }).click();
 

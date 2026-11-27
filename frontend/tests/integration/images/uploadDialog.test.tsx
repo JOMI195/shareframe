@@ -46,7 +46,7 @@ vi.mock('@/main/images/dialogs/upload/imageCropping/cropper/utils', async (impor
 }));
 
 // jsdom has no layout either, so the konva stage never mounts and there is nothing to export.
-vi.mock('@/main/images/dialogs/upload/imageText/useLoadedImage', () => import('@tests/mocks/loadedImage'));
+vi.mock('@/main/images/dialogs/upload/imageOverlay/useLoadedImage', () => import('@tests/mocks/loadedImage'));
 vi.mock('@/main/images/dialogs/upload/imageOverlay/exportImage', () => ({
   exportStageToBlob: vi.fn(async () => new Blob(['with-text'], { type: 'image/jpeg' })),
 }));
@@ -76,7 +76,10 @@ vi.mock('@/store/entities/images/images.actions', async (importOriginal) => {
 });
 
 // The text step is lazy and pulls in konva, which on a busy run takes longer than a findBy wait.
-beforeAll(() => import('@/main/images/dialogs/upload/imageText/imageText'));
+beforeAll(() => Promise.all([
+  import('@/main/images/dialogs/upload/imageText/imageText'),
+  import('@/main/images/dialogs/upload/imageDraw/imageDraw'),
+]));
 
 const photo = (name: string, lastModified = 1) =>
   new File(['x'.repeat(64)], name, { type: 'image/jpeg', lastModified });
@@ -228,7 +231,7 @@ const goToCropping = async (photos = [photo('urlaub.jpg')]) => {
   return view;
 };
 
-const tab = (name: 'Zuschnitt' | 'Anpassen' | 'Text') => screen.getByRole('tab', { name });
+const tab = (name: 'Zuschnitt' | 'Anpassen' | 'Text' | 'Zeichnen') => screen.getByRole('tab', { name });
 
 const adjustOpen = () => screen.findByRole('slider', { name: 'Kontrast' });
 
@@ -246,6 +249,16 @@ const goToText = async (photos?: File[]) => {
   const view = await goToAdjust(photos);
   await view.user.click(tab('Text'));
   await textOpen();
+  return view;
+};
+
+const drawOpen = () =>
+  waitFor(() => expect(screen.getByRole('button', { name: 'Rechteck hinzufügen' })).toBeEnabled());
+
+const goToDraw = async (photos?: File[]) => {
+  const view = await goToAdjust(photos);
+  await view.user.click(tab('Zeichnen'));
+  await drawOpen();
   return view;
 };
 
@@ -623,6 +636,87 @@ describe('UploadDialog text step', () => {
     await user.click(tab('Text'));
 
     expect(await screen.findByRole('button', { name: 'Bleibt' })).toBeInTheDocument();
+  });
+});
+
+describe('UploadDialog draw step', () => {
+  const shapes = () => screen.getByRole('group', { name: 'Formen' });
+
+  it('adds a shape and selects it for editing', async () => {
+    const { user } = await goToDraw();
+
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    expect(within(shapes()).getByRole('button', { name: 'Rechteck 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Ausgewählte Form' })).toBeInTheDocument();
+  });
+
+  it('numbers shapes of the same type', async () => {
+    const { user } = await goToDraw();
+
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Linie hinzufügen' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Pfeil 1', 'Pfeil 2', 'Linie 1']);
+  });
+
+  it('recolours the selected shape', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Ellipse hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Weiß' }));
+
+    expect(screen.getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('takes back the last shape', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Linie hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Rückgängig' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Rechteck 1']);
+  });
+
+  it('deletes the selected shape', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Form löschen' }));
+
+    expect(screen.queryByRole('group', { name: 'Formen' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rückgängig' })).toBeDisabled();
+  });
+
+  it('keeps texts and shapes in their own tool', async () => {
+    const { user } = await goToText();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+    await user.click(tab('Zeichnen'));
+    await drawOpen();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Pfeil 1']);
+
+    await user.click(tab('Text'));
+    await textOpen();
+
+    expect(within(screen.getByRole('group', { name: 'Texte' })).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Text']);
+  });
+});
+
+describe('UploadDialog draw export', () => {
+  beforeEach(acceptUploads);
+
+  it('burns in the shapes when the preview is opened from the draw tool', async () => {
+    const { user } = await goToDraw();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
+    await user.click(await screen.findByRole('button', { name: 'Hochladen' }));
+
+    expect(await (await uploadedFile()).text()).toBe('with-text');
   });
 });
 

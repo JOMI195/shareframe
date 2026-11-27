@@ -12,7 +12,6 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Theme } from '@mui/material/styles';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
 import EventIcon from '@mui/icons-material/Event';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -24,37 +23,11 @@ import WrapTextIcon from '@mui/icons-material/WrapText';
 import { ITextPreset } from '@/types';
 import DeletePresetDialog from './deletePresetDialog';
 import { InkColor } from '../imageOverlay/overlayBase';
+import Row from '../imageOverlay/toolbarRow';
+import { actionButtonSx, rowSx, twoColumnsSx } from '../imageOverlay/toolbarStyles';
 import { FONTS, MIN_FONT_SIZE, TextFont, TextOverlay } from './textOverlays';
 
 const CHIP_LABEL_MAX_LENGTH = 20;
-
-const rowSx = {
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-    borderRadius: 1,
-    bgcolor: (theme: Theme) => theme.palette.background.default,
-    px: 2,
-    py: 1,
-    mt: 1,
-    gap: 1,
-};
-
-const actionButtonSx = {
-    bgcolor: (theme: Theme) => theme.palette.background.default,
-    color: (theme: Theme) => theme.palette.text.primary,
-};
-
-const twoColumnsSx = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1 };
-
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-    <Box sx={rowSx}>
-        <Typography variant="body2" sx={{ width: 60, flexShrink: 0 }}>
-            {label}
-        </Typography>
-        {children}
-    </Box>
-);
 
 const chipLabel = (text: string) => {
     const firstLine = text.split('\n')[0].trim() || '…';

@@ -16,6 +16,16 @@ const textEditorState = (page: import('@playwright/test').Page) =>
     };
   });
 
+const selectedOverlayState = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const stage = (window as unknown as { Konva: typeof Konva }).Konva.stages[0];
+    const transformer = stage.findOne('Transformer') as Konva.Transformer;
+    return {
+      safe: stage.findOne('.safe-area')!.getClientRect(),
+      box: transformer.nodes()[0].getClientRect(),
+    };
+  });
+
 // The dialog scrolls smoothly when its content changes, so the canvas has to settle under the pointer first.
 const dragOnCanvas = async (
   page: import('@playwright/test').Page,
@@ -144,6 +154,27 @@ test.describe('photo lifecycle', () => {
       await expect.poll(async () => (await textEditorState(page)).text.width).toBeLessThan(wrapped.text.width);
       await selectedText.getByRole('button', { name: 'Automatisch umbrechen' }).click();
       await expect(selectedText.getByRole('button', { name: 'Automatisch umbrechen' })).toBeHidden();
+    });
+
+    await test.step('mark with shapes', async () => {
+      const shapes = page.getByRole('group', { name: 'Formen' });
+      await page.getByRole('tab', { name: 'Zeichnen' }).click();
+      const canvas = page.getByLabel('Zeichen-Editor').locator('canvas');
+
+      await page.getByRole('button', { name: 'Pfeil hinzufügen' }).click();
+      await page.getByRole('button', { name: 'Rechteck hinzufügen' }).click();
+      await expect(shapes.getByRole('button')).toHaveCount(2);
+      await page.getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(shapes.getByRole('button')).toHaveCount(1);
+      await shapes.getByRole('button', { name: 'Pfeil 1' }).click();
+
+      const start = await selectedOverlayState(page);
+      await dragOnCanvas(page, canvas, { x: start.box.x + start.box.width / 2, y: start.box.y + start.box.height / 2 }, { x: 1, y: 1 });
+
+      const dragged = await selectedOverlayState(page);
+      expect(dragged.box.x).toBeLessThan(start.box.x);
+      expect(dragged.box.x).toBeGreaterThanOrEqual(dragged.safe.x - 1);
+      expect(dragged.box.y).toBeGreaterThanOrEqual(dragged.safe.y - 1);
     });
 
     await test.step('preview', async () => {

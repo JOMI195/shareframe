@@ -1,0 +1,159 @@
+import React, { useEffect, useRef, useState } from 'react';
+import type Konva from 'konva';
+import { Alert } from '@mui/material';
+import { useAppDispatch } from '@/store';
+import { openImagesAlertSnackbar } from '@/store/ui/images/images.slice';
+import { useEpaperPreview } from '@/main/images/epaper/useEpaperPreview';
+import { BlobImage } from '../useBlobImage';
+import FrameAspectBox from '../frameAspectBox';
+import { FramedCanvas, ToolCanvas, ToolControls } from '../editorLayout';
+import { MAX_OUTPUT_SIDE } from '../outputSize';
+import { loadFonts } from '../imageText/fonts';
+import OverlayEditor from './overlayEditor';
+import { exportStageToBlob } from './exportImage';
+import { useLoadedImage } from './useLoadedImage';
+import { Overlay, OverlayKind, scaleOverlays } from './overlays';
+
+export interface OverlayToolProps {
+    epaper: boolean;
+    photo: BlobImage;
+    fileName: string;
+    overlays: Overlay[];
+    setOverlays: React.Dispatch<React.SetStateAction<Overlay[]>>;
+    // pixel width of the photo the overlays were placed on
+    overlaysWidth: number | null;
+    setOverlaysWidth: (width: number) => void;
+    exportRequested: boolean;
+    handleExportDone: (blob: Blob) => void;
+    handleExportFailed: () => void;
+}
+
+export interface OverlayToolbarApi {
+    image: HTMLImageElement | null;
+    ready: boolean;
+    selectedId: string | null;
+    select: (id: string | null) => void;
+    add: (overlay: Overlay) => void;
+    update: (overlay: Overlay) => void;
+    remove: (id: string) => void;
+}
+
+interface Props extends OverlayToolProps {
+    editableKinds: OverlayKind[];
+    label: string;
+    hint: string;
+    renderToolbar: (api: OverlayToolbarApi) => React.ReactNode;
+}
+
+const OverlayTool: React.FC<Props> = ({
+    epaper,
+    photo,
+    fileName,
+    overlays,
+    setOverlays,
+    overlaysWidth,
+    setOverlaysWidth,
+    exportRequested,
+    handleExportDone,
+    handleExportFailed,
+    editableKinds,
+    label,
+    hint,
+    renderToolbar,
+}) => {
+    const dispatch = useAppDispatch();
+    const stageRef = useRef<Konva.Stage>(null);
+    const { image, error } = useLoadedImage(photo.url);
+    const epaperUrl = useEpaperPreview(photo.blob, epaper);
+    const [fontsReady, setFontsReady] = useState(false);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const exportingRef = useRef(false);
+
+    // Texts are shown in every overlay tool, so their fonts must be there before the stage draws.
+    useEffect(() => {
+        let cancelled = false;
+        loadFonts().then(() => {
+            if (!cancelled) setFontsReady(true);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!image || overlaysWidth === image.width) return;
+        if (overlaysWidth !== null) {
+            setOverlays((prev) => scaleOverlays(prev, image.width / overlaysWidth));
+        }
+        setOverlaysWidth(image.width);
+    }, [image, overlaysWidth, setOverlays, setOverlaysWidth]);
+
+    const ready = image !== null && fontsReady && overlaysWidth === image.width;
+
+    const add = (overlay: Overlay) => {
+        setOverlays((prev) => [...prev, overlay]);
+        setSelectedId(overlay.id);
+    };
+
+    const update = (next: Overlay) =>
+        setOverlays((prev) => prev.map((overlay) => (overlay.id === next.id ? next : overlay)));
+
+    const remove = (id: string) => {
+        setOverlays((prev) => prev.filter((overlay) => overlay.id !== id));
+        setSelectedId(null);
+    };
+
+    useEffect(() => {
+        if (!exportRequested || !ready || exportingRef.current) return;
+        exportingRef.current = true;
+        // Overlays are vectors, so a zoomed-in crop must not cap their resolution at the crop's pixels.
+        exportStageToBlob(stageRef, Math.max(image.width, MAX_OUTPUT_SIDE))
+            .then(handleExportDone)
+            .catch((exportError) => {
+                dispatch(openImagesAlertSnackbar({
+                    message: exportError instanceof Error ? exportError.message : 'Bearbeitungen konnten nicht eingefügt werden',
+                    severity: 'error',
+                }));
+                handleExportFailed();
+            })
+            .finally(() => {
+                exportingRef.current = false;
+            });
+    }, [exportRequested, ready, image, dispatch, handleExportDone, handleExportFailed]);
+
+    return (
+        <>
+            <ToolCanvas>
+                {error && (
+                    <Alert severity="error">Das zugeschnittene Foto konnte nicht geladen werden.</Alert>
+                )}
+                {!error && (
+                    <FramedCanvas>
+                        {ready ? (
+                            <OverlayEditor
+                                image={image}
+                                backdrop={epaper && epaperUrl ? { url: epaperUrl, alt: `E-Paper-Vorschau von ${fileName}` } : null}
+                                overlays={overlays}
+                                editableKinds={editableKinds}
+                                label={label}
+                                hint={hint}
+                                selectedId={selectedId}
+                                onSelect={setSelectedId}
+                                onChange={update}
+                                onDelete={remove}
+                                stageRef={stageRef}
+                            />
+                        ) : (
+                            <FrameAspectBox />
+                        )}
+                    </FramedCanvas>
+                )}
+            </ToolCanvas>
+            <ToolControls>
+                {renderToolbar({ image, ready, selectedId, select: setSelectedId, add, update, remove })}
+            </ToolControls>
+        </>
+    );
+};
+
+export default OverlayTool;

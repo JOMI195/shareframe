@@ -41,6 +41,9 @@ import ThumbStrip from './thumbStrip'
 import ToolTabs, { Tool } from './toolTabs'
 
 const ImageText = lazy(() => import('./imageText/imageText'))
+const ImageDraw = lazy(() => import('./imageDraw/imageDraw'))
+
+const isOverlayTool = (tool: Tool) => tool === 'text' || tool === 'draw'
 
 const ZoomTransition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -257,30 +260,32 @@ const UploadDialog: React.FC = () => {
     }
     runBusy(async () => {
       const cropped = await ensureCropped()
-      if (next === 'text') await ensureAdjusted(cropped)
+      if (isOverlayTool(next)) await ensureAdjusted(cropped)
       setTool(next)
     })
   }
 
-  // Without overlays the photo needs no editor stage, so the preview skips the text tool.
+  // Without overlays the photo needs no editor stage, so the preview skips the overlay tools.
   const goToPreview = () => runBusy(async () => {
     const adjusted = await ensureAdjusted(await ensureCropped())
     if (overlays.length === 0) {
       replaceFinalImage(adjusted)
       setPreviewing(true)
     } else {
-      setTool('text')
+      if (!isOverlayTool(tool)) setTool('text')
       setExportRequested(true)
     }
   })
 
-  const handleTextDone = useCallback((blob: Blob) => {
+  const handleExportDone = useCallback((blob: Blob) => {
     replaceFinalImage(blob)
     setExportRequested(false)
     setPreviewing(true)
   }, [replaceFinalImage])
 
   const handleExportFailed = useCallback(() => setExportRequested(false), [])
+
+  const OverlayToolTab = tool === 'draw' ? ImageDraw : ImageText
 
   const handleBackToEdit = () => {
     replaceFinalImage(null)
@@ -482,10 +487,10 @@ const UploadDialog: React.FC = () => {
                   setAdjustment={setAdjustment}
                 />
               )}
-              {tool === 'text' && adjustedImage && (
+              {isOverlayTool(tool) && adjustedImage && (
                 <Suspense fallback={<ToolCanvas><CircularProgress /></ToolCanvas>}>
-                  <ImageText
-                    key={adjustedImage.url}
+                  <OverlayToolTab
+                    key={`${tool}-${adjustedImage.url}`}
                     epaper={epaper}
                     photo={adjustedImage}
                     fileName={currentImage.file.name}
@@ -494,7 +499,7 @@ const UploadDialog: React.FC = () => {
                     overlaysWidth={overlaysWidth}
                     setOverlaysWidth={setOverlaysWidth}
                     exportRequested={exportRequested}
-                    handleTextDone={handleTextDone}
+                    handleExportDone={handleExportDone}
                     handleExportFailed={handleExportFailed}
                   />
                 </Suspense>

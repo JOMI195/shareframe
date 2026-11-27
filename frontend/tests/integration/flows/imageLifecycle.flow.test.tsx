@@ -29,7 +29,7 @@ vi.mock('@/main/images/dialogs/upload/imageCropping/cropper/utils', async (impor
   getCroppedImg: vi.fn(async () => new Blob(['cropped'], { type: 'image/jpeg' })),
 }));
 
-vi.mock('@/main/images/dialogs/upload/imageText/useLoadedImage', () => import('@tests/mocks/loadedImage'));
+vi.mock('@/main/images/dialogs/upload/imageOverlay/useLoadedImage', () => import('@tests/mocks/loadedImage'));
 
 // The dialogs are lazy; warming their modules keeps the first open within the default find timeout.
 await Promise.all([
