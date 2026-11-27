@@ -23,7 +23,8 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import WrapTextIcon from '@mui/icons-material/WrapText';
 import { ITextPreset } from '@/types';
 import DeletePresetDialog from './deletePresetDialog';
-import { FONTS, MIN_FONT_SIZE, TextColor, TextFont, TextOverlay } from './textOverlays';
+import { InkColor } from '../imageOverlay/overlayBase';
+import { FONTS, MIN_FONT_SIZE, TextFont, TextOverlay } from './textOverlays';
 
 const CHIP_LABEL_MAX_LENGTH = 20;
 
@@ -177,7 +178,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({
                             size="small"
                             fullWidth
                             aria-label="Textfarbe"
-                            onChange={(_, color: TextColor | null) => color && onChange({ ...selected, color })}
+                            onChange={(_, color: InkColor | null) => color && onChange({ ...selected, color })}
                             sx={{ bgcolor: 'background.paper' }}
                         >
                             <ToggleButton value="black">Schwarz</ToggleButton>

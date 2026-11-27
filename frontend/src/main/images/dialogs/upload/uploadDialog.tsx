@@ -31,7 +31,7 @@ import { Adjustment, NEUTRAL_ADJUSTMENT, isNeutral } from './imageAdjust/adjust'
 import { adjustImage } from './imageAdjust/adjustImage'
 import ImagePreview from './imagePreview/imagePreview'
 import { useBlobImage } from './useBlobImage'
-import type { TextOverlay } from './imageText/textOverlays'
+import type { Overlay } from './imageOverlay/overlays'
 import EpaperToggle, { EpaperView } from '@/main/images/epaper/epaperToggle'
 import { maxFilesOnce, useUploadQueue } from './useUploadQueue'
 import { usePhotoPicker } from './usePhotoPicker'
@@ -107,7 +107,7 @@ const UploadDialog: React.FC = () => {
   const [adjustment, setAdjustment] = useState<Adjustment>(NEUTRAL_ADJUSTMENT)
   const [adjustedImage, replaceAdjustedImage] = useBlobImage()
   const [adjustedKey, setAdjustedKey] = useState<string | null>(null)
-  const [textOverlays, setTextOverlays] = useState<TextOverlay[]>([])
+  const [overlays, setOverlays] = useState<Overlay[]>([])
   const [overlaysWidth, setOverlaysWidth] = useState<number | null>(null)
   const [finalImage, replaceFinalImage] = useBlobImage()
   const [epaperView, setEpaperView] = useState<EpaperView>('original')
@@ -130,7 +130,7 @@ const UploadDialog: React.FC = () => {
     setAdjustment(NEUTRAL_ADJUSTMENT)
     replaceAdjustedImage(null)
     setAdjustedKey(null)
-    setTextOverlays([])
+    setOverlays([])
     setOverlaysWidth(null)
     replaceFinalImage(null)
     setEpaperView('original')
@@ -262,10 +262,10 @@ const UploadDialog: React.FC = () => {
     })
   }
 
-  // Without texts the photo needs no editor stage, so the preview skips the text tool.
+  // Without overlays the photo needs no editor stage, so the preview skips the text tool.
   const goToPreview = () => runBusy(async () => {
     const adjusted = await ensureAdjusted(await ensureCropped())
-    if (textOverlays.length === 0) {
+    if (overlays.length === 0) {
       replaceFinalImage(adjusted)
       setPreviewing(true)
     } else {
@@ -489,8 +489,8 @@ const UploadDialog: React.FC = () => {
                     epaper={epaper}
                     photo={adjustedImage}
                     fileName={currentImage.file.name}
-                    overlays={textOverlays}
-                    setOverlays={setTextOverlays}
+                    overlays={overlays}
+                    setOverlays={setOverlays}
                     overlaysWidth={overlaysWidth}
                     setOverlaysWidth={setOverlaysWidth}
                     exportRequested={exportRequested}

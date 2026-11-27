@@ -2,26 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   applyTransform,
   applyWidthTransform,
-  boxCenter,
-  clampCenter,
   createDateOverlay,
   createTextOverlay,
   DEFAULT_TEXT,
-  fitsSafeArea,
   maxWrapWidth,
-  oppositeColor,
   overlayFromPreset,
   overlayToPreset,
-  rotatedHalfExtents,
-  scaleOverlays,
   wrapWidth,
 } from '@/main/images/dialogs/upload/imageText/textOverlays';
+import { scaleOverlays } from '@/main/images/dialogs/upload/imageOverlay/overlays';
 
 describe('createTextOverlay', () => {
   it('starts as the default text in the image center', () => {
     const overlay = createTextOverlay(800, 480, 0);
 
-    expect(overlay).toMatchObject({ text: DEFAULT_TEXT, color: 'black', background: false, x: 400, y: 240, rotation: 0, fontSize: 60, width: null });
+    expect(overlay).toMatchObject({ kind: 'text', text: DEFAULT_TEXT, color: 'black', background: false, x: 400, y: 240, rotation: 0, fontSize: 60, width: null });
   });
 
   it('scales the font with the image height', () => {
@@ -104,40 +99,8 @@ describe('scaleOverlays', () => {
   });
 });
 
-describe('safe area', () => {
+describe('wrapping', () => {
   const safe = { x: 50, y: 20, width: 700, height: 440 };
-  const size = { width: 200, height: 100 };
-
-  it('swaps the extents of a quarter turn', () => {
-    const half = rotatedHalfExtents(size, 90);
-
-    expect(half.x).toBeCloseTo(50);
-    expect(half.y).toBeCloseTo(100);
-  });
-
-  it('keeps a text inside the safe area untouched', () => {
-    expect(clampCenter({ x: 400, y: 240 }, size, 0, safe)).toEqual({ x: 400, y: 240 });
-  });
-
-  it('pushes a text out of the passepartout', () => {
-    expect(clampCenter({ x: 0, y: 480 }, size, 0, safe)).toEqual({ x: 150, y: 410 });
-  });
-
-  it('uses the turned size of a rotated text', () => {
-    const center = clampCenter({ x: 0, y: 0 }, size, 90, safe);
-
-    expect(center.x).toBeCloseTo(100);
-    expect(center.y).toBeCloseTo(120);
-  });
-
-  it('centers a text that is larger than the safe area', () => {
-    expect(clampCenter({ x: 0, y: 0 }, { width: 900, height: 100 }, 0, safe).x).toBe(400);
-  });
-
-  it('tells whether a text fits', () => {
-    expect(fitsSafeArea({ x: 400, y: 240 }, size, 0, safe)).toBe(true);
-    expect(fitsSafeArea({ x: 100, y: 240 }, size, 0, safe)).toBe(false);
-  });
 
   it('allows the full safe width for straight text', () => {
     expect(maxWrapWidth(0, safe)).toBeCloseTo(700);
@@ -151,20 +114,6 @@ describe('safe area', () => {
     expect(wrapWidth(overlay, 1000, safe)).toBeCloseTo(700);
     expect(wrapWidth({ ...overlay, width: 250 }, 300, safe)).toBe(250);
     expect(wrapWidth({ ...overlay, width: 900 }, 1000, safe)).toBeCloseTo(700);
-  });
-
-  it('finds the center of a rotated transformer box', () => {
-    const center = boxCenter({ x: 100, y: 100, width: 200, height: 100, rotation: Math.PI / 2 });
-
-    expect(center.x).toBeCloseTo(50);
-    expect(center.y).toBeCloseTo(200);
-  });
-});
-
-describe('oppositeColor', () => {
-  it('puts the background in the other color of the text', () => {
-    expect(oppositeColor('black')).toBe('white');
-    expect(oppositeColor('white')).toBe('black');
   });
 });
 

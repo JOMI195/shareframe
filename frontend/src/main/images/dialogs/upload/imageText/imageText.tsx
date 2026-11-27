@@ -9,20 +9,21 @@ import { BlobImage } from '../useBlobImage';
 import FrameAspectBox from '../frameAspectBox';
 import { FramedCanvas, ToolCanvas, ToolControls } from '../editorLayout';
 import { useEpaperPreview } from '@/main/images/epaper/useEpaperPreview';
-import TextEditor from './textEditor';
+import OverlayEditor from '../imageOverlay/overlayEditor';
 import TextToolbar from './textToolbar';
-import { exportStageToBlob } from './exportImage';
+import { exportStageToBlob } from '../imageOverlay/exportImage';
 import { MAX_OUTPUT_SIDE } from '../outputSize';
 import { loadFonts } from './fonts';
 import { useLoadedImage } from './useLoadedImage';
-import { createDateOverlay, createTextOverlay, MIN_FONT_SIZE, overlayFromPreset, overlayToPreset, scaleOverlays, TextOverlay } from './textOverlays';
+import { Overlay, scaleOverlays } from '../imageOverlay/overlays';
+import { createDateOverlay, createTextOverlay, MIN_FONT_SIZE, overlayFromPreset, overlayToPreset, TextOverlay } from './textOverlays';
 
 interface ImageTextProps {
     epaper: boolean;
     photo: BlobImage;
     fileName: string;
-    overlays: TextOverlay[];
-    setOverlays: React.Dispatch<React.SetStateAction<TextOverlay[]>>;
+    overlays: Overlay[];
+    setOverlays: React.Dispatch<React.SetStateAction<Overlay[]>>;
     // pixel width of the photo the overlays were placed on
     overlaysWidth: number | null;
     setOverlaysWidth: (width: number) => void;
@@ -75,14 +76,15 @@ const ImageText: React.FC<ImageTextProps> = ({
     }, [image, overlaysWidth, setOverlays, setOverlaysWidth]);
 
     const ready = image !== null && fontsReady && overlaysWidth === image.width;
-    const selected = overlays.find((overlay) => overlay.id === selectedId) ?? null;
+    const texts = overlays.filter((overlay): overlay is TextOverlay => overlay.kind === 'text');
+    const selected = texts.find((overlay) => overlay.id === selectedId) ?? null;
 
-    const addOverlay = (overlay: TextOverlay) => {
+    const addOverlay = (overlay: Overlay) => {
         setOverlays((prev) => [...prev, overlay]);
         setSelectedId(overlay.id);
     };
 
-    const updateOverlay = (next: TextOverlay) =>
+    const updateOverlay = (next: Overlay) =>
         setOverlays((prev) => prev.map((overlay) => (overlay.id === next.id ? next : overlay)));
 
     const deleteOverlay = (id: string) => {
@@ -117,10 +119,13 @@ const ImageText: React.FC<ImageTextProps> = ({
                 {!error && (
                     <FramedCanvas>
                         {ready ? (
-                            <TextEditor
+                            <OverlayEditor
                                 image={image}
                                 backdrop={epaper && epaperUrl ? { url: epaperUrl, alt: `E-Paper-Vorschau von ${fileName}` } : null}
                                 overlays={overlays}
+                                editableKinds={['text']}
+                                label="Text-Editor"
+                                hint="Pfeiltasten verschieben den ausgewählten Text, mit Umschalt in größeren Schritten. Entf löscht ihn."
                                 selectedId={selectedId}
                                 onSelect={setSelectedId}
                                 onChange={updateOverlay}
@@ -135,12 +140,12 @@ const ImageText: React.FC<ImageTextProps> = ({
             </ToolCanvas>
             <ToolControls>
                 <TextToolbar
-                    overlays={overlays}
+                    overlays={texts}
                     maxFontSize={image ? Math.round(image.height / 2) : MIN_FONT_SIZE}
                     selected={selected}
                     disabled={!ready}
-                    onAddText={() => image && addOverlay(createTextOverlay(image.width, image.height, overlays.length))}
-                    onAddDate={() => image && addOverlay(createDateOverlay(image.width, image.height, overlays.length))}
+                    onAddText={() => image && addOverlay(createTextOverlay(image.width, image.height, texts.length))}
+                    onAddDate={() => image && addOverlay(createDateOverlay(image.width, image.height, texts.length))}
                     onSelect={setSelectedId}
                     onChange={updateOverlay}
                     onDelete={deleteOverlay}

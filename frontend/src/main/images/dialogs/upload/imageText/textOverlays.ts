@@ -1,11 +1,13 @@
 import { formatDateNumeric } from '@/common/utils/date/date';
 import { ITextPresetDraft } from '@/types';
 import { Bounds } from '../passepartout';
+import { clamp, EPSILON, normalizeRotation, toRadians } from '../imageOverlay/geometry';
+import { InkColor, nextOverlayId } from '../imageOverlay/overlayBase';
 
-export type TextColor = 'black' | 'white';
 export type TextFont = 'sans' | 'serif' | 'handwritten';
 
 export interface TextOverlay {
+    kind: 'text';
     id: string;
     text: string;
     // center of the text in cropped-image pixels
@@ -13,23 +15,13 @@ export interface TextOverlay {
     y: number;
     rotation: number;
     fontSize: number;
-    color: TextColor;
+    color: InkColor;
     // box behind the text in the opposite color
     background: boolean;
     font: TextFont;
     bold: boolean;
     // manual line width in cropped-image pixels, null wraps only at the passepartout
     width: number | null;
-}
-
-export interface Point {
-    x: number;
-    y: number;
-}
-
-export interface Size {
-    width: number;
-    height: number;
 }
 
 export const DEFAULT_TEXT = 'Text';
@@ -46,7 +38,13 @@ const BACKGROUND_PADDING_RATIO = 0.2;
 const BACKGROUND_RADIUS_RATIO = 0.15;
 const CASCADE_STEPS = 4;
 
-let idCounter = 0;
+// Side handles change the line width instead of stretching the glyphs.
+export const WIDTH_ANCHORS = ['middle-left', 'middle-right'];
+
+export const TEXT_TRANSFORMER = {
+    enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right', ...WIDTH_ANCHORS],
+    keepRatio: true,
+};
 
 // Each new text lands slightly offset so stacked ones stay distinguishable.
 export const createTextOverlay = (
@@ -58,7 +56,8 @@ export const createTextOverlay = (
     const fontSize = Math.max(MIN_FONT_SIZE, Math.round(imageHeight * FONT_SIZE_RATIO));
     const offset = (existingCount % CASCADE_STEPS) * fontSize * 0.75;
     return {
-        id: `text-${Date.now()}-${++idCounter}`,
+        kind: 'text',
+        id: nextOverlayId('text'),
         text,
         x: imageWidth / 2 + offset,
         y: imageHeight / 2 + offset,
@@ -87,15 +86,13 @@ export const applyTransform = (
     width: overlay.width === null ? null : Math.round(overlay.width * transform.scale),
 });
 
-// A new crop changes the photo's pixel size; the frame aspect is fixed, so one factor fits both axes.
-export const scaleOverlays = (overlays: TextOverlay[], factor: number): TextOverlay[] =>
-    overlays.map((overlay) => ({
-        ...overlay,
-        x: overlay.x * factor,
-        y: overlay.y * factor,
-        fontSize: Math.max(MIN_FONT_SIZE, Math.round(overlay.fontSize * factor)),
-        width: overlay.width === null ? null : Math.round(overlay.width * factor),
-    }));
+export const scaleTextOverlay = (overlay: TextOverlay, factor: number): TextOverlay => ({
+    ...overlay,
+    x: overlay.x * factor,
+    y: overlay.y * factor,
+    fontSize: Math.max(MIN_FONT_SIZE, Math.round(overlay.fontSize * factor)),
+    width: overlay.width === null ? null : Math.round(overlay.width * factor),
+});
 
 export const applyWidthTransform = (
     overlay: TextOverlay,
@@ -106,13 +103,6 @@ export const applyWidthTransform = (
     y: transform.y,
     width: Math.max(overlay.fontSize, Math.round(transform.width)),
 });
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-const normalizeRotation = (rotation: number) => {
-    const turned = ((rotation % 360) + 360) % 360;
-    return turned > 180 ? turned - 360 : turned;
-};
 
 export const overlayToPreset = (overlay: TextOverlay, imageWidth: number, imageHeight: number): ITextPresetDraft => ({
     text: overlay.text,
@@ -128,7 +118,8 @@ export const overlayToPreset = (overlay: TextOverlay, imageWidth: number, imageH
 });
 
 export const overlayFromPreset = (preset: ITextPresetDraft, imageWidth: number, imageHeight: number): TextOverlay => ({
-    id: `text-${Date.now()}-${++idCounter}`,
+    kind: 'text',
+    id: nextOverlayId('text'),
     text: preset.text,
     x: preset.x * imageWidth,
     y: preset.y * imageHeight,
@@ -141,46 +132,9 @@ export const overlayFromPreset = (preset: ITextPresetDraft, imageWidth: number, 
     width: preset.width === null ? null : preset.width * imageWidth,
 });
 
-export const oppositeColor = (color: TextColor): TextColor => (color === 'black' ? 'white' : 'black');
-
 export const backgroundPadding = (fontSize: number) => fontSize * BACKGROUND_PADDING_RATIO;
 
 export const backgroundRadius = (fontSize: number) => fontSize * BACKGROUND_RADIUS_RATIO;
-
-const EPSILON = 1e-6;
-
-const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-
-export const rotatedHalfExtents = (size: Size, rotation: number): Point => {
-    const cos = Math.abs(Math.cos(toRadians(rotation)));
-    const sin = Math.abs(Math.sin(toRadians(rotation)));
-    return {
-        x: (size.width * cos + size.height * sin) / 2,
-        y: (size.width * sin + size.height * cos) / 2,
-    };
-};
-
-// Too large for the safe area means centered, so the overflow is even on both sides.
-const clampAxis = (value: number, half: number, start: number, length: number) =>
-    half * 2 >= length ? start + length / 2 : clamp(value, start + half, start + length - half);
-
-export const clampCenter = (center: Point, size: Size, rotation: number, safe: Bounds): Point => {
-    const half = rotatedHalfExtents(size, rotation);
-    return {
-        x: clampAxis(center.x, half.x, safe.x, safe.width),
-        y: clampAxis(center.y, half.y, safe.y, safe.height),
-    };
-};
-
-export const fitsSafeArea = (center: Point, size: Size, rotation: number, safe: Bounds) => {
-    const half = rotatedHalfExtents(size, rotation);
-    return (
-        center.x - half.x >= safe.x - EPSILON &&
-        center.x + half.x <= safe.x + safe.width + EPSILON &&
-        center.y - half.y >= safe.y - EPSILON &&
-        center.y + half.y <= safe.y + safe.height + EPSILON
-    );
-};
 
 // Longest line that still fits the safe area at this rotation, ignoring the text height.
 export const maxWrapWidth = (rotation: number, safe: Bounds) => {
@@ -194,9 +148,3 @@ export const maxWrapWidth = (rotation: number, safe: Bounds) => {
 
 export const wrapWidth = (overlay: TextOverlay, naturalWidth: number, safe: Bounds) =>
     Math.min(naturalWidth, overlay.width ?? Infinity, maxWrapWidth(overlay.rotation, safe));
-
-// Konva hands transformer boxes as top-left corner plus rotation in radians.
-export const boxCenter = (box: { x: number; y: number; width: number; height: number; rotation: number }): Point => ({
-    x: box.x + (box.width / 2) * Math.cos(box.rotation) - (box.height / 2) * Math.sin(box.rotation),
-    y: box.y + (box.width / 2) * Math.sin(box.rotation) + (box.height / 2) * Math.cos(box.rotation),
-});

@@ -10,7 +10,7 @@ import { apiUrl } from '@tests/mocks/apiUrl';
 import { server } from '@tests/mocks/server';
 import { uploadImage } from '@/store/entities/images/images.actions';
 import type { ITextPreset } from '@/types';
-import { exportStageToBlob } from '@/main/images/dialogs/upload/imageText/exportImage';
+import { exportStageToBlob } from '@/main/images/dialogs/upload/imageOverlay/exportImage';
 import { renderEpaper } from '@/main/images/epaper/renderEpaper';
 import { pixelsToBlob } from '@/common/utils/canvas/pixels';
 import { adjustImage } from '@/main/images/dialogs/upload/imageAdjust/adjustImage';
@@ -47,7 +47,7 @@ vi.mock('@/main/images/dialogs/upload/imageCropping/cropper/utils', async (impor
 
 // jsdom has no layout either, so the konva stage never mounts and there is nothing to export.
 vi.mock('@/main/images/dialogs/upload/imageText/useLoadedImage', () => import('@tests/mocks/loadedImage'));
-vi.mock('@/main/images/dialogs/upload/imageText/exportImage', () => ({
+vi.mock('@/main/images/dialogs/upload/imageOverlay/exportImage', () => ({
   exportStageToBlob: vi.fn(async () => new Blob(['with-text'], { type: 'image/jpeg' })),
 }));
 
