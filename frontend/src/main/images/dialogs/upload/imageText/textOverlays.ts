@@ -1,8 +1,8 @@
 import { formatDateNumeric } from '@/common/utils/date/date';
-import { ITextPresetDraft } from '@/types';
+import { IOverlayPresetDraft } from '@/types';
 import { Bounds } from '../passepartout';
-import { clamp, EPSILON, normalizeRotation, toRadians } from '../imageOverlay/geometry';
-import { InkColor, nextOverlayId } from '../imageOverlay/overlayBase';
+import { clamp, EPSILON, toRadians } from '../imageOverlay/geometry';
+import { fromPresetPlacement, InkColor, nextOverlayId, toPresetPlacement } from '../imageOverlay/overlayBase';
 
 export type TextFont = 'sans' | 'serif' | 'handwritten';
 
@@ -104,32 +104,31 @@ export const applyWidthTransform = (
     width: Math.max(overlay.fontSize, Math.round(transform.width)),
 });
 
-export const overlayToPreset = (overlay: TextOverlay, imageWidth: number, imageHeight: number): ITextPresetDraft => ({
-    text: overlay.text,
-    x: clamp(overlay.x / imageWidth, 0, 1),
-    y: clamp(overlay.y / imageHeight, 0, 1),
-    rotation: normalizeRotation(overlay.rotation),
-    font_size: Math.min(1, overlay.fontSize / imageHeight),
-    color: overlay.color,
-    background: overlay.background,
-    font: overlay.font,
-    bold: overlay.bold,
-    width: overlay.width === null ? null : clamp(overlay.width / imageWidth, 0, 1),
+type TextPresetDraft = Extract<IOverlayPresetDraft, { kind: 'text' }>;
+
+export const textToPreset = (overlay: TextOverlay, imageWidth: number, imageHeight: number): TextPresetDraft => ({
+    kind: 'text',
+    ...toPresetPlacement(overlay, imageWidth, imageHeight),
+    data: {
+        text: overlay.text,
+        font_size: Math.min(1, overlay.fontSize / imageHeight),
+        background: overlay.background,
+        font: overlay.font,
+        bold: overlay.bold,
+        width: overlay.width === null ? null : clamp(overlay.width / imageWidth, 0, 1),
+    },
 });
 
-export const overlayFromPreset = (preset: ITextPresetDraft, imageWidth: number, imageHeight: number): TextOverlay => ({
+export const textFromPreset = (preset: TextPresetDraft, imageWidth: number, imageHeight: number): TextOverlay => ({
     kind: 'text',
     id: nextOverlayId('text'),
-    text: preset.text,
-    x: preset.x * imageWidth,
-    y: preset.y * imageHeight,
-    rotation: preset.rotation,
-    fontSize: Math.max(MIN_FONT_SIZE, Math.round(preset.font_size * imageHeight)),
-    color: preset.color,
-    background: preset.background,
-    font: preset.font,
-    bold: preset.bold,
-    width: preset.width === null ? null : preset.width * imageWidth,
+    ...fromPresetPlacement(preset, imageWidth, imageHeight),
+    text: preset.data.text,
+    fontSize: Math.max(MIN_FONT_SIZE, Math.round(preset.data.font_size * imageHeight)),
+    background: preset.data.background,
+    font: preset.data.font,
+    bold: preset.data.bold,
+    width: preset.data.width === null ? null : preset.data.width * imageWidth,
 });
 
 export const backgroundPadding = (fontSize: number) => fontSize * BACKGROUND_PADDING_RATIO;

@@ -88,14 +88,11 @@ export interface ISentImage {
     expires_at: string;
 }
 
-export interface ITextPresetDraft {
+// Sizes and points are relative to the image, so a preset fits every crop.
+export interface ITextPresetData {
     text: string;
-    // center and font size relative to the image
-    x: number;
-    y: number;
-    rotation: number;
+    // relative to the image height
     font_size: number;
-    color: 'black' | 'white';
     background: boolean;
     font: 'sans' | 'serif' | 'handwritten';
     bold: boolean;
@@ -103,7 +100,34 @@ export interface ITextPresetDraft {
     width: number | null;
 }
 
-export interface ITextPreset extends ITextPresetDraft {
+export interface IShapePresetData {
+    shape: 'rect' | 'ellipse' | 'arrow' | 'line';
+    // all relative to the image height
+    width: number;
+    height: number;
+    stroke_width: number;
+}
+
+export interface IStrokePresetData {
+    // x/y pairs around the center, relative to the image height
+    points: number[];
+    stroke_width: number;
+}
+
+interface IPresetCommon {
+    // center relative to the image
+    x: number;
+    y: number;
+    rotation: number;
+    color: 'black' | 'white';
+}
+
+export type IOverlayPresetDraft =
+    | (IPresetCommon & { kind: 'text'; data: ITextPresetData })
+    | (IPresetCommon & { kind: 'shape'; data: IShapePresetData })
+    | (IPresetCommon & { kind: 'stroke'; data: IStrokePresetData });
+
+export type IOverlayPreset = IOverlayPresetDraft & {
     id: number;
     created_at: string;
-}
+};

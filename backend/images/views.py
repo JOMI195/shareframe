@@ -18,12 +18,12 @@ from config.throttles import (
 from sent_images.models import SentImage
 from user_stats.counters import bump
 
-from .models import Image, TextPreset, prefetch_variants
+from .models import Image, OverlayPreset, prefetch_variants
 from .serializers import (
     ImageCreateSerializer,
     ImageDestroySerializer,
     ImageRetrieveSerializer,
-    TextPresetSerializer,
+    OverlayPresetSerializer,
 )
 
 logger = logging.getLogger("images")
@@ -145,15 +145,15 @@ class ImagesViewSet(ModelViewSet):
         return Response(serializer.data)
 
 
-class TextPresetsViewSet(ModelViewSet):
+class OverlayPresetsViewSet(ModelViewSet):
     http_method_names = ["get", "post", "delete", "head", "options"]
     parser_classes = (JSONParser,)
     permission_classes = [IsAuthenticated]
-    serializer_class = TextPresetSerializer
+    serializer_class = OverlayPresetSerializer
     pagination_class = None
 
     def get_queryset(self):
-        return TextPreset.objects.filter(user=self.request.user)
+        return OverlayPreset.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

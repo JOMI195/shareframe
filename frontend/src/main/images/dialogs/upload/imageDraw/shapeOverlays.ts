@@ -1,4 +1,5 @@
-import { InkColor, nextOverlayId } from '../imageOverlay/overlayBase';
+import { IOverlayPresetDraft } from '@/types';
+import { fromPresetPlacement, InkColor, nextOverlayId, toPresetPlacement } from '../imageOverlay/overlayBase';
 
 export type ShapeType = 'rect' | 'ellipse' | 'arrow' | 'line';
 
@@ -89,4 +90,28 @@ const ALL_ANCHORS = ['top-left', 'top-center', 'top-right', 'middle-left', 'midd
 export const shapeTransformer = (shape: ShapeType) => ({
     enabledAnchors: isStraight(shape) ? ['middle-left', 'middle-right'] : ALL_ANCHORS,
     keepRatio: false,
+});
+
+type ShapePresetDraft = Extract<IOverlayPresetDraft, { kind: 'shape' }>;
+
+// Every size is stored relative to the photo's height.
+export const shapeToPreset = (overlay: ShapeOverlay, imageWidth: number, imageHeight: number): ShapePresetDraft => ({
+    kind: 'shape',
+    ...toPresetPlacement(overlay, imageWidth, imageHeight),
+    data: {
+        shape: overlay.shape,
+        width: Math.min(2, overlay.width / imageHeight),
+        height: Math.min(1, overlay.height / imageHeight),
+        stroke_width: Math.min(1, overlay.strokeWidth / imageHeight),
+    },
+});
+
+export const shapeFromPreset = (preset: ShapePresetDraft, imageWidth: number, imageHeight: number): ShapeOverlay => ({
+    kind: 'shape',
+    id: nextOverlayId('shape'),
+    ...fromPresetPlacement(preset, imageWidth, imageHeight),
+    shape: preset.data.shape,
+    width: preset.data.width * imageHeight,
+    height: preset.data.height * imageHeight,
+    strokeWidth: Math.max(MIN_STROKE_WIDTH, Math.round(preset.data.stroke_width * imageHeight)),
 });

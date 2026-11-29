@@ -9,23 +9,33 @@ import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
 import GestureIcon from '@mui/icons-material/Gesture';
 import UndoIcon from '@mui/icons-material/Undo';
 import CancelIcon from '@mui/icons-material/Cancel';
-import { ITextPreset } from '@/types';
+import { IOverlayPreset } from '@/types';
 import { InkColor } from '../imageOverlay/overlayBase';
 import { Overlay } from '../imageOverlay/overlays';
 import Row from '../imageOverlay/toolbarRow';
 import { actionButtonSx, chipGroupSx, twoColumnsSx } from '../imageOverlay/toolbarStyles';
 import DeletePresetDialog from '../imageText/deletePresetDialog';
 import TextPanel from '../imageText/textPanel';
-import { TextOverlay } from '../imageText/textOverlays';
 import DrawingPanel, { PenPanel } from '../imageDraw/drawingPanel';
 import { SHAPES, ShapeType } from '../imageDraw/shapeOverlays';
-import { overlayLabels, textLabel } from './overlayLabels';
+import { overlayLabels, presetLabel } from './overlayLabels';
 
 const SHAPE_ICONS: Record<ShapeType, React.ReactElement> = {
     rect: <CropSquareIcon />,
     ellipse: <RadioButtonUncheckedIcon />,
     arrow: <ArrowRightAltIcon />,
     line: <HorizontalRuleIcon />,
+};
+
+const presetIcon = (preset: IOverlayPreset) => {
+    switch (preset.kind) {
+        case 'text':
+            return <TextFieldsIcon />;
+        case 'shape':
+            return SHAPE_ICONS[preset.data.shape];
+        case 'stroke':
+            return <GestureIcon />;
+    }
 };
 
 interface InsertToolbarProps {
@@ -45,11 +55,11 @@ interface InsertToolbarProps {
     onSelect: (id: string) => void;
     onChange: (overlay: Overlay) => void;
     onDelete: (id: string) => void;
-    presets: ITextPreset[];
+    presets: IOverlayPreset[];
     savingPreset: boolean;
-    onAddPreset: (preset: ITextPreset) => void;
-    onSavePreset: (overlay: TextOverlay) => void;
-    onDeletePreset: (preset: ITextPreset) => void;
+    onAddPreset: (preset: IOverlayPreset) => void;
+    onSavePreset: (overlay: Overlay) => void;
+    onDeletePreset: (preset: IOverlayPreset) => void;
 }
 
 const InsertToolbar: React.FC<InsertToolbarProps> = ({
@@ -75,7 +85,7 @@ const InsertToolbar: React.FC<InsertToolbarProps> = ({
     onSavePreset,
     onDeletePreset,
 }) => {
-    const [presetToDelete, setPresetToDelete] = useState<ITextPreset | null>(null);
+    const [presetToDelete, setPresetToDelete] = useState<IOverlayPreset | null>(null);
     const labels = overlayLabels(overlays);
 
     return (
@@ -120,7 +130,8 @@ const InsertToolbar: React.FC<InsertToolbarProps> = ({
                         {presets.map((preset) => (
                             <Chip
                                 key={preset.id}
-                                label={textLabel(preset.text)}
+                                icon={presetIcon(preset)}
+                                label={presetLabel(preset)}
                                 size="small"
                                 variant="outlined"
                                 disabled={disabled}
@@ -171,7 +182,14 @@ const InsertToolbar: React.FC<InsertToolbarProps> = ({
             )}
 
             {(selected?.kind === 'shape' || selected?.kind === 'stroke') && (
-                <DrawingPanel selected={selected} maxStrokeWidth={maxStrokeWidth} onChange={onChange} onDelete={onDelete} />
+                <DrawingPanel
+                    selected={selected}
+                    maxStrokeWidth={maxStrokeWidth}
+                    savingPreset={savingPreset}
+                    onChange={onChange}
+                    onSavePreset={onSavePreset}
+                    onDelete={onDelete}
+                />
             )}
 
             <DeletePresetDialog

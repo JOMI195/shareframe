@@ -1,3 +1,4 @@
+import { IOverlayPresetDraft } from '@/types';
 import { Overlay } from '../imageOverlay/overlays';
 import { SHAPES } from '../imageDraw/shapeOverlays';
 
@@ -19,4 +20,15 @@ export const overlayLabels = (overlays: Overlay[]) => {
         counts.set(label, count);
         return `${label} ${count}`;
     });
+};
+
+export const presetLabel = (preset: IOverlayPresetDraft) => {
+    switch (preset.kind) {
+        case 'text':
+            return textLabel(preset.data.text);
+        case 'shape':
+            return SHAPES[preset.data.shape].label;
+        case 'stroke':
+            return STROKE_LABEL;
+    }
 };

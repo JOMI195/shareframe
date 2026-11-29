@@ -1,12 +1,13 @@
 import React from 'react';
 import { DialogContentText } from '@mui/material';
 import ConfirmDialog from '@/common/components/confirmDialog';
-import { ITextPreset } from '@/types';
+import { IOverlayPreset } from '@/types';
+import { presetLabel } from '../imageInsert/overlayLabels';
 
 interface DeletePresetDialogProps {
-    preset: ITextPreset | null;
+    preset: IOverlayPreset | null;
     onCancel: () => void;
-    onConfirm: (preset: ITextPreset) => void;
+    onConfirm: (preset: IOverlayPreset) => void;
 }
 
 const DeletePresetDialog: React.FC<DeletePresetDialogProps> = ({ preset, onCancel, onConfirm }) => (
@@ -19,7 +20,7 @@ const DeletePresetDialog: React.FC<DeletePresetDialogProps> = ({ preset, onCance
         onCancel={onCancel}
     >
         <DialogContentText sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-            {preset?.text}
+            {preset && (preset.kind === 'text' ? preset.data.text : presetLabel(preset))}
         </DialogContentText>
     </ConfirmDialog>
 );

@@ -1,6 +1,7 @@
 import { Bounds } from '../passepartout';
 import { clamp, Point } from '../imageOverlay/geometry';
-import { InkColor, nextOverlayId } from '../imageOverlay/overlayBase';
+import { IOverlayPresetDraft } from '@/types';
+import { fromPresetPlacement, InkColor, nextOverlayId, toPresetPlacement } from '../imageOverlay/overlayBase';
 import { MIN_STROKE_WIDTH } from './shapeOverlays';
 
 export interface StrokeOverlay {
@@ -86,4 +87,24 @@ export const scaleStrokeOverlay = (overlay: StrokeOverlay, factor: number): Stro
     y: overlay.y * factor,
     points: overlay.points.map((value) => value * factor),
     strokeWidth: Math.max(MIN_STROKE_WIDTH, Math.round(overlay.strokeWidth * factor)),
+});
+
+type StrokePresetDraft = Extract<IOverlayPresetDraft, { kind: 'stroke' }>;
+
+// Points and line width are stored relative to the photo's height.
+export const strokeToPreset = (overlay: StrokeOverlay, imageWidth: number, imageHeight: number): StrokePresetDraft => ({
+    kind: 'stroke',
+    ...toPresetPlacement(overlay, imageWidth, imageHeight),
+    data: {
+        points: overlay.points.map((value) => clamp(value / imageHeight, -1, 1)),
+        stroke_width: Math.min(1, overlay.strokeWidth / imageHeight),
+    },
+});
+
+export const strokeFromPreset = (preset: StrokePresetDraft, imageWidth: number, imageHeight: number): StrokeOverlay => ({
+    kind: 'stroke',
+    id: nextOverlayId('stroke'),
+    ...fromPresetPlacement(preset, imageWidth, imageHeight),
+    points: preset.data.points.map((value) => value * imageHeight),
+    strokeWidth: Math.max(MIN_STROKE_WIDTH, Math.round(preset.data.stroke_width * imageHeight)),
 });

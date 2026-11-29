@@ -1,24 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { getTextPresets } from '@/store/entities/images/images.slice';
-import { createTextPreset, deleteTextPreset, fetchTextPresets } from '@/store/entities/images/images.actions';
+import { getOverlayPresets } from '@/store/entities/images/images.slice';
+import { createOverlayPreset, deleteOverlayPreset, fetchOverlayPresets } from '@/store/entities/images/images.actions';
 import OverlayTool, { OverlayToolProps } from '../imageOverlay/overlayTool';
 import { InkColor } from '../imageOverlay/overlayBase';
-import { createDateOverlay, createTextOverlay, MIN_FONT_SIZE, overlayFromPreset, overlayToPreset } from '../imageText/textOverlays';
+import { createDateOverlay, createTextOverlay, MIN_FONT_SIZE } from '../imageText/textOverlays';
+import { fromPreset, toPreset } from '../imageOverlay/overlayPresets';
 import { createShapeOverlay, defaultStrokeWidth, maxStrokeWidth, MIN_STROKE_WIDTH } from '../imageDraw/shapeOverlays';
 import { createStrokeOverlay } from '../imageDraw/strokeOverlays';
 import InsertToolbar from './insertToolbar';
 
 const ImageInsert: React.FC<OverlayToolProps> = (props) => {
     const dispatch = useAppDispatch();
-    const presets = useAppSelector(getTextPresets);
+    const presets = useAppSelector(getOverlayPresets);
     const [penActive, setPenActive] = useState(false);
     const [penColor, setPenColor] = useState<InkColor>('black');
     const [penWidth, setPenWidth] = useState<number | null>(null);
     const { overlays } = props.history;
 
     useEffect(() => {
-        if (!presets.loaded) dispatch(fetchTextPresets());
+        if (!presets.loaded) dispatch(fetchOverlayPresets());
     }, [dispatch, presets.loaded]);
 
     return (
@@ -63,9 +64,9 @@ const ImageInsert: React.FC<OverlayToolProps> = (props) => {
                         onDelete={remove}
                         presets={presets.items}
                         savingPreset={presets.saving}
-                        onAddPreset={(preset) => image && insert(overlayFromPreset(preset, image.width, image.height))}
-                        onSavePreset={(overlay) => image && dispatch(createTextPreset(overlayToPreset(overlay, image.width, image.height)))}
-                        onDeletePreset={(preset) => dispatch(deleteTextPreset(preset.id))}
+                        onAddPreset={(preset) => image && insert(fromPreset(preset, image.width, image.height))}
+                        onSavePreset={(overlay) => image && dispatch(createOverlayPreset(toPreset(overlay, image.width, image.height)))}
+                        onDeletePreset={(preset) => dispatch(deleteOverlayPreset(preset.id))}
                     />
                 );
             }}

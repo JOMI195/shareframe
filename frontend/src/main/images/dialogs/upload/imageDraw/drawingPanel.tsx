@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Button, Slider, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
 import { InkColor } from '../imageOverlay/overlayBase';
 import { Drawing } from '../imageOverlay/overlays';
 import Row from '../imageOverlay/toolbarRow';
@@ -59,11 +60,13 @@ export const PenPanel: React.FC<Ink & { maxStrokeWidth: number; onChange: (ink: 
 interface DrawingPanelProps {
     selected: Drawing;
     maxStrokeWidth: number;
+    savingPreset: boolean;
     onChange: (drawing: Drawing) => void;
+    onSavePreset: (drawing: Drawing) => void;
     onDelete: (id: string) => void;
 }
 
-const DrawingPanel: React.FC<DrawingPanelProps> = ({ selected, maxStrokeWidth, onChange, onDelete }) => (
+const DrawingPanel: React.FC<DrawingPanelProps> = ({ selected, maxStrokeWidth, savingPreset, onChange, onSavePreset, onDelete }) => (
     <Box role="group" aria-label="Ausgewählte Form" sx={panelSx}>
         <Typography variant="overline" sx={{ color: 'primary.main', px: 1 }}>
             Ausgewählte Form
@@ -88,7 +91,10 @@ const DrawingPanel: React.FC<DrawingPanelProps> = ({ selected, maxStrokeWidth, o
                 sx={{ mx: 1 }}
             />
         </Row>
-        <Box sx={{ ...twoColumnsSx, gridTemplateColumns: '1fr' }}>
+        <Box sx={twoColumnsSx}>
+            <Button startIcon={<BookmarkAddIcon />} sx={actionButtonSx} disabled={savingPreset} onClick={() => onSavePreset(selected)}>
+                Als Vorlage speichern
+            </Button>
             <Button startIcon={<DeleteIcon />} sx={actionButtonSx} onClick={() => onDelete(selected.id)}>
                 Form löschen
             </Button>

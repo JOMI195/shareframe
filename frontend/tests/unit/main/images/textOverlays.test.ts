@@ -6,8 +6,8 @@ import {
   createTextOverlay,
   DEFAULT_TEXT,
   maxWrapWidth,
-  overlayFromPreset,
-  overlayToPreset,
+  textFromPreset,
+  textToPreset,
   scaleTextOverlay,
   wrapWidth,
 } from '@/main/images/dialogs/upload/imageText/textOverlays';
@@ -124,34 +124,34 @@ describe('text presets', () => {
   };
 
   it('stores position and size relative to the photo', () => {
-    expect(overlayToPreset(overlay, 800, 480)).toEqual({
-      text: 'Vorlage', x: 0.25, y: 0.75, rotation: 30, font_size: 0.1,
-      color: 'white', background: true, font: 'serif', bold: true, width: null,
+    expect(textToPreset(overlay, 800, 480)).toEqual({
+      kind: 'text', x: 0.25, y: 0.75, rotation: 30, color: 'white',
+      data: { text: 'Vorlage', font_size: 0.1, background: true, font: 'serif', bold: true, width: null },
     });
   });
 
   it('stores a set line width relative to the photo width', () => {
-    const preset = overlayToPreset({ ...overlay, width: 200 }, 800, 480);
+    const preset = textToPreset({ ...overlay, width: 200 }, 800, 480);
 
-    expect(preset.width).toBe(0.25);
-    expect(overlayFromPreset(preset, 1600, 960).width).toBe(400);
+    expect(preset.data.width).toBe(0.25);
+    expect(textFromPreset(preset, 1600, 960).width).toBe(400);
   });
 
   it('lands at the same spot and style on a photo of another resolution', () => {
-    const inserted = overlayFromPreset(overlayToPreset(overlay, 800, 480), 1600, 960);
+    const inserted = textFromPreset(textToPreset(overlay, 800, 480), 1600, 960);
 
     expect(inserted).toMatchObject({ x: 400, y: 720, rotation: 30, fontSize: 96, color: 'white', background: true, font: 'serif', bold: true });
   });
 
   it('inserts every preset as a new text', () => {
-    const preset = overlayToPreset(overlay, 800, 480);
+    const preset = textToPreset(overlay, 800, 480);
 
-    expect(overlayFromPreset(preset, 800, 480).id).not.toBe(overlayFromPreset(preset, 800, 480).id);
+    expect(textFromPreset(preset, 800, 480).id).not.toBe(textFromPreset(preset, 800, 480).id);
   });
 
   // Dragging may leave the center off the photo, and turning past a full circle keeps counting.
   it('keeps stored values in range', () => {
-    const preset = overlayToPreset({ ...overlay, x: -50, y: 900, rotation: 400 }, 800, 480);
+    const preset = textToPreset({ ...overlay, x: -50, y: 900, rotation: 400 }, 800, 480);
 
     expect(preset).toMatchObject({ x: 0, y: 1, rotation: 40 });
   });

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import * as images from '@/assets/endpoints/api/imagesEndpoints';
-import { emptyPage, makeImage, makeSentImage, makeTextPreset } from '../../fixtures';
+import { emptyPage, makeImage, makeSentImage, makeOverlayPreset } from '../../fixtures';
 import { apiUrl, pathParam } from '../apiUrl';
 
 export const imageHandlers = [
@@ -24,9 +24,9 @@ export const imageHandlers = [
     HttpResponse.json(makeSentImage({ id: Number(params.sentImageId) })),
   ),
 
-  http.get(apiUrl(images.getTextPresetsUrl()), () => HttpResponse.json([])),
-  http.post(apiUrl(images.getTextPresetsUrl()), async ({ request }) =>
-    HttpResponse.json(makeTextPreset({ ...((await request.json()) as object), id: 99 }), { status: 201 }),
+  http.get(apiUrl(images.getOverlayPresetsUrl()), () => HttpResponse.json([])),
+  http.post(apiUrl(images.getOverlayPresetsUrl()), async ({ request }) =>
+    HttpResponse.json(makeOverlayPreset({ ...((await request.json()) as object), id: 99 }), { status: 201 }),
   ),
-  http.delete(apiUrl(images.getTextPresetDetailUrl(pathParam('presetId'))), () => new HttpResponse(null, { status: 204 })),
+  http.delete(apiUrl(images.getOverlayPresetDetailUrl(pathParam('presetId'))), () => new HttpResponse(null, { status: 204 })),
 ];

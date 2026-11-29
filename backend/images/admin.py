@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Image, ImageSize, ImageVariant, TextPreset
+from .models import Image, ImageSize, ImageVariant, OverlayPreset
 
 
 class ImageVariantInline(admin.TabularInline):
@@ -99,7 +99,8 @@ class ImagesAdmin(admin.ModelAdmin):
     size_display.short_description = "Size"
 
 
-@admin.register(TextPreset)
-class TextPresetAdmin(admin.ModelAdmin):
-    list_display = ("text", "user", "created_at")
-    search_fields = ("text", "user__email")
+@admin.register(OverlayPreset)
+class OverlayPresetAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "kind", "user", "created_at")
+    list_filter = ("kind",)
+    search_fields = ("user__email",)

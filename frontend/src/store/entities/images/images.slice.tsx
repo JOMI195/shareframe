@@ -1,5 +1,5 @@
 import { RootState } from "@/store";
-import { IImagesPaginated, ISentImage, ISentImagesFilters, ISentImagesPaginated, ITextPreset } from "@/types";
+import { IImagesPaginated, ISentImage, ISentImagesFilters, ISentImagesPaginated, IOverlayPreset } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { signedOut } from "@/store/entities/authentication/authentication.slice";
 
@@ -23,8 +23,8 @@ type SliceState = {
   sentImagesPaginated: ISentImagesPaginated;
   sentImagesPaginatedPageSize: number;
   sentImagesFilters: ISentImagesFilters;
-  textPresets: {
-    items: ITextPreset[];
+  overlayPresets: {
+    items: IOverlayPreset[];
     loaded: boolean;
     saving: boolean;
   };
@@ -64,7 +64,7 @@ const initialState: SliceState = {
     sender: '',
     receiver: '',
   },
-  textPresets: {
+  overlayPresets: {
     items: [],
     loaded: false,
     saving: false,
@@ -232,26 +232,26 @@ const imagesSlice = createSlice({
     sendScheduledSentImageNowFailed: (sliceState) => {
       resetApiState(sliceState);
     },
-    textPresetsReceived: (sliceState, action: PayloadAction<ITextPreset[]>) => {
-      sliceState.textPresets.items = action.payload;
-      sliceState.textPresets.loaded = true;
+    overlayPresetsReceived: (sliceState, action: PayloadAction<IOverlayPreset[]>) => {
+      sliceState.overlayPresets.items = action.payload;
+      sliceState.overlayPresets.loaded = true;
     },
-    textPresetsRequestFailed: () => {
+    overlayPresetsRequestFailed: () => {
     },
-    createTextPresetPending: (sliceState) => {
-      sliceState.textPresets.saving = true;
+    createOverlayPresetPending: (sliceState) => {
+      sliceState.overlayPresets.saving = true;
     },
-    createTextPresetFulfilled: (sliceState, action: PayloadAction<ITextPreset>) => {
-      sliceState.textPresets.items.push(action.payload);
-      sliceState.textPresets.saving = false;
+    createOverlayPresetFulfilled: (sliceState, action: PayloadAction<IOverlayPreset>) => {
+      sliceState.overlayPresets.items.push(action.payload);
+      sliceState.overlayPresets.saving = false;
     },
-    createTextPresetFailed: (sliceState) => {
-      sliceState.textPresets.saving = false;
+    createOverlayPresetFailed: (sliceState) => {
+      sliceState.overlayPresets.saving = false;
     },
-    deleteTextPresetFulfilled: (sliceState, action: PayloadAction<number>) => {
-      sliceState.textPresets.items = sliceState.textPresets.items.filter((preset) => preset.id !== action.payload);
+    deleteOverlayPresetFulfilled: (sliceState, action: PayloadAction<number>) => {
+      sliceState.overlayPresets.items = sliceState.overlayPresets.items.filter((preset) => preset.id !== action.payload);
     },
-    deleteTextPresetFailed: () => {
+    deleteOverlayPresetFailed: () => {
     },
   },
   extraReducers: (builder) => {
@@ -294,13 +294,13 @@ export const {
   sendScheduledSentImageNowPending,
   sendScheduledSentImageNowFulfilled,
   sendScheduledSentImageNowFailed,
-  textPresetsReceived,
-  textPresetsRequestFailed,
-  createTextPresetPending,
-  createTextPresetFulfilled,
-  createTextPresetFailed,
-  deleteTextPresetFulfilled,
-  deleteTextPresetFailed,
+  overlayPresetsReceived,
+  overlayPresetsRequestFailed,
+  createOverlayPresetPending,
+  createOverlayPresetFulfilled,
+  createOverlayPresetFailed,
+  deleteOverlayPresetFulfilled,
+  deleteOverlayPresetFailed,
 } = imagesSlice.actions;
 export default imagesSlice.reducer;
 
@@ -313,4 +313,4 @@ export const getImagesPaginatedPageSize = (state: RootState) => state.entities.i
 export const getSentImagesPaginated = (state: RootState) => state.entities.images.sentImagesPaginated;
 export const getSentImagesPaginatedPageSize = (state: RootState) => state.entities.images.sentImagesPaginatedPageSize;
 export const getSentImagesFilters = (state: RootState) => state.entities.images.sentImagesFilters;
-export const getTextPresets = (state: RootState) => state.entities.images.textPresets;
+export const getOverlayPresets = (state: RootState) => state.entities.images.overlayPresets;

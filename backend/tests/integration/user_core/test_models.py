@@ -7,15 +7,15 @@ from channels.layers import get_channel_layer
 
 from frames.models import FrameWebsocketConnection
 from friendships.models import Friendship
-from images.models import Image, TextPreset
+from images.models import Image, OverlayPreset
 from sent_images.models import SentImage
 from tests.support import seed
 from tests.support.factories import (
     FrameFactory,
     FriendshipFactory,
     ImageFactory,
+    OverlayPresetFactory,
     SentImageFactory,
-    TextPresetFactory,
     UserFactory,
 )
 from user_accounts.models import Account
@@ -127,12 +127,12 @@ class TestDelete:
     def test_friendships_and_presets_are_removed(self):
         user = UserFactory()
         friendship = FriendshipFactory(sender=user)
-        preset = TextPresetFactory(user=user)
+        preset = OverlayPresetFactory(user=user)
 
         user.delete()
 
         assert not Friendship.objects.filter(pk=friendship.pk).exists()
-        assert not TextPreset.objects.filter(pk=preset.pk).exists()
+        assert not OverlayPreset.objects.filter(pk=preset.pk).exists()
 
     def test_the_frames_are_released(self):
         frame = FrameFactory(user=UserFactory())

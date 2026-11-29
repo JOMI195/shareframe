@@ -179,8 +179,23 @@ test.describe('photo lifecycle', () => {
       await expect.poll(async () => Math.round((await selectedOverlayState(page)).box.x)).toBe(Math.round(start.box.x));
     });
 
+    await test.step('save, insert and delete a shape preset', async () => {
+      const presets = page.getByRole('group', { name: 'Vorlagen' });
+
+      await page.getByRole('group', { name: 'Ausgewählte Form' }).getByRole('button', { name: 'Als Vorlage speichern' }).click();
+      await presets.getByRole('button', { name: /^Pfeil/ }).click();
+      await expect(page.getByRole('group', { name: 'Elemente' }).getByRole('button', { name: 'Pfeil 2' })).toHaveAttribute('aria-pressed', 'true');
+
+      await presets.getByRole('img', { name: 'Vorlage löschen' }).click();
+      await page.getByRole('dialog', { name: 'Vorlage löschen?' }).getByRole('button', { name: 'Löschen' }).click();
+      await expect(presets).toBeHidden();
+      await page.getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(page.getByRole('group', { name: 'Elemente' }).getByRole('button', { name: 'Pfeil 2' })).toBeHidden();
+    });
+
     await test.step('draw with the pen', async () => {
       const canvas = page.getByLabel('Bild-Editor').locator('canvas');
+      await page.getByRole('group', { name: 'Elemente' }).getByRole('button', { name: 'Pfeil 1' }).click();
       const { safe } = await selectedOverlayState(page);
       await page.getByRole('button', { name: 'Stift' }).click();
 

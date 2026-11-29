@@ -5,11 +5,11 @@ import UploadDialog from '@/main/images/dialogs/upload/uploadDialog';
 import * as imageEndpoints from '@/assets/endpoints/api/imagesEndpoints';
 import { renderWithProviders } from '@tests/helpers/renderWithProviders';
 import { signedInState } from '@tests/helpers/preloadedState';
-import { makeImage, makeTextPreset } from '@tests/fixtures';
+import { makeImage, makeOverlayPreset } from '@tests/fixtures';
 import { apiUrl } from '@tests/mocks/apiUrl';
 import { server } from '@tests/mocks/server';
 import { uploadImage } from '@/store/entities/images/images.actions';
-import type { ITextPreset } from '@/types';
+import type { IOverlayPreset, ITextPresetData } from '@/types';
 import { exportStageToBlob } from '@/main/images/dialogs/upload/imageOverlay/exportImage';
 import { renderEpaper } from '@/main/images/epaper/renderEpaper';
 import { pixelsToBlob } from '@/common/utils/canvas/pixels';
@@ -785,8 +785,11 @@ describe('UploadDialog draw export', () => {
   });
 });
 
-const servePresets = (presets: ITextPreset[]) =>
-  server.use(mswHttp.get(apiUrl(imageEndpoints.getTextPresetsUrl()), () => HttpResponse.json(presets)));
+const textPreset = (data: Partial<ITextPresetData>, over: Partial<IOverlayPreset> = {}) =>
+  makeOverlayPreset({ ...over, data: { ...(makeOverlayPreset().data as ITextPresetData), ...data } } as Partial<IOverlayPreset>);
+
+const servePresets = (presets: IOverlayPreset[]) =>
+  server.use(mswHttp.get(apiUrl(imageEndpoints.getOverlayPresetsUrl()), () => HttpResponse.json(presets)));
 
 const presetsGroup = () => screen.findByRole('group', { name: 'Vorlagen' });
 
@@ -796,9 +799,9 @@ describe('UploadDialog text presets', () => {
   it('saves the selected text with its style and a position relative to the photo', async () => {
     let saved: unknown;
     server.use(
-      mswHttp.post(apiUrl(imageEndpoints.getTextPresetsUrl()), async ({ request }) => {
+      mswHttp.post(apiUrl(imageEndpoints.getOverlayPresetsUrl()), async ({ request }) => {
         saved = await request.json();
-        return HttpResponse.json(makeTextPreset({ ...(saved as object), id: 7 }), { status: 201 });
+        return HttpResponse.json(makeOverlayPreset({ ...(saved as object), id: 7 }), { status: 201 });
       }),
     );
     const { user } = await goToInsert();
@@ -810,8 +813,8 @@ describe('UploadDialog text presets', () => {
 
     expect(within(await presetsGroup()).getByRole('button', { name: /^Text/ })).toBeInTheDocument();
     expect(saved).toEqual({
-      text: 'Text', x: 0.5, y: 0.5, rotation: 0, font_size: 0.125,
-      color: 'white', background: false, font: 'sans', bold: true, width: null,
+      kind: 'text', x: 0.5, y: 0.5, rotation: 0, color: 'white',
+      data: { text: 'Text', font_size: 0.125, background: false, font: 'sans', bold: true, width: null },
     });
   });
 
@@ -825,7 +828,7 @@ describe('UploadDialog text presets', () => {
   });
 
   it('inserts a saved preset with its style as a new text', async () => {
-    servePresets([makeTextPreset({ text: 'Gespeichert', color: 'white', bold: true })]);
+    servePresets([textPreset({ text: 'Gespeichert', bold: true }, { color: 'white' })]);
     const { user } = await goToInsert();
 
     await user.click(within(await presetsGroup()).getByRole('button', { name: /^Gespeichert/ }));
@@ -837,7 +840,7 @@ describe('UploadDialog text presets', () => {
   });
 
   it('wraps a text with its own line width automatically again on request', async () => {
-    servePresets([makeTextPreset({ text: 'Schmal', width: 0.3 })]);
+    servePresets([textPreset({ text: 'Schmal', width: 0.3 })]);
     const { user } = await goToInsert();
     await user.click(within(await presetsGroup()).getByRole('button', { name: /^Schmal/ }));
     const selected = screen.getByRole('group', { name: 'Ausgewählter Text' });
@@ -855,11 +858,43 @@ describe('UploadDialog text presets', () => {
     expect(screen.queryByRole('button', { name: 'Automatisch umbrechen' })).not.toBeInTheDocument();
   });
 
+  it('saves a shape with its style as a preset', async () => {
+    let saved: unknown;
+    server.use(
+      mswHttp.post(apiUrl(imageEndpoints.getOverlayPresetsUrl()), async ({ request }) => {
+        saved = await request.json();
+        return HttpResponse.json(makeOverlayPreset({ ...(saved as object), id: 8 }), { status: 201 });
+      }),
+    );
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Als Vorlage speichern' }));
+
+    expect(within(await presetsGroup()).getByRole('button', { name: /^Pfeil/ })).toBeInTheDocument();
+    expect(saved).toEqual({
+      kind: 'shape', x: 0.5, y: 0.5, rotation: 0, color: 'black',
+      data: { shape: 'arrow', width: 0.4, height: 0, stroke_width: 6 / 480 },
+    });
+  });
+
+  it('inserts a saved stroke as a new drawing', async () => {
+    servePresets([
+      makeOverlayPreset({ kind: 'stroke', color: 'white', data: { points: [-0.1, 0, 0.1, 0.05], stroke_width: 0.02 } } as Partial<IOverlayPreset>),
+    ]);
+    const { user } = await goToInsert();
+
+    await user.click(within(await presetsGroup()).getByRole('button', { name: /^Strich/ }));
+
+    expect(within(screen.getByRole('group', { name: 'Elemente' })).getByRole('button', { name: 'Strich 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(screen.getByRole('group', { name: 'Ausgewählte Form' })).getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('deletes a preset only after confirming', async () => {
-    servePresets([makeTextPreset({ id: 3, text: 'Weg damit' })]);
+    servePresets([textPreset({ text: 'Weg damit' }, { id: 3 })]);
     const deleted = vi.fn();
     server.use(
-      mswHttp.delete(apiUrl(imageEndpoints.getTextPresetDetailUrl(3)), () => {
+      mswHttp.delete(apiUrl(imageEndpoints.getOverlayPresetDetailUrl(3)), () => {
         deleted();
         return new HttpResponse(null, { status: 204 });
       }),

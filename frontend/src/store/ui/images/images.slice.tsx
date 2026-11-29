@@ -1,5 +1,5 @@
 import { RootState } from "@/store";
-import { createImageFailed, createImageFulfilled, createImagePending, createImageProgress, deactivateSentImageFailed, deactivateSentImageFulfilled, deactivateSentImagePending, cancelScheduledSentImageFailed, cancelScheduledSentImageFulfilled, cancelScheduledSentImagePending, sendScheduledSentImageNowFailed, sendScheduledSentImageNowFulfilled, sendScheduledSentImageNowPending, deleteImageFailed, deleteImageFulfilled, deleteImagePending, imagesRequestFailed, sendImageToUserFramePending, sentImagesRequestFailed, createTextPresetFailed, createTextPresetFulfilled, deleteTextPresetFailed, deleteTextPresetFulfilled, textPresetsRequestFailed } from "@/store/entities/images/images.slice";
+import { createImageFailed, createImageFulfilled, createImagePending, createImageProgress, deactivateSentImageFailed, deactivateSentImageFulfilled, deactivateSentImagePending, cancelScheduledSentImageFailed, cancelScheduledSentImageFulfilled, cancelScheduledSentImagePending, sendScheduledSentImageNowFailed, sendScheduledSentImageNowFulfilled, sendScheduledSentImageNowPending, deleteImageFailed, deleteImageFulfilled, deleteImagePending, imagesRequestFailed, sendImageToUserFramePending, sentImagesRequestFailed, createOverlayPresetFailed, createOverlayPresetFulfilled, deleteOverlayPresetFailed, deleteOverlayPresetFulfilled, overlayPresetsRequestFailed } from "@/store/entities/images/images.slice";
 import { IImage } from "@/types";
 import { AlertColor } from "@mui/material";
 import { routeChanged, closeOpenDialogs } from "@/store/ui/navigation/navigation.slice";
@@ -90,13 +90,13 @@ const imagesSlice = createSlice({
           message: "",
         };
       })
-      .addCase(textPresetsRequestFailed, (sliceState) => {
+      .addCase(overlayPresetsRequestFailed, (sliceState) => {
         sliceState.snackbar.alert = { open: true, message: "Vorlagen konnten nicht geladen werden", severity: "error" };
       })
-      .addCase(createTextPresetFulfilled, (sliceState) => {
+      .addCase(createOverlayPresetFulfilled, (sliceState) => {
         sliceState.snackbar.alert = { open: true, message: "Vorlage gespeichert", severity: "success" };
       })
-      .addCase(createTextPresetFailed, (sliceState, action: PayloadAction<string | undefined>) => {
+      .addCase(createOverlayPresetFailed, (sliceState, action: PayloadAction<string | undefined>) => {
         sliceState.snackbar.alert = {
           open: true,
           message: action.payload
@@ -105,10 +105,10 @@ const imagesSlice = createSlice({
           severity: "error",
         };
       })
-      .addCase(deleteTextPresetFulfilled, (sliceState) => {
+      .addCase(deleteOverlayPresetFulfilled, (sliceState) => {
         sliceState.snackbar.alert = { open: true, message: "Vorlage gelöscht", severity: "success" };
       })
-      .addCase(deleteTextPresetFailed, (sliceState) => {
+      .addCase(deleteOverlayPresetFailed, (sliceState) => {
         sliceState.snackbar.alert = { open: true, message: "Vorlage konnte nicht gelöscht werden", severity: "error" };
       })
       .addCase(createImagePending, (sliceState) => {
