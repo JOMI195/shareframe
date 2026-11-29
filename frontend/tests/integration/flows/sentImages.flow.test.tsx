@@ -112,6 +112,53 @@ describe('activity list', () => {
   });
 });
 
+describe('a photo sent to several friends', () => {
+  const toFriends = ['bob', 'carol', 'dave', 'erin'].map((reciever, index) =>
+    makeSentImage({
+      id: 20 + index,
+      group: 20,
+      sender: ME,
+      reciever,
+      image: makeImage({ id: 30, name: 'an-alle.jpg' }),
+      expires_at: index === 0 ? '2000-01-01T10:00:00Z' : '2099-01-01T10:00:00Z',
+    }),
+  );
+  const cards = () => document.querySelectorAll('.MuiImageListItem-root [role="button"]');
+
+  it('shows one card with every receiver and their states', async () => {
+    await openActivity([...toFriends, received]);
+
+    expect(cards()).toHaveLength(2);
+    const card = cards()[0] as HTMLElement;
+    expect(card).toHaveAttribute('aria-expanded', 'false');
+    expect(card).toHaveTextContent('bob, carol, dave, erin');
+    expect(within(card).getByText('+2')).toBeInTheDocument();
+    expect(within(card).getByText('3 aktiv')).toBeInTheDocument();
+    expect(within(card).getByText('1 abgelaufen')).toBeInTheDocument();
+  });
+
+  it('opens into one card per receiver, each with its own preview', async () => {
+    const { user } = await openActivity([...toFriends, received]);
+
+    await user.click(cards()[0] as HTMLElement);
+
+    expect(cards()).toHaveLength(6);
+    expect(cards()[0]).toHaveAttribute('aria-expanded', 'true');
+    await user.click(cards()[2] as HTMLElement);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('carol')).toBeInTheDocument();
+  });
+
+  it('closes again', async () => {
+    const { user } = await openActivity(toFriends);
+
+    await user.click(cards()[0] as HTMLElement);
+    await user.click(cards()[0] as HTMLElement);
+
+    expect(cards()).toHaveLength(1);
+  });
+});
+
 describe('filters on a phone', () => {
   it('collapse into one button that counts the active filters', async () => {
     setSmallScreen(true);

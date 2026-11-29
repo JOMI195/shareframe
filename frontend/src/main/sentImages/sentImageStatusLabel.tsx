@@ -7,9 +7,10 @@ import { SENT_IMAGE_STATE_LABELS, SentImageState } from "./sentImageStatus";
 interface SentImageStatusLabelProps {
     state: SentImageState;
     variant?: TypographyProps['variant'];
+    count?: number;
 }
 
-const SentImageStatusLabel = ({ state, variant }: SentImageStatusLabelProps) => {
+const SentImageStatusLabel = ({ state, variant, count }: SentImageStatusLabelProps) => {
     const theme = useTheme();
     const iconSx = { fontSize: '1rem' };
 
@@ -22,7 +23,9 @@ const SentImageStatusLabel = ({ state, variant }: SentImageStatusLabelProps) => 
     return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {icon}
-            <Typography variant={variant}>{SENT_IMAGE_STATE_LABELS[state]}</Typography>
+            <Typography variant={variant}>
+                {count === undefined ? SENT_IMAGE_STATE_LABELS[state] : `${count} ${SENT_IMAGE_STATE_LABELS[state].toLowerCase()}`}
+            </Typography>
         </Box>
     );
 };

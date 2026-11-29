@@ -86,6 +86,13 @@ export interface ISentImage {
     scheduled_for: string | null;
     sent_at: string;
     expires_at: string;
+    // Shared by the receivers of one send.
+    group: number;
+}
+
+export interface ISentImageGroup {
+    group: number;
+    items: ISentImage[];
 }
 
 // Sizes and points are relative to the image, so a preset fits every crop.
