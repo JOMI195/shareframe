@@ -18,3 +18,7 @@ export const actionButtonSx = {
 };
 
 export const twoColumnsSx = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1 };
+
+export const panelSx = { mt: 2, p: 1, pt: 0.5, border: 2, borderColor: 'primary.main', borderRadius: 1 };
+
+export const chipGroupSx = { display: 'flex', flexWrap: 'wrap', gap: 1 };

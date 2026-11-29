@@ -91,13 +91,13 @@ test.describe('photo lifecycle', () => {
       await page.getByRole('button', { name: 'E-Paper' }).click();
       await expect.poll(() => isEpaperImage(preview)).toBe(true);
       // The choice carries over, so the texts below are edited in the e-paper view.
-      await page.getByRole('tab', { name: 'Text' }).click();
+      await page.getByRole('tab', { name: 'Einfügen' }).click();
     });
 
     // jsdom has no canvas, so this is the only place the konva editor and its export really run.
     await test.step('add texts', async () => {
       const selectedText = page.getByRole('group', { name: 'Ausgewählter Text' });
-      const canvas = page.getByLabel('Text-Editor').locator('canvas');
+      const canvas = page.getByLabel('Bild-Editor').locator('canvas');
 
       await page.getByRole('button', { name: 'Text hinzufügen' }).click();
       await expect(selectedText.getByRole('textbox', { name: 'Text' })).toHaveValue('Text');
@@ -122,7 +122,7 @@ test.describe('photo lifecycle', () => {
 
       await selectedText.getByRole('button', { name: 'Als Vorlage speichern' }).click();
       await presets.getByRole('button', { name: /^\d{2}\.\d{2}\.\d{4}/ }).click();
-      await expect(page.getByRole('group', { name: 'Texte' }).getByRole('button')).toHaveCount(3);
+      await expect(page.getByRole('group', { name: 'Elemente' }).getByRole('button')).toHaveCount(3);
       await expect(selectedText.getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
 
       await presets.getByRole('img', { name: 'Vorlage löschen' }).click();
@@ -132,7 +132,7 @@ test.describe('photo lifecycle', () => {
 
     await test.step('keep texts inside the passepartout and wrap them', async () => {
       const selectedText = page.getByRole('group', { name: 'Ausgewählter Text' });
-      const canvas = page.getByLabel('Text-Editor').locator('canvas');
+      const canvas = page.getByLabel('Bild-Editor').locator('canvas');
       // The whole photo has to fit on screen to drag a text into its corner.
       await page.setViewportSize({ width: 1280, height: 1100 });
       const start = await textEditorState(page);
@@ -157,16 +157,15 @@ test.describe('photo lifecycle', () => {
     });
 
     await test.step('mark with shapes', async () => {
-      const shapes = page.getByRole('group', { name: 'Formen' });
-      await page.getByRole('tab', { name: 'Zeichnen' }).click();
-      const canvas = page.getByLabel('Zeichen-Editor').locator('canvas');
+      const items = page.getByRole('group', { name: 'Elemente' });
+      const canvas = page.getByLabel('Bild-Editor').locator('canvas');
 
       await page.getByRole('button', { name: 'Pfeil hinzufügen' }).click();
       await page.getByRole('button', { name: 'Rechteck hinzufügen' }).click();
-      await expect(shapes.getByRole('button')).toHaveCount(2);
+      await expect(items.getByRole('button', { name: 'Rechteck 1' })).toBeVisible();
       await page.getByRole('button', { name: 'Rückgängig' }).click();
-      await expect(shapes.getByRole('button')).toHaveCount(1);
-      await shapes.getByRole('button', { name: 'Pfeil 1' }).click();
+      await expect(items.getByRole('button', { name: 'Rechteck 1' })).toBeHidden();
+      await items.getByRole('button', { name: 'Pfeil 1' }).click();
 
       const start = await selectedOverlayState(page);
       await dragOnCanvas(page, canvas, { x: start.box.x + start.box.width / 2, y: start.box.y + start.box.height / 2 }, { x: 1, y: 1 });
@@ -178,14 +177,14 @@ test.describe('photo lifecycle', () => {
     });
 
     await test.step('draw with the pen', async () => {
-      const canvas = page.getByLabel('Zeichen-Editor').locator('canvas');
+      const canvas = page.getByLabel('Bild-Editor').locator('canvas');
       const { safe } = await selectedOverlayState(page);
       await page.getByRole('button', { name: 'Stift' }).click();
 
       // Starts in the passepartout, so the line has to be pulled inside.
       await dragOnCanvas(page, canvas, { x: 2, y: safe.y + safe.height / 2 }, { x: safe.x + safe.width / 2, y: safe.y + safe.height - 1 });
 
-      const strokeChip = page.getByRole('group', { name: 'Formen' }).getByRole('button', { name: 'Strich 1' });
+      const strokeChip = page.getByRole('group', { name: 'Elemente' }).getByRole('button', { name: 'Strich 1' });
       await expect(strokeChip).toBeVisible();
       await page.getByRole('button', { name: 'Stift' }).click();
       await expect(page.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'false');

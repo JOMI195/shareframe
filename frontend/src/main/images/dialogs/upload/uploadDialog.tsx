@@ -40,10 +40,7 @@ import StartScreen from './startScreen'
 import ThumbStrip from './thumbStrip'
 import ToolTabs, { Tool } from './toolTabs'
 
-const ImageText = lazy(() => import('./imageText/imageText'))
-const ImageDraw = lazy(() => import('./imageDraw/imageDraw'))
-
-const isOverlayTool = (tool: Tool) => tool === 'text' || tool === 'draw'
+const ImageInsert = lazy(() => import('./imageInsert/imageInsert'))
 
 const ZoomTransition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -260,19 +257,19 @@ const UploadDialog: React.FC = () => {
     }
     runBusy(async () => {
       const cropped = await ensureCropped()
-      if (isOverlayTool(next)) await ensureAdjusted(cropped)
+      if (next === 'insert') await ensureAdjusted(cropped)
       setTool(next)
     })
   }
 
-  // Without overlays the photo needs no editor stage, so the preview skips the overlay tools.
+  // Without overlays the photo needs no editor stage, so the preview skips the insert tool.
   const goToPreview = () => runBusy(async () => {
     const adjusted = await ensureAdjusted(await ensureCropped())
     if (overlays.length === 0) {
       replaceFinalImage(adjusted)
       setPreviewing(true)
     } else {
-      if (!isOverlayTool(tool)) setTool('text')
+      setTool('insert')
       setExportRequested(true)
     }
   })
@@ -284,8 +281,6 @@ const UploadDialog: React.FC = () => {
   }, [replaceFinalImage])
 
   const handleExportFailed = useCallback(() => setExportRequested(false), [])
-
-  const OverlayToolTab = tool === 'draw' ? ImageDraw : ImageText
 
   const handleBackToEdit = () => {
     replaceFinalImage(null)
@@ -487,10 +482,10 @@ const UploadDialog: React.FC = () => {
                   setAdjustment={setAdjustment}
                 />
               )}
-              {isOverlayTool(tool) && adjustedImage && (
+              {tool === 'insert' && adjustedImage && (
                 <Suspense fallback={<ToolCanvas><CircularProgress /></ToolCanvas>}>
-                  <OverlayToolTab
-                    key={`${tool}-${adjustedImage.url}`}
+                  <ImageInsert
+                    key={adjustedImage.url}
                     epaper={epaper}
                     photo={adjustedImage}
                     fileName={currentImage.file.name}

@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     optimizeDeps: {
-      // The lazy text and draw editors are found late by the dev scanner, which then reloads the page mid-use.
+      // The lazy insert editor is found late by the dev scanner, which then reloads the page mid-use.
       include: [
         '@mui/material/Tooltip',
         '@emotion/styled',
@@ -62,6 +62,7 @@ export default defineConfig(({ mode }) => {
         '@mui/icons-material/FormatBold',
         '@mui/icons-material/FormatColorFill',
         '@mui/icons-material/TextFields',
+        '@mui/icons-material/AddBox',
         '@mui/icons-material/ArrowRightAlt',
         '@mui/icons-material/CropSquare',
         '@mui/icons-material/Gesture',

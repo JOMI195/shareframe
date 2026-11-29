@@ -4,20 +4,18 @@ import type { OverlayNodeProps } from '../imageOverlay/overlayEditor';
 import DrawingGroup from './drawingGroup';
 import { applyShapeTransform, arrowHeadSize, MIN_HIT_PX, ShapeOverlay } from './shapeOverlays';
 
-// Lets the inside of outlines catch the pointer without drawing anything.
-const HIT_FILL = 'rgba(0, 0, 0, 0)';
-
 const ShapeBody: React.FC<{ overlay: ShapeOverlay; hitStrokeWidth: number }> = ({ overlay, hitStrokeWidth }) => {
     const { shape, width, height, color, strokeWidth } = overlay;
-    const stroke = { stroke: color, strokeWidth };
+    // Only the line catches the pointer, so whatever sits inside an outline stays selectable.
+    const stroke = { stroke: color, strokeWidth, hitStrokeWidth };
     const ends = [-width / 2, 0, width / 2, 0];
     switch (shape) {
         case 'rect':
-            return <Rect x={-width / 2} y={-height / 2} width={width} height={height} fill={HIT_FILL} {...stroke} />;
+            return <Rect x={-width / 2} y={-height / 2} width={width} height={height} fillEnabled={false} {...stroke} />;
         case 'ellipse':
-            return <Ellipse radiusX={width / 2} radiusY={height / 2} fill={HIT_FILL} {...stroke} />;
+            return <Ellipse radiusX={width / 2} radiusY={height / 2} fillEnabled={false} {...stroke} />;
         case 'line':
-            return <Line points={ends} lineCap="round" hitStrokeWidth={hitStrokeWidth} {...stroke} />;
+            return <Line points={ends} lineCap="round" {...stroke} />;
         case 'arrow':
             return (
                 <Arrow
@@ -26,7 +24,6 @@ const ShapeBody: React.FC<{ overlay: ShapeOverlay; hitStrokeWidth: number }> = (
                     pointerWidth={arrowHeadSize(strokeWidth)}
                     fill={color}
                     lineCap="round"
-                    hitStrokeWidth={hitStrokeWidth}
                     {...stroke}
                 />
             );

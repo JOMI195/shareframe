@@ -2,17 +2,15 @@ import React from 'react';
 import { Tab, Tabs } from '@mui/material';
 import CropIcon from '@mui/icons-material/Crop';
 import TuneIcon from '@mui/icons-material/Tune';
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-import DrawIcon from '@mui/icons-material/Draw';
+import AddBoxIcon from '@mui/icons-material/AddBox';
 import { TOOL_TABS_HEIGHT } from './frameSize';
 
-export type Tool = 'crop' | 'adjust' | 'text' | 'draw';
+export type Tool = 'crop' | 'adjust' | 'insert';
 
 const tools: { value: Tool; label: string; icon: React.ReactElement }[] = [
     { value: 'crop', label: 'Zuschnitt', icon: <CropIcon /> },
     { value: 'adjust', label: 'Anpassen', icon: <TuneIcon /> },
-    { value: 'text', label: 'Text', icon: <TextFieldsIcon /> },
-    { value: 'draw', label: 'Zeichnen', icon: <DrawIcon /> },
+    { value: 'insert', label: 'Einfügen', icon: <AddBoxIcon /> },
 ];
 
 interface ToolTabsProps {

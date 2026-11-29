@@ -4,6 +4,7 @@ import { scaleStrokeOverlay, StrokeOverlay } from '../imageDraw/strokeOverlays';
 
 export type Overlay = TextOverlay | ShapeOverlay | StrokeOverlay;
 export type OverlayKind = Overlay['kind'];
+export type Drawing = ShapeOverlay | StrokeOverlay;
 
 // A new crop changes the photo's pixel size; the frame aspect is fixed, so one factor fits both axes.
 export const scaleOverlays = (overlays: Overlay[], factor: number): Overlay[] =>
