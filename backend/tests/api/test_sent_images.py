@@ -1,13 +1,20 @@
+import uuid
 from types import SimpleNamespace
 
 import pytest
 from django.db import connection
+from django.db.models import Q
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from sent_images.models import SentImage, SentImageStatus
 from tests.support import seed
-from tests.support.factories import FriendshipFactory, SentImageFactory, UserFactory
+from tests.support.factories import (
+    FriendshipFactory,
+    ImageFactory,
+    SentImageFactory,
+    UserFactory,
+)
 from user_core.models import User
 
 pytestmark = pytest.mark.django_db
@@ -36,16 +43,12 @@ def test_the_query_count_does_not_grow_with_the_page(alice, alice_user):
 
 
 def test_lists_the_users_own_traffic(alice, alice_user):
-    response = alice.get(URL)
+    response = alice.get(URL, {"page_size": 30})
 
     assert response.status_code == 200
-    from django.db.models import Q
-
-    assert (
-        response.data["count"]
-        == SentImage.objects.filter(
-            Q(sender=alice_user) | Q(reciever=alice_user)
-        ).count()
+    own = SentImage.objects.filter(Q(sender=alice_user) | Q(reciever=alice_user))
+    assert {entry["id"] for entry in response.data["results"]} == set(
+        own.values_list("id", flat=True)
     )
 
 
@@ -95,6 +98,97 @@ def test_the_payload_carries_the_image_and_its_variants(alice):
 
     assert entry["image"]["url"]
     assert entry["image"]["variants"]
+
+
+class TestGrouping:
+    @pytest.fixture
+    def world(self, client_as):
+        me = UserFactory(is_active=True)
+        friends = UserFactory.create_batch(3, is_active=True)
+        return SimpleNamespace(client=client_as(me), user=me, friends=friends)
+
+    def _send(self, world, batch, receivers=None, **kwargs):
+        image = ImageFactory(user=world.user)
+        return [
+            SentImageFactory(
+                sender=world.user,
+                reciever=friend,
+                image=image,
+                send_batch=batch,
+                **kwargs,
+            )
+            for friend in receivers or world.friends
+        ]
+
+    def test_one_send_to_several_receivers_counts_once(self, world):
+        sent = self._send(world, uuid.uuid4())
+        SentImageFactory(sender=world.user)
+
+        response = world.client.get(URL)
+
+        assert response.data["count"] == 2
+        groups = {entry["group"] for entry in response.data["results"]}
+        assert len(groups) == 2
+        batched = [
+            e for e in response.data["results"] if e["id"] in {s.id for s in sent}
+        ]
+        assert {e["group"] for e in batched} == {min(s.id for s in sent)}
+
+    def test_a_send_is_never_split_across_pages(self, world):
+        first = self._send(world, uuid.uuid4())
+        second = self._send(world, uuid.uuid4())
+
+        page_one = world.client.get(URL, {"page_size": 1}).data
+        page_two = world.client.get(URL, {"page": 2, "page_size": 1}).data
+
+        assert page_one["count"] == 2
+        assert {e["id"] for e in page_one["results"]} == {s.id for s in second}
+        assert {e["id"] for e in page_two["results"]} == {s.id for s in first}
+
+    def test_rows_without_a_batch_stay_single(self, world):
+        image = ImageFactory(user=world.user)
+        for friend in world.friends:
+            SentImageFactory(sender=world.user, reciever=friend, image=image)
+
+        response = world.client.get(URL)
+
+        assert response.data["count"] == 3
+        assert len({e["group"] for e in response.data["results"]}) == 3
+
+    def test_the_same_batch_from_another_sender_does_not_merge(self, world):
+        batch = uuid.uuid4()
+        self._send(world, batch, receivers=world.friends[:1])
+        SentImageFactory(sender=world.friends[1], reciever=world.user, send_batch=batch)
+
+        assert world.client.get(URL).data["count"] == 2
+
+    def test_a_receiver_only_sees_their_own_row(self, world, client_as):
+        self._send(world, uuid.uuid4())
+
+        response = client_as(world.friends[0]).get(URL)
+
+        assert response.data["count"] == 1
+        assert [e["reciever"] for e in response.data["results"]] == [
+            world.friends[0].username
+        ]
+
+    def test_filters_narrow_a_send_to_the_matching_receivers(self, world):
+        sent = self._send(world, uuid.uuid4())
+        SentImage.objects.filter(pk=sent[0].pk).update(
+            expires_at=timezone.now() - timezone.timedelta(minutes=1)
+        )
+
+        response = world.client.get(URL, {"status": "active"})
+
+        assert response.data["count"] == 1
+        assert {e["id"] for e in response.data["results"]} == {s.id for s in sent[1:]}
+
+    def test_the_batch_id_is_not_exposed(self, world):
+        self._send(world, uuid.uuid4())
+
+        entry = world.client.get(URL).data["results"][0]
+
+        assert "send_batch" not in entry
 
 
 def test_creating_through_post_is_not_allowed(alice):

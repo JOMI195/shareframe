@@ -11,6 +11,7 @@ class SentImagesRetrieveSerializer(serializers.ModelSerializer):
     reciever = serializers.SerializerMethodField()
     sender_avatar = serializers.SerializerMethodField()
     reciever_avatar = serializers.SerializerMethodField()
+    group = serializers.SerializerMethodField()
     image = ImageRetrieveSerializer()
 
     def get_sender(self, obj):
@@ -27,6 +28,9 @@ class SentImagesRetrieveSerializer(serializers.ModelSerializer):
     def get_reciever_avatar(self, obj):
         return avatar_url(obj.reciever)
 
+    def get_group(self, obj):
+        return getattr(obj, "group", obj.id)
+
     class Meta:
         model = SentImage
         fields = [
@@ -40,4 +44,5 @@ class SentImagesRetrieveSerializer(serializers.ModelSerializer):
             "scheduled_for",
             "sent_at",
             "expires_at",
+            "group",
         ]

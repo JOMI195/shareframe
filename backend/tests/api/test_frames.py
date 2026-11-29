@@ -1,6 +1,7 @@
 import gzip
 import json
 import time
+import uuid
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -500,6 +501,36 @@ class TestSendImage:
         )
 
         assert response.status_code == 400
+
+    @pytest.mark.parametrize("scheduled", [False, True])
+    def test_the_send_batch_is_stored(self, world, scheduled):
+        batch = uuid.uuid4()
+        timing = (
+            {"scheduled_unix_timestamp": int(time.time()) + 3600} if scheduled else {}
+        )
+
+        response = self.send(
+            world,
+            reciever_username=world.friend.username,
+            image_id=world.image.id,
+            send_batch=str(batch),
+            **timing,
+        )
+
+        assert response.status_code in (200, 201)
+        assert SentImage.objects.get(sender=world.sender).send_batch == batch
+
+    def test_an_invalid_send_batch_is_rejected(self, world):
+        response = self.send(
+            world,
+            reciever_username=world.friend.username,
+            image_id=world.image.id,
+            send_batch="not-a-uuid",
+        )
+
+        assert response.status_code == 400
+        assert response.data["code"] == "send_batch_invalid"
+        assert not SentImage.objects.filter(sender=world.sender).exists()
 
 
 class TestObtainToken:
