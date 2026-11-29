@@ -62,6 +62,7 @@ const SentImageCardShell: React.FC<SentImageCardShellProps> = ({
                     cursor: "pointer",
                     height: "100%",
                     borderRadius: 1,
+                    overflow: "hidden",
                     display: "flex",
                     flexDirection: "column",
                     position: "relative",
@@ -90,7 +91,6 @@ const SentImageCardShell: React.FC<SentImageCardShellProps> = ({
                 />
                 {overlay}
                 <ImageListItemBar
-                    sx={{ borderBottomLeftRadius: 1, borderBottomRightRadius: 1 }}
                     title={title}
                     subtitle={subtitle}
                     actionIcon={actionIcon}
