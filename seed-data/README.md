@@ -29,7 +29,7 @@ compose files bind-mount it into the backend container.
 | `frames.json` | `name`, `seed_b64`, `private_serial_number`, `owner_username` (or `null`), `groups[]`, `version`, `local_ip_address` |
 | `images.json` | `display_name`, `owner_username`, `file_name` (under `assets/images/`), `auto_delete_after_period` |
 | `friendships.json` | `sender`, `reciever`, `status` (`pending` / `accepted` / `rejected`) |
-| `sent-images.json` | `sender`, `reciever`, `image_display_name`, `sent_days_ago`, either `expires_in_days` or an absolute `expires_at`, optional `scheduled_in_days` |
+| `sent-images.json` | `sender`, `reciever`, `image_display_name`, `sent_days_ago`, either `expires_in_days` or an absolute `expires_at`, optional `scheduled_in_days`, optional `send_batch` (rows with the same label count as one send) |
 | `changelogs.json` | `title`, `date`, `is_published`, `groups[]`, `content_file_name` (under `assets/changelogs/`), optional `images[]` of `tag`, `description`, `file_name` (under `assets/changelogs/images/`) |
 | `notification-preferences.json` | `username`, `kind`, `channel`, `enabled` |
 | `notifications.json` | `username`, `kind`, `channel`, `sent_days_ago` |
@@ -92,9 +92,10 @@ Every password carries a digit on purpose: the change-password form validates th
   of 10 and exercises pagination.
 - **6 friendships** — three accepted, one pending *to* alice (so the request badge
   is non-zero), one pending from alice, one rejected.
-- **12 sent images** — received, sent, to alice's own frames, active and expired,
+- **13 sent images** — received, sent, to alice's own frames, active and expired,
   spread over the last week. Three are still scheduled, two by alice and one
-  from bob to carol that alice never sees.
+  from bob to carol that alice never sees. alice sent one photo to bob and carol
+  at once, so the activity page shows a group.
 - **5 changelogs** — dates spread, one unpublished, groups split. One carries a
   picture and one carries two, so the in-app dialog and the changelog email show images.
 - **Lifetime counters** for everyone except dave. They are higher than the

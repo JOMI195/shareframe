@@ -1,5 +1,6 @@
 import base64
 import json
+import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -434,6 +435,10 @@ class Command(BaseCommand):
             if created:
                 summary["sent_images_created"] += 1
 
+            send_batch = self._send_batch(spec)
+            if sent_image.send_batch != send_batch:
+                SentImage.objects.filter(pk=sent_image.pk).update(send_batch=send_batch)
+
             # Existing rows are back-dated too, so the update is separate from defaults.
             sent_days_ago = spec.get("sent_days_ago")
             if sent_days_ago is not None:
@@ -443,6 +448,10 @@ class Command(BaseCommand):
                 if sent_image.sent_at != sent_at:
                     SentImage.objects.filter(pk=sent_image.pk).update(sent_at=sent_at)
                     summary["sent_images_backdated"] += 1
+
+    def _send_batch(self, spec):
+        label = spec.get("send_batch")
+        return uuid.uuid5(uuid.NAMESPACE_URL, f"seed:{label}") if label else None
 
     def _now(self):
         return datetime.now(tz=UTC).replace(hour=12, minute=0, second=0, microsecond=0)
