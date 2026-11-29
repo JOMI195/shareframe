@@ -39,6 +39,7 @@ import { fetchFramesIfStale } from '@/store/entities/frames/frames.actions';
 import { getApi as getFramesApi, getFrames } from '@/store/entities/frames/frames.slice';
 import AuthenticatedImage from '@/common/components/authenticatedImage';
 import { getVariantUrl } from '@/common/utils/images';
+import { randomUuid } from '@/common/utils/uuid';
 import { getActivityUrl, getFramesUrl, getFriendsUrl } from '@/assets/endpoints/app/appEndpoints';
 
 const MEDIA_BASE_URL = import.meta.env.VITE_API_MEDIA_BASE_URL;
@@ -148,17 +149,19 @@ const SendImageToUserFrameDialog = () => {
 
         const expiresAt = expirationTimestamp(expirationHours, sendAt?.getTime());
         const results = await Promise.all(
-            imagesToSend.flatMap(imageToSend =>
-                selectedReceiverUsernames.map(receiverUsername =>
+            imagesToSend.flatMap(imageToSend => {
+                const sendBatch = randomUuid();
+                return selectedReceiverUsernames.map(receiverUsername =>
                     dispatch(sendImageToUserFrames(
                         receiverUsername,
                         imageToSend.id,
                         // TODO: sent as number
                         expiresAt.toString(),
-                        sendAt ? toUnixSeconds(sendAt) : undefined
+                        sendAt ? toUnixSeconds(sendAt) : undefined,
+                        sendBatch
                     ))
-                )
-            )
+                );
+            })
         );
 
         // One summary instead of a snackbar per photo and receiver, where a late success hid a failure.
