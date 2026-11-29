@@ -155,6 +155,21 @@ describe('SendImageToUserFrameDialog', () => {
     ]);
   });
 
+  it('marks the receivers of one photo as one send', async () => {
+    const bodies = recordSends();
+    const { user } = render([photo, makeImage({ id: 6 })]);
+
+    await chooseReceivers(user, 'bob', 'carol');
+    await user.click(screen.getByRole('button', { name: /an 2 Empfänger senden/ }));
+
+    await waitFor(() => expect(bodies).toHaveLength(4));
+    const batchOf = (imageId: number) => new Set(bodies.filter((b) => b.image_id === imageId).map((b) => b.send_batch));
+    expect(batchOf(5).size).toBe(1);
+    expect(batchOf(6).size).toBe(1);
+    expect([...batchOf(5)][0]).not.toBe([...batchOf(6)][0]);
+    expect([...batchOf(5)][0]).toEqual(expect.any(String));
+  });
+
   it('sends the expiry as a unix timestamp derived from the selected hours', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));

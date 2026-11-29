@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import uuid
 import zlib
 from datetime import UTC, datetime, timedelta
 
@@ -254,6 +255,7 @@ class FramesViewSet(viewsets.ModelViewSet):
         image_id = request.data.get("image_id")
         expiry_unix_timestamp = request.data.get("expiry_unix_timestamp")
         scheduled_unix_timestamp = request.data.get("scheduled_unix_timestamp")
+        raw_send_batch = request.data.get("send_batch")
         user = request.user
 
         if not reciever_username:
@@ -269,6 +271,17 @@ class FramesViewSet(viewsets.ModelViewSet):
                 "Image id is required.",
                 status.HTTP_400_BAD_REQUEST,
             )
+
+        send_batch = None
+        if raw_send_batch:
+            try:
+                send_batch = uuid.UUID(str(raw_send_batch))
+            except ValueError:
+                return error_response(
+                    error_codes.SEND_BATCH_INVALID,
+                    "Invalid send batch provided.",
+                    status.HTTP_400_BAD_REQUEST,
+                )
 
         try:
             expiry_datetime = _parse_future_unix_timestamp(expiry_unix_timestamp)
@@ -357,6 +370,7 @@ class FramesViewSet(viewsets.ModelViewSet):
                 status=SentImageStatus.SCHEDULED,
                 scheduled_for=scheduled_for,
                 expires_at=expiry_datetime,
+                send_batch=send_batch,
             )
             return Response(
                 SentImagesRetrieveSerializer(sent_image).data,
@@ -370,6 +384,7 @@ class FramesViewSet(viewsets.ModelViewSet):
                 image=image,
                 expiry_unix_timestamp=expiry_unix_timestamp,
                 expiry_datetime=expiry_datetime,
+                send_batch=send_batch,
             )
 
         except Exception:

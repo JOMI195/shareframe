@@ -3,6 +3,7 @@ import base64
 import json
 import logging
 import time
+import uuid
 from datetime import datetime
 
 from channels.db import database_sync_to_async
@@ -429,6 +430,7 @@ class FrameWebSocketConsumer(AsyncWebsocketConsumer):
         expiry_unix_timestamp: int | None = None,
         expiry_datetime: datetime | None = None,
         sent_image_id: int | None = None,
+        send_batch: uuid.UUID | None = None,
     ):
         channel_layer = get_channel_layer()
         connections = await cls.get_user_frame_connections(reciever)
@@ -455,6 +457,7 @@ class FrameWebSocketConsumer(AsyncWebsocketConsumer):
                     reciever=reciever,
                     image=image,
                     expires_at=expiry_datetime,
+                    send_batch=send_batch,
                 )
                 sent_image_id = sent_image.id
                 logger.info(f"Created new SentImage with ID {sent_image_id}")

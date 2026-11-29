@@ -1,4 +1,5 @@
 import { ISentImage } from "@/types";
+import { formatGermanDateTime } from "@/common/components/dateUtils";
 
 export type SentImageState = 'scheduled' | 'active' | 'expired';
 
@@ -7,6 +8,11 @@ export const getSentImageState = (sentImage: ISentImage, now: number = Date.now(
     if (sentImage.expires_at === null) return 'expired';
     return new Date(sentImage.expires_at).getTime() < now ? 'expired' : 'active';
 };
+
+export const formatSentImageDate = (sentImage: ISentImage): string =>
+    formatGermanDateTime(new Date(
+        getSentImageState(sentImage) === 'scheduled' && sentImage.scheduled_for ? sentImage.scheduled_for : sentImage.sent_at
+    ));
 
 export const SENT_IMAGE_STATE_LABELS: Record<SentImageState, string> = {
     scheduled: 'Geplant',

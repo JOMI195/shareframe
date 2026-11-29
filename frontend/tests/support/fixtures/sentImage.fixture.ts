@@ -13,4 +13,5 @@ export const makeSentImage = (over: Partial<ISentImage> = {}): ISentImage => ({
   sent_at: '2026-01-01T10:00:00Z',
   expires_at: '2026-01-08T10:00:00Z',
   ...over,
+  group: over.group ?? over.id ?? 1,
 });

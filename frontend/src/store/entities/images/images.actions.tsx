@@ -134,7 +134,8 @@ export const sendImageToUserFrames = (
   reciever_username: string,
   image_id: number,
   expiry_unix_timestamp: string,
-  scheduled_unix_timestamp?: number
+  scheduled_unix_timestamp?: number,
+  send_batch?: string
 ) =>
   apiRequest({
     url: FramesEndpoints.getSentImageToFrameUrl(),
@@ -146,7 +147,8 @@ export const sendImageToUserFrames = (
       "reciever_username": reciever_username,
       "image_id": image_id,
       "expiry_unix_timestamp": expiry_unix_timestamp,
-      ...(scheduled_unix_timestamp !== undefined && { "scheduled_unix_timestamp": scheduled_unix_timestamp })
+      ...(scheduled_unix_timestamp !== undefined && { "scheduled_unix_timestamp": scheduled_unix_timestamp }),
+      ...(send_batch !== undefined && { "send_batch": send_batch })
     }
   });
 

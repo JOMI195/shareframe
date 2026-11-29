@@ -1,7 +1,8 @@
 import logging
 
 from asgiref.sync import async_to_sync
-from django.db.models import Q
+from django.db.models import Case, CharField, Max, Min, Q, Value, When
+from django.db.models.functions import Cast, Concat
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -26,6 +27,22 @@ class SentImagesPagination(PageNumberPagination):
     page_size = 10
     page_size_query_param = "page_size"
     max_page_size = 30
+
+
+def _group_key():
+    # The sender is part of the key, so a batch id reused by someone else never merges.
+    return Case(
+        When(
+            send_batch__isnull=False,
+            then=Concat(
+                Cast("sender_id", CharField()),
+                Value(":"),
+                Cast("send_batch", CharField()),
+            ),
+        ),
+        default=Concat(Value("s"), Cast("id", CharField())),
+        output_field=CharField(),
+    )
 
 
 class SentImagesViewSet(viewsets.ModelViewSet):
@@ -88,15 +105,34 @@ class SentImagesViewSet(viewsets.ModelViewSet):
         return queryset
 
     def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        page = self.paginate_queryset(queryset)
+        """Pages through sends, so all receivers of one send share a page."""
+        queryset = self.filter_queryset(self.get_queryset()).annotate(
+            group_key=_group_key()
+        )
+        groups = (
+            queryset.select_related(None)
+            .prefetch_related(None)
+            .order_by()
+            .values("group_key")
+            .annotate(latest=Max("sent_at"), group=Min("id"))
+            .order_by("-latest", "-group")
+        )
+        page = self.paginate_queryset(groups)
+        page_groups = list(groups) if page is None else page
 
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
+        position = {row["group_key"]: index for index, row in enumerate(page_groups)}
+        group_ids = {row["group_key"]: row["group"] for row in page_groups}
+        sent_images = sorted(
+            queryset.filter(group_key__in=position.keys()),
+            key=lambda sent_image: position[sent_image.group_key],
+        )
+        for sent_image in sent_images:
+            sent_image.group = group_ids[sent_image.group_key]
 
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        serializer = self.get_serializer(sent_images, many=True)
+        if page is None:
+            return Response(serializer.data)
+        return self.get_paginated_response(serializer.data)
 
     def retrieve(self, request, *args, **kwargs):
         try:

@@ -46,7 +46,16 @@
     "reciever": "seed_bob",
     "image_display_name": "alice_mountain",
     "sent_days_ago": 4,
-    "expires_in_days": 14
+    "expires_in_days": 14,
+    "send_batch": "alice_mountain_friends"
+  },
+  {
+    "sender": "seed_alice",
+    "reciever": "seed_carol",
+    "image_display_name": "alice_mountain",
+    "sent_days_ago": 4,
+    "expires_in_days": -1,
+    "send_batch": "alice_mountain_friends"
   },
   {
     "sender": "seed_carol",

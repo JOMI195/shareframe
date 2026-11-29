@@ -52,6 +52,9 @@ class SentImage(models.Model):
 
     sent_at = models.DateTimeField(default=timezone.now)
 
+    # Shared by the rows one send created for several receivers.
+    send_batch = models.UUIDField(null=True, blank=True)
+
     objects = SentImageQuerySet.as_manager()
 
     class Meta:

@@ -214,8 +214,10 @@ const imagesSlice = createSlice({
     },
     cancelScheduledSentImageFulfilled: (sliceState, action: PayloadAction<number>) => {
       const sentImages = sliceState.sentImagesPaginated;
+      const cancelled = sentImages.results.find((image) => image.id === action.payload);
       const remaining = sentImages.results.filter((image) => image.id !== action.payload);
-      sentImages.count -= sentImages.results.length - remaining.length;
+      // The count is of sends, so it drops only with the last receiver of one.
+      if (cancelled && !remaining.some((image) => image.group === cancelled.group)) sentImages.count -= 1;
       sentImages.results = remaining;
       resetApiState(sliceState);
     },

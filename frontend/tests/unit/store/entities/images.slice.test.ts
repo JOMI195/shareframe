@@ -269,6 +269,17 @@ describe('cancelScheduledSentImageFulfilled', () => {
   it('keeps the count when nothing matches', () => {
     expect(reducer(base(), cancelScheduledSentImageFulfilled(9)).sentImagesPaginated.count).toBe(2);
   });
+
+  it('keeps the count while other receivers of the send remain', () => {
+    const first = makeSentImage({ id: 3, group: 3, status: 'scheduled' });
+    const second = makeSentImage({ id: 4, group: 3, status: 'scheduled' });
+    const page = { ...initial(), sentImagesPaginated: makePage([first, second], { count: 1 }) };
+
+    const state = reducer(page, cancelScheduledSentImageFulfilled(3));
+
+    expect(state.sentImagesPaginated.results.map((i) => i.id)).toEqual([4]);
+    expect(state.sentImagesPaginated.count).toBe(1);
+  });
 });
 
 describe('sentImagesFiltersSet', () => {

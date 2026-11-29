@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { getImageUrl } from "@/assets/endpoints/app/appEndpoints";
 import {
@@ -8,7 +8,6 @@ import {
     Typography,
     useMediaQuery,
     useTheme,
-    ImageListItemBar,
     Stack,
     Pagination,
     Skeleton
@@ -21,25 +20,20 @@ import {
     getSentImagesFilters,
 } from "@/store/entities/images/images.slice";
 import { getUser } from "@/store/entities/authentication/authentication.slice";
-import AuthenticatedImage from "@/common/components/authenticatedImage";
-import { formatGermanDateTime } from "@/common/components/dateUtils";
 import SendIcon from '@mui/icons-material/Send';
 import FilterListOffIcon from '@mui/icons-material/FilterListOff';
 import { resetFilters } from "@/store/ui/sentImages/sentImages.slice";
 import { ISentImage, ISentImagesFilters } from "@/types";
 import FilterControls from "./filters/filters";
 import { getDialogs, openPreviewSentImageDialog } from "@/store/ui/sentImages/sentImages.slice";
-import { getVariantUrl } from "@/common/utils/images";
 import DataNotFound from "@/common/components/dataNotFound";
-import { onActivateKey } from "@/common/utils/keyboard";
 import { fetchSentImagesPaginated, setSentImagesFilters, setSentImagesPaginatedPage } from "@/store/entities/images/images.actions";
 import { useMinimumLoading } from "@/hooks/loading/useMinimumLoading";
-import { getSentImageState } from "../sentImageStatus";
-import SentImageStatusLabel from "../sentImageStatusLabel";
-import UserAvatar from "@/common/components/userAvatar";
 import { scrollToTop } from "@/common/utils/scroll";
+import { groupSentImages } from "../sentImageGroups";
+import SentImageCard from "./cards/sentImageCard";
+import SentImageGroupCard from "./cards/sentImageGroupCard";
 
-const MEDIA_BASE_URL = import.meta.env.VITE_API_MEDIA_BASE_URL;
 const SKELETON_COLS = 3;
 
 const SentImagesGallery = () => {
@@ -54,6 +48,7 @@ const SentImagesGallery = () => {
     const sentImagesPaginated = useAppSelector(getSentImagesPaginated);
     const showSkeleton = useMinimumLoading(loading && (sentImagesStale || sentImagesPaginated.results.length === 0));
     const theme = useTheme();
+    const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
     const pageSize = useAppSelector(getSentImagesPaginatedPageSize);
 
@@ -78,6 +73,25 @@ const SentImagesGallery = () => {
         dispatch(openPreviewSentImageDialog({ sentImage: sentImage }));
     };
 
+    const toggleGroup = (group: number) => {
+        setExpanded((current) => {
+            const next = new Set(current);
+            if (!next.delete(group)) next.add(group);
+            return next;
+        });
+    };
+
+    const renderCard = (sentImage: ISentImage, outlined = false) => (
+        <SentImageCard
+            key={sentImage.id}
+            sentImage={sentImage}
+            me={user.me.username}
+            outlined={outlined}
+            hidden={hideToYouFilter && sentImage.reciever === user.me.username && sentImage.sender !== user.me.username}
+            onOpen={handleImageClick}
+        />
+    );
+
     const handlePageChange = (_event: React.ChangeEvent<unknown>, page: number) => {
         dispatch(setSentImagesPaginatedPage(page));
         scrollToTop();
@@ -97,72 +111,6 @@ const SentImagesGallery = () => {
     const clearFilters = () => {
         dispatch(resetFilters());
         handleFiltersChange({ status: 'all', shipping: 'all', sender: '', receiver: '' });
-    };
-
-    const renderSenderReceiverInfo = (sentImage: ISentImage) => {
-        const isSender = sentImage.sender === user.me.username;
-        const isReceiver = sentImage.reciever === user.me.username;
-
-        return (
-            <Box sx={{
-                display: 'flex',
-                flexDirection: "column",
-                alignItems: 'flex-start',
-                justifyContent: "center",
-                width: '100%',
-                overflow: 'hidden'
-            }}>
-                <Box
-                    sx={{
-                        display: "flex",
-                        alignItems: "center"
-                    }}>
-                    <SendIcon sx={{ fontSize: '1rem' }} />
-                    <UserAvatar
-                        username={sentImage.sender}
-                        url={sentImage.sender_avatar}
-                        size={28}
-                        sx={{ ml: 1, flexShrink: 0 }}
-                    />
-                    <Typography
-                        noWrap
-                        component="span"
-                        sx={{
-                            ml: 1,
-                            fontWeight: isSender ? 700 : "inherit",
-                            color: isSender ? "secondary.main" : "inherit",
-                        }}
-                    >
-                        {isSender ? 'Du' : sentImage.sender}
-                    </Typography>
-                </Box>
-                <Box
-                    sx={{
-                        display: "flex",
-                        alignItems: "center"
-                    }}>
-                    {/* Takes the icon's width so the receiver stays aligned with the sender row. */}
-                    <Box sx={{ width: '1rem', flexShrink: 0 }} />
-                    <UserAvatar
-                        username={sentImage.reciever}
-                        url={sentImage.reciever_avatar}
-                        size={28}
-                        sx={{ ml: 1, flexShrink: 0 }}
-                    />
-                    <Typography
-                        noWrap
-                        component="span"
-                        sx={{
-                            ml: 1,
-                            fontWeight: isReceiver ? 700 : "inherit",
-                            color: isReceiver ? "secondary.main" : "inherit",
-                        }}
-                    >
-                        {isReceiver ? 'Du' : sentImage.reciever}
-                    </Typography>
-                </Box>
-            </Box>
-        );
     };
 
     const renderLoadingSkeleton = () => (
@@ -231,50 +179,19 @@ const SentImagesGallery = () => {
             {isSmallScreen && currentPage > 1 && renderPagination()}
             {showSkeleton ? renderLoadingSkeleton() : sentImagesPaginated.results.length !== 0 ? (
                 <ImageList cols={cols} gap={8}>
-                    {sentImagesPaginated.results.map((sentImage) => {
-                        const state = getSentImageState(sentImage);
-
-                        const shouldHide = hideToYouFilter &&
-                            (sentImage.reciever === user.me.username && sentImage.sender !== user.me.username);
-
-                        return (
-                            <ImageListItem key={sentImage.id}>
-                                {/* Named by its visible text: sender or receiver, date and status. */}
-                                <Box
-                                    onClick={() => handleImageClick(sentImage)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(event) => onActivateKey(event, () => handleImageClick(sentImage))}
-                                    sx={{ cursor: "pointer", height: "100%", borderRadius: 1, display: "flex", flexDirection: "column" }}
-                                >
-                                <AuthenticatedImage
-                                    url={`${MEDIA_BASE_URL}${getVariantUrl(sentImage.image, "thumbnail")}`}
-                                    alt=""
-                                    style={{
-                                        width: "100%",
-                                        height: "100%",
-                                        objectFit: "cover",
-                                        borderRadius: theme.shape.borderRadius,
-                                    }}
-                                    hideToYouFilter={shouldHide}
-                                />
-                                <ImageListItemBar
-                                    sx={{ borderBottomLeftRadius: 1, borderBottomRightRadius: 1 }}
-                                    title={
-                                        renderSenderReceiverInfo(sentImage)
-                                    }
-                                    subtitle={
-                                        <Box sx={{ display: 'flex', flexDirection: "column", justifyContent: 'center', mt: 2 }}>
-                                            {formatGermanDateTime(new Date(
-                                                state === 'scheduled' && sentImage.scheduled_for ? sentImage.scheduled_for : sentImage.sent_at
-                                            ))}
-                                            <SentImageStatusLabel state={state} variant="caption" />
-                                        </Box>
-                                    }
-                                />
-                                </Box>
-                            </ImageListItem>
-                        );
+                    {groupSentImages(sentImagesPaginated.results).flatMap((group) => {
+                        if (group.items.length === 1) return [renderCard(group.items[0])];
+                        const isExpanded = expanded.has(group.group);
+                        return [
+                            <SentImageGroupCard
+                                key={`group-${group.group}`}
+                                group={group}
+                                me={user.me.username}
+                                expanded={isExpanded}
+                                onToggle={toggleGroup}
+                            />,
+                            ...(isExpanded ? group.items.map((sentImage) => renderCard(sentImage, true)) : []),
+                        ];
                     })}
                 </ImageList>
             ) : (
