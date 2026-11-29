@@ -29,6 +29,7 @@ function DrawingGroup<T extends ShapeOverlay | StrokeOverlay>({
     editable,
     onSelect,
     onChange,
+    onAdjust,
     registerNode,
     bakeTransform,
     children,
@@ -41,9 +42,9 @@ function DrawingGroup<T extends ShapeOverlay | StrokeOverlay>({
         if (!node) return;
         const center = clampCenter(overlay, outerSize(node), overlay.rotation, safe);
         if (Math.abs(center.x - overlay.x) > CLAMP_TOLERANCE || Math.abs(center.y - overlay.y) > CLAMP_TOLERANCE) {
-            onChange({ ...overlay, ...center });
+            onAdjust({ ...overlay, ...center });
         }
-    }, [overlay, safe, onChange]);
+    }, [overlay, safe, onAdjust]);
 
     useEffect(() => {
         registerNode(overlay.id, nodeRef.current);

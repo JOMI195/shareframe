@@ -47,6 +47,7 @@ const OverlayText: React.FC<OverlayNodeProps<TextOverlay>> = ({
     activeAnchor,
     onSelect,
     onChange,
+    onAdjust,
     registerNode,
 }) => {
     const nodeRef = useRef<Konva.Label>(null);
@@ -70,9 +71,9 @@ const OverlayText: React.FC<OverlayNodeProps<TextOverlay>> = ({
         if (!node) return;
         const center = clampCenter(overlay, node.size(), overlay.rotation, safe);
         if (Math.abs(center.x - overlay.x) > CLAMP_TOLERANCE || Math.abs(center.y - overlay.y) > CLAMP_TOLERANCE) {
-            onChange({ ...overlay, ...center });
+            onAdjust({ ...overlay, ...center });
         }
-    }, [overlay, safe, width, onChange]);
+    }, [overlay, safe, width, onAdjust]);
 
     useEffect(() => {
         registerNode(overlay.id, nodeRef.current);

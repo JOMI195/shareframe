@@ -12,7 +12,8 @@ import { loadFonts } from '../imageText/fonts';
 import OverlayEditor from './overlayEditor';
 import { exportStageToBlob } from './exportImage';
 import { useLoadedImage } from './useLoadedImage';
-import { Overlay, OverlayKind, scaleOverlays } from './overlays';
+import { Overlay, OverlayKind } from './overlays';
+import { OverlayHistory } from './useOverlayHistory';
 import { InkColor } from './overlayBase';
 import { defaultStrokeWidth } from '../imageDraw/shapeOverlays';
 
@@ -20,8 +21,7 @@ export interface OverlayToolProps {
     epaper: boolean;
     photo: BlobImage;
     fileName: string;
-    overlays: Overlay[];
-    setOverlays: React.Dispatch<React.SetStateAction<Overlay[]>>;
+    history: OverlayHistory;
     // pixel width of the photo the overlays were placed on
     overlaysWidth: number | null;
     setOverlaysWidth: (width: number) => void;
@@ -36,8 +36,11 @@ export interface OverlayToolbarApi {
     selectedId: string | null;
     select: (id: string | null) => void;
     add: (overlay: Overlay) => void;
-    update: (overlay: Overlay) => void;
+    // Changes sharing a key within a moment become one undo step.
+    update: (overlay: Overlay, key?: string) => void;
     remove: (id: string) => void;
+    undo: () => void;
+    canUndo: boolean;
 }
 
 export interface OverlayToolPen {
@@ -59,8 +62,7 @@ const OverlayTool: React.FC<Props> = ({
     epaper,
     photo,
     fileName,
-    overlays,
-    setOverlays,
+    history,
     overlaysWidth,
     setOverlaysWidth,
     exportRequested,
@@ -76,6 +78,7 @@ const OverlayTool: React.FC<Props> = ({
     const stageRef = useRef<Konva.Stage>(null);
     const { image, error } = useLoadedImage(photo.url);
     const epaperUrl = useEpaperPreview(photo.blob, epaper);
+    const { overlays, commit, adjust, rescale, undo, canUndo } = history;
     const [fontsReady, setFontsReady] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const exportingRef = useRef(false);
@@ -93,24 +96,23 @@ const OverlayTool: React.FC<Props> = ({
 
     useEffect(() => {
         if (!image || overlaysWidth === image.width) return;
-        if (overlaysWidth !== null) {
-            setOverlays((prev) => scaleOverlays(prev, image.width / overlaysWidth));
-        }
+        if (overlaysWidth !== null) rescale(image.width / overlaysWidth);
         setOverlaysWidth(image.width);
-    }, [image, overlaysWidth, setOverlays, setOverlaysWidth]);
+    }, [image, overlaysWidth, rescale, setOverlaysWidth]);
 
     const ready = image !== null && fontsReady && overlaysWidth === image.width;
 
     const add = (overlay: Overlay) => {
-        setOverlays((prev) => [...prev, overlay]);
+        commit((prev) => [...prev, overlay]);
         setSelectedId(overlay.id);
     };
 
-    const update = (next: Overlay) =>
-        setOverlays((prev) => prev.map((overlay) => (overlay.id === next.id ? next : overlay)));
+    const replace = (next: Overlay) => (prev: Overlay[]) => prev.map((overlay) => (overlay.id === next.id ? next : overlay));
+
+    const update = (next: Overlay, key?: string) => commit(replace(next), key);
 
     const remove = (id: string) => {
-        setOverlays((prev) => prev.filter((overlay) => overlay.id !== id));
+        commit((prev) => prev.filter((overlay) => overlay.id !== id));
         setSelectedId(null);
     };
 
@@ -163,7 +165,9 @@ const OverlayTool: React.FC<Props> = ({
                                 selectedId={selectedId}
                                 onSelect={setSelectedId}
                                 onChange={update}
+                                onAdjust={(next) => adjust(replace(next))}
                                 onDelete={remove}
+                                onUndo={undo}
                                 stageRef={stageRef}
                                 pen={editorPen}
                             />
@@ -174,7 +178,7 @@ const OverlayTool: React.FC<Props> = ({
                 )}
             </ToolCanvas>
             <ToolControls>
-                {renderToolbar({ image, ready, selectedId, select: setSelectedId, add, update, remove })}
+                {renderToolbar({ image, ready, selectedId, select: setSelectedId, add, update, remove, undo, canUndo })}
             </ToolControls>
         </>
     );

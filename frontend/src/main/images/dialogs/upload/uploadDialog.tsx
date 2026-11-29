@@ -31,7 +31,7 @@ import { Adjustment, NEUTRAL_ADJUSTMENT, isNeutral } from './imageAdjust/adjust'
 import { adjustImage } from './imageAdjust/adjustImage'
 import ImagePreview from './imagePreview/imagePreview'
 import { useBlobImage } from './useBlobImage'
-import type { Overlay } from './imageOverlay/overlays'
+import { useOverlayHistory } from './imageOverlay/useOverlayHistory'
 import EpaperToggle, { EpaperView } from '@/main/images/epaper/epaperToggle'
 import { maxFilesOnce, useUploadQueue } from './useUploadQueue'
 import { usePhotoPicker } from './usePhotoPicker'
@@ -107,7 +107,8 @@ const UploadDialog: React.FC = () => {
   const [adjustment, setAdjustment] = useState<Adjustment>(NEUTRAL_ADJUSTMENT)
   const [adjustedImage, replaceAdjustedImage] = useBlobImage()
   const [adjustedKey, setAdjustedKey] = useState<string | null>(null)
-  const [overlays, setOverlays] = useState<Overlay[]>([])
+  const history = useOverlayHistory()
+  const resetOverlays = history.reset
   const [overlaysWidth, setOverlaysWidth] = useState<number | null>(null)
   const [finalImage, replaceFinalImage] = useBlobImage()
   const [epaperView, setEpaperView] = useState<EpaperView>('original')
@@ -130,14 +131,14 @@ const UploadDialog: React.FC = () => {
     setAdjustment(NEUTRAL_ADJUSTMENT)
     replaceAdjustedImage(null)
     setAdjustedKey(null)
-    setOverlays([])
+    resetOverlays()
     setOverlaysWidth(null)
     replaceFinalImage(null)
     setEpaperView('original')
     setExportRequested(false)
     setPreviewing(false)
     setTool('crop')
-  }, [replaceCroppedImage, replaceAdjustedImage, replaceFinalImage])
+  }, [replaceCroppedImage, replaceAdjustedImage, replaceFinalImage, resetOverlays])
 
   const closeDialog = () => {
     uploadedThisSession.current = [];
@@ -265,7 +266,7 @@ const UploadDialog: React.FC = () => {
   // Without overlays the photo needs no editor stage, so the preview skips the insert tool.
   const goToPreview = () => runBusy(async () => {
     const adjusted = await ensureAdjusted(await ensureCropped())
-    if (overlays.length === 0) {
+    if (history.overlays.length === 0) {
       replaceFinalImage(adjusted)
       setPreviewing(true)
     } else {
@@ -489,8 +490,7 @@ const UploadDialog: React.FC = () => {
                     epaper={epaper}
                     photo={adjustedImage}
                     fileName={currentImage.file.name}
-                    overlays={overlays}
-                    setOverlays={setOverlays}
+                    history={history}
                     overlaysWidth={overlaysWidth}
                     setOverlaysWidth={setOverlaysWidth}
                     exportRequested={exportRequested}

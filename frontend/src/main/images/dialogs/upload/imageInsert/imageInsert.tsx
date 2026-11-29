@@ -15,8 +15,7 @@ const ImageInsert: React.FC<OverlayToolProps> = (props) => {
     const [penActive, setPenActive] = useState(false);
     const [penColor, setPenColor] = useState<InkColor>('black');
     const [penWidth, setPenWidth] = useState<number | null>(null);
-    const { overlays } = props;
-    const drawings = overlays.filter((overlay) => overlay.kind !== 'text');
+    const { overlays } = props.history;
 
     useEffect(() => {
         if (!presets.loaded) dispatch(fetchTextPresets());
@@ -27,9 +26,9 @@ const ImageInsert: React.FC<OverlayToolProps> = (props) => {
             {...props}
             editableKinds={['text', 'shape', 'stroke']}
             label="Bild-Editor"
-            hint="Pfeiltasten verschieben das ausgewählte Element, mit Umschalt in größeren Schritten. Entf löscht es. Der Stift zeichnet nur mit Finger oder Maus."
+            hint="Pfeiltasten verschieben das ausgewählte Element, mit Umschalt in größeren Schritten. Entf löscht es, Strg+Z macht die letzte Änderung rückgängig. Der Stift zeichnet nur mit Finger oder Maus."
             pen={penActive ? { color: penColor, strokeWidth: penWidth, toOverlay: (path, width) => createStrokeOverlay(path, penColor, width) } : null}
-            renderToolbar={({ image, ready, selectedId, select, add, update, remove }) => {
+            renderToolbar={({ image, ready, selectedId, select, add, update, remove, undo, canUndo }) => {
                 const insert: typeof add = (overlay) => {
                     setPenActive(false);
                     add(overlay);
@@ -46,7 +45,7 @@ const ImageInsert: React.FC<OverlayToolProps> = (props) => {
                             color: penColor,
                             strokeWidth: penWidth ?? (image ? defaultStrokeWidth(image.height) : MIN_STROKE_WIDTH),
                         }}
-                        canUndo={drawings.length > 0}
+                        canUndo={canUndo}
                         onAddText={() => image && insert(createTextOverlay(image.width, image.height, overlays.length))}
                         onAddDate={() => image && insert(createDateOverlay(image.width, image.height, overlays.length))}
                         onAddShape={(shape) => image && insert(createShapeOverlay(shape, image.width, image.height, overlays.length))}
@@ -55,12 +54,12 @@ const ImageInsert: React.FC<OverlayToolProps> = (props) => {
                             setPenColor(color);
                             setPenWidth(strokeWidth);
                         }}
-                        onUndo={() => drawings.length > 0 && remove(drawings[drawings.length - 1].id)}
+                        onUndo={undo}
                         onSelect={(id) => {
                             setPenActive(false);
                             select(id);
                         }}
-                        onChange={update}
+                        onChange={(overlay) => update(overlay, `panel:${overlay.id}`)}
                         onDelete={remove}
                         presets={presets.items}
                         savingPreset={presets.saving}

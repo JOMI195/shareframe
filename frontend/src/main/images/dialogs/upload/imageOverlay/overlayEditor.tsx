@@ -49,6 +49,8 @@ export interface OverlayNodeProps<T extends Overlay> {
     activeAnchor: () => string;
     onSelect: (id: string) => void;
     onChange: (overlay: T) => void;
+    // Corrections the node makes on its own, kept out of the undo history.
+    onAdjust: (overlay: T) => void;
     registerNode: (id: string, node: Konva.Node | null) => void;
 }
 
@@ -81,8 +83,10 @@ interface OverlayEditorProps {
     editableKinds: OverlayKind[];
     selectedId: string | null;
     onSelect: (id: string | null) => void;
-    onChange: (overlay: Overlay) => void;
+    onChange: (overlay: Overlay, key?: string) => void;
+    onAdjust: (overlay: Overlay) => void;
     onDelete: (id: string) => void;
+    onUndo: () => void;
     stageRef: React.RefObject<Konva.Stage | null>;
     label: string;
     hint: string;
@@ -98,7 +102,9 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
     selectedId,
     onSelect,
     onChange,
+    onAdjust,
     onDelete,
+    onUndo,
     stageRef,
     label,
     hint,
@@ -167,6 +173,11 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            onUndo();
+            return;
+        }
         if (!selected) return;
         if (e.key === 'Delete' || e.key === 'Backspace') {
             e.preventDefault();
@@ -178,7 +189,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
         e.preventDefault();
         // The clamp in each overlay node keeps it inside the passepartout.
         const step = Math.max(1, Math.round(image.width / 100)) * (e.shiftKey ? 10 : 1);
-        onChange({ ...selected, x: selected.x + direction.x * step, y: selected.y + direction.y * step });
+        onChange({ ...selected, x: selected.x + direction.x * step, y: selected.y + direction.y * step }, `keys:${selected.id}`);
     };
 
     const renderOverlay = (overlay: Overlay) => {
@@ -188,6 +199,7 @@ const OverlayEditor: React.FC<OverlayEditorProps> = ({
             editable: isEditable(overlay),
             activeAnchor,
             onSelect,
+            onAdjust,
             registerNode,
         };
         switch (overlay.kind) {

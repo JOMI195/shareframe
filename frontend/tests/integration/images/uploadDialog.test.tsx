@@ -674,7 +674,6 @@ describe('UploadDialog draw step', () => {
     await user.click(screen.getByRole('button', { name: 'Form löschen' }));
 
     expect(screen.queryByRole('group', { name: 'Elemente' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rückgängig' })).toBeDisabled();
   });
 
   it('switches to the pen and back to editing a shape', async () => {
@@ -716,6 +715,59 @@ describe('UploadDialog draw step', () => {
 
     expect(screen.getByRole('group', { name: 'Ausgewählter Text' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Ausgewählte Form' })).not.toBeInTheDocument();
+  });
+});
+
+describe('UploadDialog undo', () => {
+  const items = () => screen.queryByRole('group', { name: 'Elemente' });
+  const undo = () => screen.getByRole('button', { name: 'Rückgängig' });
+
+  it('starts with nothing to take back', async () => {
+    await goToInsert();
+
+    expect(undo()).toBeDisabled();
+  });
+
+  it('takes back adding a text', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+
+    await user.click(undo());
+
+    expect(items()).not.toBeInTheDocument();
+    expect(undo()).toBeDisabled();
+  });
+
+  it('takes back a colour change and keeps the shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Ellipse hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Weiß' }));
+
+    await user.click(undo());
+
+    expect(screen.getByRole('button', { name: 'Schwarz' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(items()!).getByRole('button', { name: 'Ellipse 1' })).toBeInTheDocument();
+  });
+
+  it('takes back typing in one step', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+    await user.clear(textField());
+    await user.type(textField(), 'Hallo');
+
+    await user.click(undo());
+
+    expect(textField()).toHaveValue('Text');
+  });
+
+  it('brings back a deleted shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Form löschen' }));
+
+    await user.click(undo());
+
+    expect(within(items()!).getByRole('button', { name: 'Pfeil 1' })).toBeInTheDocument();
   });
 });
 

@@ -174,6 +174,9 @@ test.describe('photo lifecycle', () => {
       expect(dragged.box.x).toBeLessThan(start.box.x);
       expect(dragged.box.x).toBeGreaterThanOrEqual(dragged.safe.x - 1);
       expect(dragged.box.y).toBeGreaterThanOrEqual(dragged.safe.y - 1);
+
+      await page.keyboard.press('ControlOrMeta+z');
+      await expect.poll(async () => Math.round((await selectedOverlayState(page)).box.x)).toBe(Math.round(start.box.x));
     });
 
     await test.step('draw with the pen', async () => {
