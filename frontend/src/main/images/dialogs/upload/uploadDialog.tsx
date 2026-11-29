@@ -31,7 +31,7 @@ import { Adjustment, NEUTRAL_ADJUSTMENT, isNeutral } from './imageAdjust/adjust'
 import { adjustImage } from './imageAdjust/adjustImage'
 import ImagePreview from './imagePreview/imagePreview'
 import { useBlobImage } from './useBlobImage'
-import type { TextOverlay } from './imageText/textOverlays'
+import { useOverlayHistory } from './imageOverlay/useOverlayHistory'
 import EpaperToggle, { EpaperView } from '@/main/images/epaper/epaperToggle'
 import { maxFilesOnce, useUploadQueue } from './useUploadQueue'
 import { usePhotoPicker } from './usePhotoPicker'
@@ -40,7 +40,7 @@ import StartScreen from './startScreen'
 import ThumbStrip from './thumbStrip'
 import ToolTabs, { Tool } from './toolTabs'
 
-const ImageText = lazy(() => import('./imageText/imageText'))
+const ImageInsert = lazy(() => import('./imageInsert/imageInsert'))
 
 const ZoomTransition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -107,7 +107,8 @@ const UploadDialog: React.FC = () => {
   const [adjustment, setAdjustment] = useState<Adjustment>(NEUTRAL_ADJUSTMENT)
   const [adjustedImage, replaceAdjustedImage] = useBlobImage()
   const [adjustedKey, setAdjustedKey] = useState<string | null>(null)
-  const [textOverlays, setTextOverlays] = useState<TextOverlay[]>([])
+  const history = useOverlayHistory()
+  const resetOverlays = history.reset
   const [overlaysWidth, setOverlaysWidth] = useState<number | null>(null)
   const [finalImage, replaceFinalImage] = useBlobImage()
   const [epaperView, setEpaperView] = useState<EpaperView>('original')
@@ -130,14 +131,14 @@ const UploadDialog: React.FC = () => {
     setAdjustment(NEUTRAL_ADJUSTMENT)
     replaceAdjustedImage(null)
     setAdjustedKey(null)
-    setTextOverlays([])
+    resetOverlays()
     setOverlaysWidth(null)
     replaceFinalImage(null)
     setEpaperView('original')
     setExportRequested(false)
     setPreviewing(false)
     setTool('crop')
-  }, [replaceCroppedImage, replaceAdjustedImage, replaceFinalImage])
+  }, [replaceCroppedImage, replaceAdjustedImage, replaceFinalImage, resetOverlays])
 
   const closeDialog = () => {
     uploadedThisSession.current = [];
@@ -257,24 +258,24 @@ const UploadDialog: React.FC = () => {
     }
     runBusy(async () => {
       const cropped = await ensureCropped()
-      if (next === 'text') await ensureAdjusted(cropped)
+      if (next === 'insert') await ensureAdjusted(cropped)
       setTool(next)
     })
   }
 
-  // Without texts the photo needs no editor stage, so the preview skips the text tool.
+  // Without overlays the photo needs no editor stage, so the preview skips the insert tool.
   const goToPreview = () => runBusy(async () => {
     const adjusted = await ensureAdjusted(await ensureCropped())
-    if (textOverlays.length === 0) {
+    if (history.overlays.length === 0) {
       replaceFinalImage(adjusted)
       setPreviewing(true)
     } else {
-      setTool('text')
+      setTool('insert')
       setExportRequested(true)
     }
   })
 
-  const handleTextDone = useCallback((blob: Blob) => {
+  const handleExportDone = useCallback((blob: Blob) => {
     replaceFinalImage(blob)
     setExportRequested(false)
     setPreviewing(true)
@@ -482,19 +483,18 @@ const UploadDialog: React.FC = () => {
                   setAdjustment={setAdjustment}
                 />
               )}
-              {tool === 'text' && adjustedImage && (
+              {tool === 'insert' && adjustedImage && (
                 <Suspense fallback={<ToolCanvas><CircularProgress /></ToolCanvas>}>
-                  <ImageText
+                  <ImageInsert
                     key={adjustedImage.url}
                     epaper={epaper}
                     photo={adjustedImage}
                     fileName={currentImage.file.name}
-                    overlays={textOverlays}
-                    setOverlays={setTextOverlays}
+                    history={history}
                     overlaysWidth={overlaysWidth}
                     setOverlaysWidth={setOverlaysWidth}
                     exportRequested={exportRequested}
-                    handleTextDone={handleTextDone}
+                    handleExportDone={handleExportDone}
                     handleExportFailed={handleExportFailed}
                   />
                 </Suspense>

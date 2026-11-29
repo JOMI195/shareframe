@@ -5,6 +5,7 @@ import { BlobImage } from '../useBlobImage';
 import FrameAspectBox from '../frameAspectBox';
 import PassepartoutOverlay from '../passepartoutOverlay';
 import { EditorGrid, FramedCanvas, ToolCanvas, ToolControls } from '../editorLayout';
+import { TOOL_TABS_HEIGHT } from '../frameSize';
 import { useEpaperPreview } from '@/main/images/epaper/useEpaperPreview';
 
 interface ImagePreviewProps {
@@ -27,7 +28,7 @@ const ImagePreview: React.FC<ImagePreviewProps> = ({
     return (
         <EditorGrid>
             {/* takes the place of the tool tabs, so the photo stays where it was while editing */}
-            <Box sx={{ gridArea: 'tabs', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: 1, borderColor: 'divider' }}>
+            <Box sx={{ gridArea: 'tabs', minHeight: TOOL_TABS_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: 1, borderColor: 'divider' }}>
                 <Typography variant="subtitle2" component="p" sx={{ color: 'text.secondary' }}>
                     Vorschau
                 </Typography>

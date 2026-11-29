@@ -374,37 +374,33 @@ class Image(models.Model):
         )
 
 
-class TextPreset(models.Model):
+class OverlayPreset(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = "text"
+        SHAPE = "shape"
+        STROKE = "stroke"
+
     class Color(models.TextChoices):
         BLACK = "black"
         WHITE = "white"
 
-    class Font(models.TextChoices):
-        SANS = "sans"
-        SERIF = "serif"
-        HANDWRITTEN = "handwritten"
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="text_presets",
+        related_name="overlay_presets",
     )
-    text = models.CharField(max_length=200)
-    # Position and size are relative to the image, so a preset fits every crop.
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    # Position is relative to the image, so a preset fits every crop.
     x = models.FloatField()
     y = models.FloatField()
     rotation = models.FloatField(default=0)
-    font_size = models.FloatField()
     color = models.CharField(max_length=10, choices=Color.choices)
-    background = models.BooleanField(default=False)
-    font = models.CharField(max_length=20, choices=Font.choices)
-    bold = models.BooleanField(default=False)
-    # Line width relative to the image width, null wraps only at the passepartout.
-    width = models.FloatField(null=True, blank=True)
+    # Kind-specific values, validated per kind by the serializer.
+    data = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["created_at"]
 
     def __str__(self):
-        return self.text
+        return self.data.get("text") or self.kind

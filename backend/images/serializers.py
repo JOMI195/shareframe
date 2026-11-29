@@ -7,9 +7,11 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from .checksum import get_sha256_sum_from_file
-from .models import Image, ImageSize, ImageVariant, TextPreset
+from .models import Image, ImageSize, ImageVariant, OverlayPreset
 
-MAX_TEXT_PRESETS = 30
+MAX_OVERLAY_PRESETS = 30
+# Matches the pen's point cap in the upload editor.
+MAX_STROKE_POINTS = 2000
 
 logger = logging.getLogger("images")
 
@@ -176,46 +178,85 @@ class ImageSizeSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class TextPresetSerializer(serializers.ModelSerializer):
+def _positive(value):
+    if value <= 0:
+        raise ValidationError("Must be greater than 0.")
+    return value
+
+
+class _StrictSerializer(serializers.Serializer):
+    def validate(self, attrs):
+        unknown = set(self.initial_data) - set(self.fields)
+        if unknown:
+            raise ValidationError(f"Unknown fields: {', '.join(sorted(unknown))}.")
+        return attrs
+
+
+# Sizes are relative to the image, so a preset fits every crop.
+class TextPresetDataSerializer(_StrictSerializer):
+    text = serializers.CharField(max_length=200)
+    font_size = serializers.FloatField(max_value=1, validators=[_positive])
+    background = serializers.BooleanField(default=False)
+    font = serializers.ChoiceField(choices=("sans", "serif", "handwritten"))
+    bold = serializers.BooleanField(default=False)
+    # null wraps only at the passepartout
+    width = serializers.FloatField(
+        max_value=1, allow_null=True, default=None, validators=[_positive]
+    )
+
+
+class ShapePresetDataSerializer(_StrictSerializer):
+    shape = serializers.ChoiceField(choices=("rect", "ellipse", "arrow", "line"))
+    width = serializers.FloatField(max_value=2, validators=[_positive])
+    height = serializers.FloatField(min_value=0, max_value=1)
+    stroke_width = serializers.FloatField(max_value=1, validators=[_positive])
+
+
+class StrokePresetDataSerializer(_StrictSerializer):
+    # x/y pairs around the stroke's center
+    points = serializers.ListField(
+        child=serializers.FloatField(min_value=-1, max_value=1),
+        min_length=4,
+        max_length=2 * MAX_STROKE_POINTS,
+    )
+    stroke_width = serializers.FloatField(max_value=1, validators=[_positive])
+
+    def validate_points(self, value):
+        if len(value) % 2:
+            raise ValidationError("Points must be x/y pairs.")
+        return value
+
+
+PRESET_DATA_SERIALIZERS = {
+    OverlayPreset.Kind.TEXT: TextPresetDataSerializer,
+    OverlayPreset.Kind.SHAPE: ShapePresetDataSerializer,
+    OverlayPreset.Kind.STROKE: StrokePresetDataSerializer,
+}
+
+
+class OverlayPresetSerializer(serializers.ModelSerializer):
     class Meta:
-        model = TextPreset
-        fields = (
-            "id",
-            "text",
-            "x",
-            "y",
-            "rotation",
-            "font_size",
-            "color",
-            "background",
-            "font",
-            "bold",
-            "width",
-            "created_at",
-        )
+        model = OverlayPreset
+        fields = ("id", "kind", "x", "y", "rotation", "color", "data", "created_at")
         read_only_fields = ("id", "created_at")
         extra_kwargs = {
             "x": {"min_value": 0, "max_value": 1},
             "y": {"min_value": 0, "max_value": 1},
             "rotation": {"min_value": -360, "max_value": 360},
-            "font_size": {"max_value": 1},
-            "width": {"max_value": 1},
         }
 
-    def validate_font_size(self, value):
-        if value <= 0:
-            raise ValidationError("Font size must be greater than 0.")
-        return value
-
-    def validate_width(self, value):
-        if value is not None and value <= 0:
-            raise ValidationError("Width must be greater than 0.")
-        return value
-
     def validate(self, attrs):
+        data = attrs.get("data")
+        if not isinstance(data, dict):
+            raise ValidationError({"data": "Must be an object."})
+        data_serializer = PRESET_DATA_SERIALIZERS[attrs["kind"]](data=data)
+        if not data_serializer.is_valid():
+            raise ValidationError({"data": data_serializer.errors})
+        attrs["data"] = data_serializer.validated_data
+
         user = self.context["request"].user
-        if TextPreset.objects.filter(user=user).count() >= MAX_TEXT_PRESETS:
+        if OverlayPreset.objects.filter(user=user).count() >= MAX_OVERLAY_PRESETS:
             raise ValidationError(
-                f"You can save at most {MAX_TEXT_PRESETS} text presets."
+                f"You can save at most {MAX_OVERLAY_PRESETS} presets."
             )
         return attrs

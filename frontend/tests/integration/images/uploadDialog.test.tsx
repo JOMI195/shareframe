@@ -5,12 +5,12 @@ import UploadDialog from '@/main/images/dialogs/upload/uploadDialog';
 import * as imageEndpoints from '@/assets/endpoints/api/imagesEndpoints';
 import { renderWithProviders } from '@tests/helpers/renderWithProviders';
 import { signedInState } from '@tests/helpers/preloadedState';
-import { makeImage, makeTextPreset } from '@tests/fixtures';
+import { makeImage, makeOverlayPreset } from '@tests/fixtures';
 import { apiUrl } from '@tests/mocks/apiUrl';
 import { server } from '@tests/mocks/server';
 import { uploadImage } from '@/store/entities/images/images.actions';
-import type { ITextPreset } from '@/types';
-import { exportStageToBlob } from '@/main/images/dialogs/upload/imageText/exportImage';
+import type { IOverlayPreset, ITextPresetData } from '@/types';
+import { exportStageToBlob } from '@/main/images/dialogs/upload/imageOverlay/exportImage';
 import { renderEpaper } from '@/main/images/epaper/renderEpaper';
 import { pixelsToBlob } from '@/common/utils/canvas/pixels';
 import { adjustImage } from '@/main/images/dialogs/upload/imageAdjust/adjustImage';
@@ -46,8 +46,8 @@ vi.mock('@/main/images/dialogs/upload/imageCropping/cropper/utils', async (impor
 }));
 
 // jsdom has no layout either, so the konva stage never mounts and there is nothing to export.
-vi.mock('@/main/images/dialogs/upload/imageText/useLoadedImage', () => import('@tests/mocks/loadedImage'));
-vi.mock('@/main/images/dialogs/upload/imageText/exportImage', () => ({
+vi.mock('@/main/images/dialogs/upload/imageOverlay/useLoadedImage', () => import('@tests/mocks/loadedImage'));
+vi.mock('@/main/images/dialogs/upload/imageOverlay/exportImage', () => ({
   exportStageToBlob: vi.fn(async () => new Blob(['with-text'], { type: 'image/jpeg' })),
 }));
 
@@ -75,8 +75,8 @@ vi.mock('@/store/entities/images/images.actions', async (importOriginal) => {
   return { ...actual, uploadImage: vi.fn(actual.uploadImage) };
 });
 
-// The text step is lazy and pulls in konva, which on a busy run takes longer than a findBy wait.
-beforeAll(() => import('@/main/images/dialogs/upload/imageText/imageText'));
+// The insert step is lazy and pulls in konva, which on a busy run takes longer than a findBy wait.
+beforeAll(() => import('@/main/images/dialogs/upload/imageInsert/imageInsert'));
 
 const photo = (name: string, lastModified = 1) =>
   new File(['x'.repeat(64)], name, { type: 'image/jpeg', lastModified });
@@ -228,11 +228,11 @@ const goToCropping = async (photos = [photo('urlaub.jpg')]) => {
   return view;
 };
 
-const tab = (name: 'Zuschnitt' | 'Anpassen' | 'Text') => screen.getByRole('tab', { name });
+const tab = (name: 'Zuschnitt' | 'Anpassen' | 'Einfügen') => screen.getByRole('tab', { name });
 
 const adjustOpen = () => screen.findByRole('slider', { name: 'Kontrast' });
 
-const textOpen = () =>
+const insertOpen = () =>
   waitFor(() => expect(screen.getByRole('button', { name: 'Text hinzufügen' })).toBeEnabled());
 
 const goToAdjust = async (photos?: File[]) => {
@@ -242,15 +242,15 @@ const goToAdjust = async (photos?: File[]) => {
   return view;
 };
 
-const goToText = async (photos?: File[]) => {
+const goToInsert = async (photos?: File[]) => {
   const view = await goToAdjust(photos);
-  await view.user.click(tab('Text'));
-  await textOpen();
+  await view.user.click(tab('Einfügen'));
+  await insertOpen();
   return view;
 };
 
 const goToPreview = async (photos?: File[]) => {
-  const view = await goToText(photos);
+  const view = await goToInsert(photos);
   await view.user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
   await screen.findByRole('button', { name: 'Hochladen' });
   return view;
@@ -295,7 +295,7 @@ describe('UploadDialog closing', () => {
 
   it('asks before discarding a photo in edit, then closes', async () => {
     desktop();
-    const { user, store } = await goToText();
+    const { user, store } = await goToInsert();
 
     await user.click(screen.getByRole('button', { name: 'Schließen' }));
     expect(await screen.findByText('Bearbeitung verwerfen?')).toBeInTheDocument();
@@ -307,7 +307,7 @@ describe('UploadDialog closing', () => {
 
   it('keeps the edit when the discard is declined', async () => {
     desktop();
-    const { user, store } = await goToText();
+    const { user, store } = await goToInsert();
 
     await user.click(screen.getByRole('button', { name: 'Schließen' }));
     await user.click(await screen.findByRole('button', { name: 'Weiter bearbeiten' }));
@@ -318,7 +318,7 @@ describe('UploadDialog closing', () => {
 
   it('has no other close buttons in the tools', async () => {
     desktop();
-    await goToText();
+    await goToInsert();
 
     expect(screen.getAllByRole('button', { name: /Schließen|Dialog schließen|Abbrechen/ })).toHaveLength(1);
   });
@@ -361,7 +361,7 @@ describe('UploadDialog fast path', () => {
   });
 
   it('burns in the texts when the preview is opened from another tool', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(tab('Zuschnitt'));
     await screen.findByTestId('cropper');
@@ -397,8 +397,8 @@ describe('UploadDialog crop step', () => {
   it('crops once while the crop stays the same', async () => {
     const { user } = await goToAdjust();
 
-    await user.click(tab('Text'));
-    await textOpen();
+    await user.click(tab('Einfügen'));
+    await insertOpen();
     await user.click(tab('Anpassen'));
     await adjustOpen();
 
@@ -462,8 +462,8 @@ describe('UploadDialog adjust step', () => {
     const { user } = await goToAdjust();
     await user.click(screen.getByRole('button', { name: 'E-Paper' }));
 
-    await user.click(tab('Text'));
-    await textOpen();
+    await user.click(tab('Einfügen'));
+    await insertOpen();
     expect(screen.getByRole('button', { name: 'E-Paper' })).toHaveAttribute('aria-pressed', 'true');
     expect(await screen.findByRole('img', { name: 'E-Paper-Vorschau von urlaub.jpg' })).toBeInTheDocument();
 
@@ -507,8 +507,8 @@ describe('UploadDialog adjust step', () => {
     const { user } = await goToAdjust();
     move('Kontrast', 40);
 
-    await user.click(tab('Text'));
-    await textOpen();
+    await user.click(tab('Einfügen'));
+    await insertOpen();
     await user.click(tab('Anpassen'));
 
     expect(await screen.findByRole('slider', { name: 'Kontrast' })).toHaveValue('40');
@@ -531,7 +531,7 @@ describe('UploadDialog text step', () => {
   beforeEach(acceptUploads);
 
   it('adds a text with the default content and selects it for editing', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
 
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
@@ -539,7 +539,7 @@ describe('UploadDialog text step', () => {
   });
 
   it('edits a text after it was created', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
     await user.clear(textField());
@@ -549,7 +549,7 @@ describe('UploadDialog text step', () => {
   });
 
   it('switches between several texts', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.clear(textField());
     await user.type(textField(), 'Erster');
@@ -564,7 +564,7 @@ describe('UploadDialog text step', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-03-05T10:00:00Z'));
     try {
-      const { user } = await goToText();
+      const { user } = await goToInsert();
 
       await user.click(screen.getByRole('button', { name: 'Datum hinzufügen' }));
       expect(textField()).toHaveValue('05.03.2026');
@@ -577,7 +577,7 @@ describe('UploadDialog text step', () => {
   });
 
   it('toggles the background box of the selected text', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     const background = screen.getByRole('button', { name: 'Hintergrund' });
     expect(background).toHaveAttribute('aria-pressed', 'false');
@@ -588,7 +588,7 @@ describe('UploadDialog text step', () => {
   });
 
   it('deletes the selected text', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
     await user.click(screen.getByRole('button', { name: 'Text löschen' }));
@@ -598,7 +598,7 @@ describe('UploadDialog text step', () => {
   });
 
   it('shows the photo as the e-paper frame renders it behind the editable texts', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
     await user.click(screen.getByRole('button', { name: 'E-Paper' }));
@@ -613,21 +613,183 @@ describe('UploadDialog text step', () => {
   });
 
   it('keeps the texts when going back to adjusting and on again', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.clear(textField());
     await user.type(textField(), 'Bleibt');
 
     await user.click(tab('Anpassen'));
     await adjustOpen();
-    await user.click(tab('Text'));
+    await user.click(tab('Einfügen'));
 
     expect(await screen.findByRole('button', { name: 'Bleibt' })).toBeInTheDocument();
   });
 });
 
-const servePresets = (presets: ITextPreset[]) =>
-  server.use(mswHttp.get(apiUrl(imageEndpoints.getTextPresetsUrl()), () => HttpResponse.json(presets)));
+describe('UploadDialog draw step', () => {
+  const shapes = () => screen.getByRole('group', { name: 'Elemente' });
+
+  it('adds a shape and selects it for editing', async () => {
+    const { user } = await goToInsert();
+
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    expect(within(shapes()).getByRole('button', { name: 'Rechteck 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Ausgewählte Form' })).toBeInTheDocument();
+  });
+
+  it('numbers shapes of the same type', async () => {
+    const { user } = await goToInsert();
+
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Linie hinzufügen' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Pfeil 1', 'Pfeil 2', 'Linie 1']);
+  });
+
+  it('recolours the selected shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Ellipse hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Weiß' }));
+
+    expect(screen.getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('takes back the last shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Linie hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Rückgängig' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Rechteck 1']);
+  });
+
+  it('deletes the selected shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Form löschen' }));
+
+    expect(screen.queryByRole('group', { name: 'Elemente' })).not.toBeInTheDocument();
+  });
+
+  it('switches to the pen and back to editing a shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Rechteck hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    expect(screen.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Stift' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ausgewählte Form' })).not.toBeInTheDocument();
+
+    await user.click(within(shapes()).getByRole('button', { name: 'Rechteck 1' }));
+
+    expect(screen.getByRole('button', { name: 'Stift' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('group', { name: 'Ausgewählte Form' })).toBeInTheDocument();
+  });
+
+  it('keeps the pen colour for the next strokes', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    await user.click(within(screen.getByRole('group', { name: 'Stift' })).getByRole('button', { name: 'Weiß' }));
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+    await user.click(screen.getByRole('button', { name: 'Stift' }));
+
+    expect(within(screen.getByRole('group', { name: 'Stift' })).getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('lists texts and shapes together and edits each with its own panel', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    expect(within(shapes()).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Text', 'Pfeil 1']);
+    expect(screen.getByRole('group', { name: 'Ausgewählte Form' })).toBeInTheDocument();
+
+    await user.click(within(shapes()).getByRole('button', { name: 'Text' }));
+
+    expect(screen.getByRole('group', { name: 'Ausgewählter Text' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ausgewählte Form' })).not.toBeInTheDocument();
+  });
+});
+
+describe('UploadDialog undo', () => {
+  const items = () => screen.queryByRole('group', { name: 'Elemente' });
+  const undo = () => screen.getByRole('button', { name: 'Rückgängig' });
+
+  it('starts with nothing to take back', async () => {
+    await goToInsert();
+
+    expect(undo()).toBeDisabled();
+  });
+
+  it('takes back adding a text', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+
+    await user.click(undo());
+
+    expect(items()).not.toBeInTheDocument();
+    expect(undo()).toBeDisabled();
+  });
+
+  it('takes back a colour change and keeps the shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Ellipse hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Weiß' }));
+
+    await user.click(undo());
+
+    expect(screen.getByRole('button', { name: 'Schwarz' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(items()!).getByRole('button', { name: 'Ellipse 1' })).toBeInTheDocument();
+  });
+
+  it('takes back typing in one step', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
+    await user.clear(textField());
+    await user.type(textField(), 'Hallo');
+
+    await user.click(undo());
+
+    expect(textField()).toHaveValue('Text');
+  });
+
+  it('brings back a deleted shape', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+    await user.click(screen.getByRole('button', { name: 'Form löschen' }));
+
+    await user.click(undo());
+
+    expect(within(items()!).getByRole('button', { name: 'Pfeil 1' })).toBeInTheDocument();
+  });
+});
+
+describe('UploadDialog draw export', () => {
+  beforeEach(acceptUploads);
+
+  it('burns in the shapes when the preview is opened from the draw tool', async () => {
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
+    await user.click(await screen.findByRole('button', { name: 'Hochladen' }));
+
+    expect(await (await uploadedFile()).text()).toBe('with-text');
+  });
+});
+
+const textPreset = (data: Partial<ITextPresetData>, over: Partial<IOverlayPreset> = {}) =>
+  makeOverlayPreset({ ...over, data: { ...(makeOverlayPreset().data as ITextPresetData), ...data } } as Partial<IOverlayPreset>);
+
+const servePresets = (presets: IOverlayPreset[]) =>
+  server.use(mswHttp.get(apiUrl(imageEndpoints.getOverlayPresetsUrl()), () => HttpResponse.json(presets)));
 
 const presetsGroup = () => screen.findByRole('group', { name: 'Vorlagen' });
 
@@ -637,12 +799,12 @@ describe('UploadDialog text presets', () => {
   it('saves the selected text with its style and a position relative to the photo', async () => {
     let saved: unknown;
     server.use(
-      mswHttp.post(apiUrl(imageEndpoints.getTextPresetsUrl()), async ({ request }) => {
+      mswHttp.post(apiUrl(imageEndpoints.getOverlayPresetsUrl()), async ({ request }) => {
         saved = await request.json();
-        return HttpResponse.json(makeTextPreset({ ...(saved as object), id: 7 }), { status: 201 });
+        return HttpResponse.json(makeOverlayPreset({ ...(saved as object), id: 7 }), { status: 201 });
       }),
     );
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(screen.getByRole('button', { name: 'Weiß' }));
     await user.click(screen.getByRole('button', { name: 'Fett' }));
@@ -651,13 +813,13 @@ describe('UploadDialog text presets', () => {
 
     expect(within(await presetsGroup()).getByRole('button', { name: /^Text/ })).toBeInTheDocument();
     expect(saved).toEqual({
-      text: 'Text', x: 0.5, y: 0.5, rotation: 0, font_size: 0.125,
-      color: 'white', background: false, font: 'sans', bold: true, width: null,
+      kind: 'text', x: 0.5, y: 0.5, rotation: 0, color: 'white',
+      data: { text: 'Text', font_size: 0.125, background: false, font: 'sans', bold: true, width: null },
     });
   });
 
   it('cannot save an empty text as a preset', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
     await user.clear(textField());
@@ -666,8 +828,8 @@ describe('UploadDialog text presets', () => {
   });
 
   it('inserts a saved preset with its style as a new text', async () => {
-    servePresets([makeTextPreset({ text: 'Gespeichert', color: 'white', bold: true })]);
-    const { user } = await goToText();
+    servePresets([textPreset({ text: 'Gespeichert', bold: true }, { color: 'white' })]);
+    const { user } = await goToInsert();
 
     await user.click(within(await presetsGroup()).getByRole('button', { name: /^Gespeichert/ }));
 
@@ -678,8 +840,8 @@ describe('UploadDialog text presets', () => {
   });
 
   it('wraps a text with its own line width automatically again on request', async () => {
-    servePresets([makeTextPreset({ text: 'Schmal', width: 0.3 })]);
-    const { user } = await goToText();
+    servePresets([textPreset({ text: 'Schmal', width: 0.3 })]);
+    const { user } = await goToInsert();
     await user.click(within(await presetsGroup()).getByRole('button', { name: /^Schmal/ }));
     const selected = screen.getByRole('group', { name: 'Ausgewählter Text' });
 
@@ -689,23 +851,55 @@ describe('UploadDialog text presets', () => {
   });
 
   it('offers automatic wrapping only for a text with its own line width', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
 
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
 
     expect(screen.queryByRole('button', { name: 'Automatisch umbrechen' })).not.toBeInTheDocument();
   });
 
+  it('saves a shape with its style as a preset', async () => {
+    let saved: unknown;
+    server.use(
+      mswHttp.post(apiUrl(imageEndpoints.getOverlayPresetsUrl()), async ({ request }) => {
+        saved = await request.json();
+        return HttpResponse.json(makeOverlayPreset({ ...(saved as object), id: 8 }), { status: 201 });
+      }),
+    );
+    const { user } = await goToInsert();
+    await user.click(screen.getByRole('button', { name: 'Pfeil hinzufügen' }));
+
+    await user.click(screen.getByRole('button', { name: 'Als Vorlage speichern' }));
+
+    expect(within(await presetsGroup()).getByRole('button', { name: /^Pfeil/ })).toBeInTheDocument();
+    expect(saved).toEqual({
+      kind: 'shape', x: 0.5, y: 0.5, rotation: 0, color: 'black',
+      data: { shape: 'arrow', width: 0.4, height: 0, stroke_width: 6 / 480 },
+    });
+  });
+
+  it('inserts a saved stroke as a new drawing', async () => {
+    servePresets([
+      makeOverlayPreset({ kind: 'stroke', color: 'white', data: { points: [-0.1, 0, 0.1, 0.05], stroke_width: 0.02 } } as Partial<IOverlayPreset>),
+    ]);
+    const { user } = await goToInsert();
+
+    await user.click(within(await presetsGroup()).getByRole('button', { name: /^Strich/ }));
+
+    expect(within(screen.getByRole('group', { name: 'Elemente' })).getByRole('button', { name: 'Strich 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(screen.getByRole('group', { name: 'Ausgewählte Form' })).getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('deletes a preset only after confirming', async () => {
-    servePresets([makeTextPreset({ id: 3, text: 'Weg damit' })]);
+    servePresets([textPreset({ text: 'Weg damit' }, { id: 3 })]);
     const deleted = vi.fn();
     server.use(
-      mswHttp.delete(apiUrl(imageEndpoints.getTextPresetDetailUrl(3)), () => {
+      mswHttp.delete(apiUrl(imageEndpoints.getOverlayPresetDetailUrl(3)), () => {
         deleted();
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     const removeIcon = () => within(screen.getByRole('group', { name: 'Vorlagen' })).getByRole('img', { name: 'Vorlage löschen' });
     await presetsGroup();
 
@@ -805,7 +999,7 @@ describe('UploadDialog preview and upload step', () => {
 
   it('uploads the photo with the texts burned in', async () => {
     acceptUploads();
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
 
@@ -817,7 +1011,7 @@ describe('UploadDialog preview and upload step', () => {
   });
 
   it('renders the texts at full output size even when the crop is smaller', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
 
@@ -826,7 +1020,7 @@ describe('UploadDialog preview and upload step', () => {
   });
 
   it('goes back to editing with the texts kept', async () => {
-    const { user } = await goToText();
+    const { user } = await goToInsert();
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
 
@@ -855,15 +1049,15 @@ describe('UploadDialog preview and upload step', () => {
   it('continues with a fresh crop of the next photo after an upload', async () => {
     acceptUploads();
 
-    const { user, store } = await goToText([photo('a.jpg'), photo('b.jpg', 2)]);
+    const { user, store } = await goToInsert([photo('a.jpg'), photo('b.jpg', 2)]);
     await user.click(screen.getByRole('button', { name: 'Text hinzufügen' }));
     await user.click(screen.getByRole('button', { name: 'Weiter zur Vorschau' }));
     await user.click(await screen.findByRole('button', { name: 'Hochladen' }));
 
     expect(await screen.findByRole('heading', { name: 'Foto 2 von 2' })).toBeInTheDocument();
     expect(await screen.findByTestId('cropper')).toHaveAttribute('data-crop', JSON.stringify({ x: 0, y: 0 }));
-    await user.click(tab('Text'));
-    await textOpen();
+    await user.click(tab('Einfügen'));
+    await insertOpen();
     expect(screen.queryByRole('button', { name: 'Text' })).not.toBeInTheDocument();
     expect(store.getState().ui.images.dialogs.create.open).toBe(true);
   });

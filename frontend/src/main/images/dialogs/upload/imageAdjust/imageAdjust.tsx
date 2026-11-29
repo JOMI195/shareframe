@@ -4,7 +4,7 @@ import { BlobImage } from '../useBlobImage';
 import FrameAspectBox from '../frameAspectBox';
 import PassepartoutOverlay from '../passepartoutOverlay';
 import { FramedCanvas, ToolCanvas, ToolControls } from '../editorLayout';
-import { useLoadedImage } from '../imageText/useLoadedImage';
+import { useLoadedImage } from '../imageOverlay/useLoadedImage';
 import AdjustPreview from './adjustPreview';
 import { ADJUST_RANGE, Adjustment, NEUTRAL_ADJUSTMENT, isNeutral } from './adjust';
 

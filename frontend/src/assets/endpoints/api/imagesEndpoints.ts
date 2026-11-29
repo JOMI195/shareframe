@@ -15,6 +15,6 @@ export const getSentImagesCancelScheduledUrl = (sentImageId: number) => `${getSe
 
 export const getSentImagesSendNowUrl = (sentImageId: number) => `${getSentImagesDetailUrl(sentImageId)}send-now/`
 
-export const getTextPresetsUrl = () => "text-presets/"
+export const getOverlayPresetsUrl = () => "overlay-presets/"
 
-export const getTextPresetDetailUrl = (presetId: number) => `${getTextPresetsUrl()}${presetId}/`
+export const getOverlayPresetDetailUrl = (presetId: number) => `${getOverlayPresetsUrl()}${presetId}/`

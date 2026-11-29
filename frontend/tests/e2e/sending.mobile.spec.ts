@@ -1,6 +1,6 @@
 import { expect, test } from '../support/e2e/fixtures';
 import { expectNoHorizontalScroll } from '../support/e2e/layout';
-import { enterSelectionMode, runSpeedDialAction } from '../support/e2e/photos';
+import { enterSelectionMode } from '../support/e2e/photos';
 
 test.describe('sending on a phone', () => {
   test('sends a photo to a friend and deactivates it again', async ({ signedInPage: page }) => {
@@ -9,7 +9,7 @@ test.describe('sending on a phone', () => {
       await expect(page.getByRole('heading', { name: /\d+ Fotos?/ })).toBeVisible({ timeout: 30_000 });
       await enterSelectionMode(page);
       await page.locator('.MuiImageListItem-root img[src^="blob:"]').first().click();
-      await runSpeedDialAction(page, 'Ausgewählte Fotos senden');
+      await page.getByRole('button', { name: 'Senden (1)' }).click();
 
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('combobox', { name: 'Empfänger' }).click();

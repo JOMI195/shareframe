@@ -3,7 +3,7 @@ import { expect, test } from '../support/e2e/fixtures';
 import { boxOf } from '../support/e2e/layout';
 import { FIXTURE, enterSelectionMode, photoCount, runSpeedDialAction } from '../support/e2e/photos';
 
-const tab = (page: Page, name: 'Zuschnitt' | 'Anpassen' | 'Text') => page.getByRole('tab', { name });
+const tab = (page: Page, name: 'Zuschnitt' | 'Anpassen' | 'Einfügen') => page.getByRole('tab', { name });
 
 const openWithPhoto = async (page: Page) => {
   await page.getByRole('button', { name: 'Foto hinzufügen' }).click();
@@ -74,8 +74,8 @@ test.describe('upload dialog on a phone', () => {
     });
 
     await test.step('the text editor shows the frame at the crop size', async () => {
-      await tab(page, 'Text').click();
-      await expectSameBox(page.getByLabel('Text-Editor'), frame);
+      await tab(page, 'Einfügen').click();
+      await expectSameBox(page.getByLabel('Bild-Editor'), frame);
     });
 
     await test.step('the preview shows the frame at the crop size', async () => {
@@ -132,9 +132,19 @@ test.describe('upload dialog on a phone', () => {
       await expect(page.getByRole('button', { name: 'Weiß' })).toHaveAttribute('aria-pressed', 'true');
     });
 
-    await test.step('a text added earlier is burned in from the crop tool', async () => {
-      await tab(page, 'Text').click();
+    await test.step('all tools fit next to each other', async () => {
+      for (const name of ['Zuschnitt', 'Anpassen', 'Einfügen'] as const) {
+        await expect(tab(page, name)).toBeInViewport({ ratio: 1 });
+      }
+      const tablist = page.getByRole('tablist', { name: 'Werkzeuge' });
+      expect(await tablist.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    });
+
+    await test.step('a text and a shape added earlier are burned in from the crop tool', async () => {
+      await tab(page, 'Einfügen').click();
       await page.getByRole('button', { name: 'Text hinzufügen' }).click();
+      await page.getByRole('button', { name: 'Pfeil hinzufügen' }).click();
+      await expect(page.getByRole('group', { name: 'Elemente' }).getByRole('button')).toHaveCount(2);
       await tab(page, 'Zuschnitt').click();
       await page.getByRole('button', { name: 'Weiter zur Vorschau' }).click();
 

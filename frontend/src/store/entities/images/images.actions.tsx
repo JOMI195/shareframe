@@ -4,7 +4,7 @@ import * as ImagesEndpoints from "@/assets/endpoints/api/imagesEndpoints";
 import * as FramesEndpoints from "@/assets/endpoints/api/framesEndpoints";
 import { AppDispatch } from "@/store";
 import http from "@/services/httpService";
-import { ITextPresetDraft } from "@/types";
+import { IOverlayPresetDraft } from "@/types";
 
 export const fetchImages = (
   page: number = 1,
@@ -189,30 +189,30 @@ export const downloadImage = (url: string, fileName: string) => {
   }
 }
 
-export const fetchTextPresets = () =>
+export const fetchOverlayPresets = () =>
   apiRequest({
-    url: ImagesEndpoints.getTextPresetsUrl(),
-    onSuccess: ImagesSlice.textPresetsReceived.type,
-    onError: ImagesSlice.textPresetsRequestFailed.type,
+    url: ImagesEndpoints.getOverlayPresetsUrl(),
+    onSuccess: ImagesSlice.overlayPresetsReceived.type,
+    onError: ImagesSlice.overlayPresetsRequestFailed.type,
   });
 
-export const createTextPreset = (preset: ITextPresetDraft) =>
+export const createOverlayPreset = (preset: IOverlayPresetDraft) =>
   apiRequest({
-    url: ImagesEndpoints.getTextPresetsUrl(),
+    url: ImagesEndpoints.getOverlayPresetsUrl(),
     method: "post",
     data: preset,
-    onStart: ImagesSlice.createTextPresetPending.type,
-    onSuccess: ImagesSlice.createTextPresetFulfilled.type,
-    onError: ImagesSlice.createTextPresetFailed.type,
+    onStart: ImagesSlice.createOverlayPresetPending.type,
+    onSuccess: ImagesSlice.createOverlayPresetFulfilled.type,
+    onError: ImagesSlice.createOverlayPresetFailed.type,
   });
 
-export const deleteTextPreset = (presetId: number) =>
+export const deleteOverlayPreset = (presetId: number) =>
   apiRequest({
-    url: ImagesEndpoints.getTextPresetDetailUrl(presetId),
+    url: ImagesEndpoints.getOverlayPresetDetailUrl(presetId),
     method: "delete",
-    onSuccess: ImagesSlice.deleteTextPresetFulfilled.type,
+    onSuccess: ImagesSlice.deleteOverlayPresetFulfilled.type,
     onSuccessPayload: presetId,
-    onError: ImagesSlice.deleteTextPresetFailed.type,
+    onError: ImagesSlice.deleteOverlayPresetFailed.type,
   });
 
 export const cancelScheduledSentImage = (sentImageId: number) =>

@@ -1,6 +1,6 @@
 import factory
 
-from images.models import Image, ImageSize, TextPreset
+from images.models import Image, ImageSize, OverlayPreset
 from tests.support.factories.users import UserFactory
 from tests.support.helpers.images import upload_file
 
@@ -26,14 +26,22 @@ class ImageFactory(factory.django.DjangoModelFactory):
     size = 0
 
 
-class TextPresetFactory(factory.django.DjangoModelFactory):
+class OverlayPresetFactory(factory.django.DjangoModelFactory):
     class Meta:
-        model = TextPreset
+        model = OverlayPreset
 
     user = factory.SubFactory(UserFactory)
-    text = factory.Sequence(lambda n: f"Vorlage {n}")
+    kind = OverlayPreset.Kind.TEXT
     x = 0.5
     y = 0.5
-    font_size = 0.125
-    color = TextPreset.Color.BLACK
-    font = TextPreset.Font.SANS
+    color = OverlayPreset.Color.BLACK
+    data = factory.Sequence(
+        lambda n: {
+            "text": f"Vorlage {n}",
+            "font_size": 0.125,
+            "background": False,
+            "font": "sans",
+            "bold": False,
+            "width": None,
+        }
+    )

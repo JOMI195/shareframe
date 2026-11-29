@@ -1,6 +1,6 @@
 import type React from 'react';
 import type Konva from 'konva';
-import { PHOTO } from './textEditor';
+import { PHOTO } from './overlayEditor';
 
 const STAGE_WAIT_FRAMES = 10;
 
@@ -15,7 +15,7 @@ const mountedStage = async (stageRef: React.RefObject<Konva.Stage | null>) => {
 export const exportStageToBlob = async (stageRef: React.RefObject<Konva.Stage | null>, outputWidth: number): Promise<Blob> => {
     const stage = await mountedStage(stageRef);
     if (!stage || stage.width() < 1) {
-        throw new Error('Der Text-Editor ist noch nicht bereit. Bitte erneut versuchen.');
+        throw new Error('Der Editor ist noch nicht bereit. Bitte erneut versuchen.');
     }
     const editorOnly = stage.find('Transformer, .editor-only');
     const hiddenPhoto = stage.find(`.${PHOTO}`).filter((node) => !node.visible());
