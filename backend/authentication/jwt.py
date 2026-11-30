@@ -168,10 +168,22 @@ class LogoutView(APIView):
                 pass
         logger.info("Logout: user %s from %s", user_id or "unknown", client_ip(request))
 
+        return delete_auth_cookies(Response(status=status.HTTP_204_NO_CONTENT))
+
+
+class ClearCacheView(APIView):
+    """Kept apart from logout: browsers hold this response until the cache is cleared."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [BurstRateThrottle, SustainedRateThrottle]
+
+    def post(self, request, *args, **kwargs):
+        enforce_csrf(request)
         response = Response(status=status.HTTP_204_NO_CONTENT)
         # Private photos must not stay in the HTTP cache of a shared device.
         response["Clear-Site-Data"] = '"cache"'
-        return delete_auth_cookies(response)
+        return response
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")

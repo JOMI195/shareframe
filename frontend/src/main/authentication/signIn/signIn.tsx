@@ -33,6 +33,7 @@ import { getDashboardUrl, getHomeUrl } from "@/assets/endpoints/app/appEndpoints
 import { getIn, useFormik } from "formik";
 import { Alert } from "@mui/material";
 import { areCookiesEnabled } from "@/common/utils/cookies";
+import { clearHttpCacheIfRequested } from "@/common/utils/clearHttpCache";
 
 const COOKIES_BLOCKED_MESSAGE = "Dein Browser blockiert Cookies für ShareFrame. Für die Anmeldung werden ausschließlich technisch erforderliche Cookies verwendet, ohne sie ist kein Login möglich. Bitte erlaube Cookies für ShareFrame in den Browser-Einstellungen.";
 
@@ -72,6 +73,10 @@ export default function SignIn() {
       navigate(returnTo, { replace: true });
     }
   }, [navigate, returnTo]);
+
+  useEffect(() => {
+    clearHttpCacheIfRequested();
+  }, []);
 
   const [showPassword, setShowPassword] = useState(false);
 

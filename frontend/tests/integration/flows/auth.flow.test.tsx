@@ -17,6 +17,17 @@ const signInAs = async (
   await user.click(screen.getByRole('button', { name: 'Anmelden' }));
 };
 
+const countCacheClears = () => {
+  const calls = { count: 0 };
+  server.use(
+    mswHttp.post(apiUrl(authEndpoints.getClearCacheUrl()), () => {
+      calls.count += 1;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return calls;
+};
+
 // The mocked mirror of tests/e2e/auth.spec.ts, plus the cases that do not need
 // a real backend to be meaningful.
 describe('signing in', () => {
@@ -110,6 +121,17 @@ describe('signing in', () => {
     expect(sessionStorage.getItem('sessionExpired')).toBeNull();
   });
 
+  // Clearing drops cached app files too, so only a sign-out asks for it.
+  it('leaves the browser cache alone on a plain visit', async () => {
+    const clears = countCacheClears();
+    const { user, router } = renderRoute('/auth/sign-in/', { preloadedState: buildState() });
+
+    await signInAs(user);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/'));
+    expect(clears.count).toBe(0);
+  });
+
   it('ignores a return path that leaves the app', async () => {
     sessionStorage.setItem('sessionExpired', '//evil.example/');
     const { user, router } = renderRoute('/auth/sign-in/', { preloadedState: buildState() });
@@ -138,6 +160,17 @@ describe('signing out', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-in/'));
     expect(localStorage.getItem('loggedIn')).toBeNull();
+  });
+
+  it('clears the browser cache once the sign-in page shows', async () => {
+    const clears = countCacheClears();
+    const { user, router } = renderRoute('/auth/sign-out/', { preloadedState: signedInState() });
+
+    await user.click(await screen.findByRole('button', { name: 'Abmelden' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-in/'));
+    await waitFor(() => expect(clears.count).toBe(1));
+    expect(sessionStorage.getItem('clearHttpCache')).toBeNull();
   });
 
   // A failed sign-out must not strand a signed-in UI either.

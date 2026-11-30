@@ -14,6 +14,7 @@ import { unsubscribePush } from "@/common/utils/pwa/push";
 import { clearSharedFiles } from "@/common/utils/pwa/sharedFiles";
 import { clearAvatarCache } from "@/common/utils/avatar/avatarCache";
 import { clearImageCache } from "@/common/utils/imageCache";
+import { requestHttpCacheClear } from "@/common/utils/clearHttpCache";
 import { pushPromptReset } from "@/store/ui/settings/settings.slice";
 
 export default function SignOut() {
@@ -28,6 +29,7 @@ export default function SignOut() {
     await unsubscribePush().catch(() => undefined);
     dispatch(pushPromptReset());
     await clearSharedFiles().catch(() => undefined);
+    requestHttpCacheClear();
     // Awaited, else the route change cancels the request.
     await dispatch(signOutUser());
     clearAvatarCache();

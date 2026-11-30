@@ -8,6 +8,8 @@ export const getTokenLogoutUrl = () => `auth/jwt/logout/`
 
 export const getCsrfUrl = () => `auth/csrf/`
 
+export const getClearCacheUrl = () => `auth/clear-cache/`
+
 export const getUserListUrl = () => `auth/users/`
 
 export const getUserItemUrl = (userId: number) => `auth/users/${userId}/`

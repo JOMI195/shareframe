@@ -18,6 +18,7 @@ import { serverAvailable, serverUnavailable } from "@/store/ui/serverStatus/serv
 import { classifyServerError } from "./serverStatus";
 import { clearLocalSession } from "@/common/utils/pwa/clearLocalSession";
 import { pushPromptReset } from "@/store/ui/settings/settings.slice";
+import { requestHttpCacheClear } from "@/common/utils/clearHttpCache";
 
 // Read by the sign-in page to say why the user is there and where to go back to.
 export const SESSION_EXPIRED_KEY = "sessionExpired";
@@ -66,6 +67,8 @@ const apiSetup = (store: Store<RootState>, persistor: Persistor) => {
     dispatch(pushPromptReset());
     dispatch(signedOut());
     await persistor.flush();
+    // Only now: a sign-in page shown before the reload would send it and lose it.
+    requestHttpCacheClear();
     window.location.href = getAuthenticationUrl() + getSignInUrl();
   };
 
