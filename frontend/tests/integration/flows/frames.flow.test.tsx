@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http as mswHttp } from 'msw';
 import * as frameEndpoints from '@/assets/endpoints/api/framesEndpoints';
 import { renderRoute } from '@tests/helpers/renderRoute';
@@ -122,6 +122,126 @@ describe('opening the settings of a frame', () => {
     await user.click(screen.getByRole('button', { name: 'Öffnen' }));
 
     await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50'));
+  });
+});
+
+describe('opening a frame in a browser that guards the local network', () => {
+  const FRAME_URL = 'http://192.168.1.50/';
+  const reachable = makeFrame({ ...frame, local_ip_address: '192.168.1.50' });
+
+  const grantLocalNetwork = (state: PermissionState) => {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+    Object.defineProperty(navigator, 'permissions', {
+      configurable: true,
+      value: { query: vi.fn().mockResolvedValue({ state }) },
+    });
+  };
+
+  const frameAnswers = (answers: boolean) =>
+    server.use(mswHttp.get(FRAME_URL, () => (answers ? new HttpResponse(null) : HttpResponse.error())));
+
+  afterEach(() => {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
+  });
+
+  const fakeTab = () => {
+    const tab = { opener: {} as unknown, location: { href: '' } };
+    vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    return tab;
+  };
+
+  const unreachableIcon = () => screen.queryByRole('button', { name: 'Bilderrahmen nicht erreichbar' });
+
+  const failToOpen = async () => {
+    const view = await openFrames([reachable]);
+    await view.user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await view.user.click(await screen.findByRole('button', { name: 'Bilderrahmen nicht erreichbar' }));
+    return { ...view, dialog: await screen.findByRole('dialog') };
+  };
+
+  it('opens the frame once it answers', async () => {
+    grantLocalNetwork('granted');
+    frameAnswers(true);
+    const tab = fakeTab();
+    const { user } = await openFrames([reachable]);
+
+    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+
+    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
+    expect(unreachableIcon()).not.toBeInTheDocument();
+  });
+
+  it('marks the frame instead of opening a dead tab', async () => {
+    grantLocalNetwork('prompt');
+    frameAnswers(false);
+    const open = vi.spyOn(window, 'open');
+    const { user } = await openFrames([reachable]);
+
+    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+
+    expect(await screen.findByRole('button', { name: 'Bilderrahmen nicht erreichbar' })).toBeInTheDocument();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('explains how to reach the frame from the mark', async () => {
+    grantLocalNetwork('prompt');
+    frameAnswers(false);
+
+    const { dialog } = await failToOpen();
+
+    expect(within(dialog).getByText(/Geräte in der Nähe/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Website-Einstellungen/)).not.toBeInTheDocument();
+  });
+
+  it('still opens the frame on request', async () => {
+    grantLocalNetwork('prompt');
+    frameAnswers(false);
+    const tab = fakeTab();
+    const { user, dialog } = await failToOpen();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Trotzdem öffnen' }));
+
+    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the frame when a check succeeds again', async () => {
+    grantLocalNetwork('prompt');
+    frameAnswers(false);
+    const tab = fakeTab();
+    const { user, dialog } = await failToOpen();
+
+    frameAnswers(true);
+    await user.click(within(dialog).getByRole('button', { name: 'Erneut prüfen' }));
+
+    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(unreachableIcon()).not.toBeInTheDocument();
+  });
+
+  it('points to the site setting when local network access was blocked', async () => {
+    grantLocalNetwork('denied');
+    const open = vi.spyOn(window, 'open');
+
+    const { dialog } = await failToOpen();
+
+    expect(within(dialog).getByText(/Website-Einstellungen/)).toBeInTheDocument();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens in this tab when the popup is blocked after the check', async () => {
+    grantLocalNetwork('granted');
+    frameAnswers(true);
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    const assign = vi.fn();
+    const { href, origin } = window.location;
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, href, origin, assign });
+    const { user } = await openFrames([reachable]);
+
+    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('http://192.168.1.50/auth/sign-in#otp=123456'));
   });
 });
 

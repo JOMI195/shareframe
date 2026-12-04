@@ -17,19 +17,21 @@ import {
     useMediaQuery,
 } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { IFrame, isIFrameOTP } from "@/types";
+import { IFrame } from "@/types";
 import DeleteIcon from '@mui/icons-material/Delete';
 import KeyIcon from '@mui/icons-material/Key';
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffIcon from '@mui/icons-material/WifiOff';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import { getApi, getFrames } from "@/store/entities/frames/frames.slice";
-import { openRegisterFrameDialog, openRequestOTPDialog, openUnregisterFrameDialog } from "@/store/ui/frames/frames.slice";
-import { fetchframes, obtainFrameOTP } from "@/store/entities/frames/frames.actions";
+import { getUnreachableFrame, openRegisterFrameDialog, openRequestOTPDialog, openUnregisterFrameDialog, unreachableDialogOpened } from "@/store/ui/frames/frames.slice";
+import { fetchframes } from "@/store/entities/frames/frames.actions";
 import { isFrameActive } from "@/common/utils/frame";
 import DataNotFound from "@/common/components/dataNotFound";
 import { useMinimumLoading } from "@/hooks/loading/useMinimumLoading";
 import { scrollToTop } from "@/common/utils/scroll";
+import { useOpenFrameSettings } from "./useOpenFrameSettings";
 
 const ITEMS_PER_PAGE = 6;
 
@@ -38,6 +40,8 @@ const FramesGallery: React.FC = () => {
     const theme = useTheme();
 
     const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
+    const { openSettings } = useOpenFrameSettings();
+    const unreachable = useAppSelector(getUnreachableFrame);
 
     const frames: IFrame[] = useAppSelector(getFrames);
     const loading = useAppSelector(getApi).loading;
@@ -87,17 +91,6 @@ const FramesGallery: React.FC = () => {
             />
         </Card>
     );
-
-    const openSettings = async (frame: IFrame) => {
-        const address = `http://${frame.local_ip_address}`;
-        // Opened on the click: a tab opened after the request would count as a popup.
-        const tab = window.open("", "_blank");
-        if (!tab) return;
-        tab.opener = null;
-        const otp = await dispatch(obtainFrameOTP(frame.id));
-        // The fragment never leaves the browser; the frame signs in with it and drops it.
-        tab.location.href = isIFrameOTP(otp) ? `${address}/auth/sign-in#otp=${encodeURIComponent(otp.otp)}` : address;
-    };
 
     const renderFrameCard = (frame: IFrame) => {
         const hasConnection = isFrameActive(frame.last_seen);
@@ -168,6 +161,19 @@ const FramesGallery: React.FC = () => {
                                         {ipAddress ? "Nur im selben WLAN erreichbar" : "Der Bilderrahmen hat noch keine Adresse gemeldet"}
                                     </Typography>
                                 </Box>
+                                <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+                                {unreachable.frameId === frame.id && (
+                                    <Tooltip title={"Nicht erreichbar – Hilfe anzeigen"}>
+                                        <IconButton
+                                            color="error"
+                                            aria-label="Bilderrahmen nicht erreichbar"
+                                            onClick={() => dispatch(unreachableDialogOpened({ frameId: frame.id }))}
+                                            sx={{ width: 44, height: 44 }}
+                                        >
+                                            <ErrorOutlineIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                )}
                                 <Tooltip title={"Einstellungen des Bilderrahmens öffnen"}>
                                     <span>
                                     <Button
@@ -176,6 +182,7 @@ const FramesGallery: React.FC = () => {
                                         size="small"
                                         onClick={() => void openSettings(frame)}
                                         disabled={(ipAddress === null || ipAddress === undefined) ? true : false}
+                                        loading={unreachable.checkingFrameId === frame.id}
                                         startIcon={<OpenInNewIcon />}
                                         sx={{ minHeight: 36 }}
                                     >
@@ -183,6 +190,7 @@ const FramesGallery: React.FC = () => {
                                     </Button>
                                     </span>
                                 </Tooltip>
+                                </Stack>
                             </Stack>
                             <Stack
                                 direction="row"
