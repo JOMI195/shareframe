@@ -6,6 +6,7 @@ from django_otp.admin import OTPAdminSite
 from rest_framework_simplejwt.views import TokenVerifyView
 
 from authentication.jwt import (
+    ClearCacheView,
     CookieTokenObtainPairView,
     CookieTokenRefreshView,
     CSRFView,
@@ -49,6 +50,7 @@ urlpatterns = [
     # path("api/auth/", include("djoser.urls")),
     path("api/auth/", include("authentication.urls")),
     path("api/auth/csrf/", CSRFView.as_view(), name="csrf"),
+    path("api/auth/clear-cache/", ClearCacheView.as_view(), name="clear-cache"),
     path("api/health/", HealthView.as_view(), name="health"),
     path(
         "api/auth/jwt/create/", CookieTokenObtainPairView.as_view(), name="jwt-create"

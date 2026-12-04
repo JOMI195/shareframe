@@ -13,6 +13,7 @@ CREATE_URL = "/api/auth/jwt/create/"
 REFRESH_URL = "/api/auth/jwt/refresh/"
 VERIFY_URL = "/api/auth/jwt/verify/"
 LOGOUT_URL = "/api/auth/jwt/logout/"
+CLEAR_CACHE_URL = "/api/auth/clear-cache/"
 ME_URL = "/api/auth/users/me/"
 
 
@@ -163,10 +164,28 @@ def test_logout_clears_the_cookies_and_kills_the_session(alice):
     assert alice.get(ME_URL).status_code == 401
 
 
-def test_logout_clears_the_http_cache(alice):
+def test_logout_does_not_wait_for_the_cache_to_clear(alice):
     response = alice.post(LOGOUT_URL, {}, format="json")
 
+    assert "Clear-Site-Data" not in response
+
+
+def test_clear_cache_clears_the_http_cache_without_a_session(alice):
+    alice.post(LOGOUT_URL, {}, format="json")
+
+    response = alice.post(CLEAR_CACHE_URL, {}, format="json")
+
+    assert response.status_code == 204
     assert response["Clear-Site-Data"] == '"cache"'
+
+
+def test_clear_cache_requires_the_csrf_token(alice):
+    alice.cookies.pop("csrftoken")
+
+    response = alice.post(CLEAR_CACHE_URL, {}, format="json")
+
+    assert response.status_code == 403
+    assert "Clear-Site-Data" not in response
 
 
 class TestAudit:

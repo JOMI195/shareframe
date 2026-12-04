@@ -8,6 +8,7 @@ export const authHandlers = [
   http.post(apiUrl(auth.getTokenCreateUrl()), () => HttpResponse.json({ detail: 'Authenticated.' })),
   http.post(apiUrl(auth.getTokenRefreshUrl()), () => HttpResponse.json({ detail: 'Refreshed.' })),
   http.post(apiUrl(auth.getTokenLogoutUrl()), () => new HttpResponse(null, { status: 204 })),
+  http.post(apiUrl(auth.getClearCacheUrl()), () => new HttpResponse(null, { status: 204 })),
 
   http.get(apiUrl(auth.getMyUserDataUrl()), () => HttpResponse.json(seedUser)),
   http.patch(apiUrl(auth.getMyUserDataUrl()), async ({ request }) => {
