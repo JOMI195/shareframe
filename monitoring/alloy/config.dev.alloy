@@ -57,7 +57,7 @@ loki.process "containers" {
 
 	// Link tokens in request paths must not reach Loki.
 	stage.replace {
-		expression = `(?:/auth/users/(?:activate|password-reset)/[^/\s"]+/|/auth/users/email-change/|/benachrichtigungen/abmelden/|[?&]token=)([^/?&\s"]+)`
+		expression = `(?:auth/users/(?:activate|password-reset)/[^/\s"']+/|auth/users/email-change/|benachrichtigungen/abmelden/|[?&]token=)([^/?&\s"']+)`
 		replace    = "REDACTED"
 	}
 
