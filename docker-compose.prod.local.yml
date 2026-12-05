@@ -225,7 +225,7 @@ services:
   mailpit:
     logging: *default-logging
     container_name: mailpit
-    image: axllent/mailpit:v1.32
+    image: axllent/mailpit:v1.34
     restart: unless-stopped
     ports:
       - "1025:1025"
@@ -279,7 +279,7 @@ services:
   prometheus:
     logging: *default-logging
     container_name: prometheus
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.16.0
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -300,7 +300,7 @@ services:
   grafana:
     logging: *default-logging
     container_name: grafana
-    image: grafana/grafana:13.2.0
+    image: grafana/grafana:13.2.7
     restart: unless-stopped
     environment:
       GF_SERVER_ROOT_URL: http://monitoring.localhost
@@ -350,7 +350,7 @@ services:
   node-exporter:
     logging: *default-logging
     container_name: node-exporter
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     restart: unless-stopped
     command:
       - --path.rootfs=/host
@@ -374,7 +374,7 @@ services:
   telegraf:
     logging: *default-logging
     container_name: telegraf
-    image: telegraf:1.35-alpine
+    image: telegraf:1.40-alpine
     restart: unless-stopped
     # the image entrypoint drops to the telegraf user, which cannot read the socket
     user: "0:0"
@@ -392,7 +392,7 @@ services:
   loki:
     logging: *default-logging
     container_name: loki
-    image: grafana/loki:3.7.6
+    image: grafana/loki:3.7.11
     restart: unless-stopped
     command: -config.file=/etc/loki/loki-config.yml
     volumes:

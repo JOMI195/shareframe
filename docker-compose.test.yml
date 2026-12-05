@@ -91,7 +91,7 @@ services:
   # published for the e2e specs that follow a link from a mail.
   mailpit:
     container_name: mailpit-test
-    image: axllent/mailpit:v1.32
+    image: axllent/mailpit:v1.34
     ports:
       - 127.0.0.1:8125:8025
     networks:
@@ -206,7 +206,7 @@ services:
   prometheus:
     container_name: prometheus-test
     profiles: [monitoring]
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.16.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
     volumes:
@@ -224,7 +224,7 @@ services:
   grafana:
     container_name: grafana-test
     profiles: [monitoring]
-    image: grafana/grafana:13.2.0
+    image: grafana/grafana:13.2.7
     environment:
       GF_SERVER_ROOT_URL: http://localhost:3101
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -266,7 +266,7 @@ services:
   node-exporter:
     container_name: node-exporter-test
     profiles: [monitoring]
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     command:
       - --path.rootfs=/host
       - --path.procfs=/host/proc
@@ -287,7 +287,7 @@ services:
   telegraf:
     container_name: telegraf-test
     profiles: [monitoring]
-    image: telegraf:1.35-alpine
+    image: telegraf:1.40-alpine
     user: "0:0"
     entrypoint: ["telegraf"]
     environment:
@@ -301,7 +301,7 @@ services:
   loki:
     container_name: loki-test
     profiles: [monitoring]
-    image: grafana/loki:3.7.6
+    image: grafana/loki:3.7.11
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
