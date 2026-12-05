@@ -1,0 +1,140 @@
+// Dev has no logs_volume and no nginx: every container ships from stdout,
+// relabelled to the same job/level/logger the prod config produces.
+// The socket lists every stack on the host; only this project's containers ship.
+discovery.docker "containers" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "5s"
+
+	filter {
+		name   = "label"
+		values = ["com.docker.compose.project=" + sys.env("COMPOSE_PROJECT")]
+	}
+}
+
+discovery.relabel "containers" {
+	targets = []
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_log_stream"]
+		target_label  = "stream"
+	}
+
+	rule {
+		source_labels = ["container"]
+		target_label  = "job"
+		replacement   = "docker"
+	}
+
+	rule {
+		source_labels = ["container"]
+		regex         = "(backend|websockets|celery|celery-beat)"
+		target_label  = "job"
+		replacement   = "backend"
+	}
+
+	rule {
+		source_labels = ["container"]
+		regex         = "grafana"
+		target_label  = "job"
+		replacement   = "grafana"
+	}
+}
+
+loki.source.docker "containers" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.docker.containers.targets
+	relabel_rules = discovery.relabel.containers.rules
+	forward_to    = [loki.process.containers.receiver]
+}
+
+loki.process "containers" {
+	forward_to = [loki.write.loki.receiver]
+
+	// Link tokens in request paths must not reach Loki.
+	stage.replace {
+		expression = `(?:/auth/users/(?:activate|password-reset)/[^/\s"]+/|/auth/users/email-change/|/benachrichtigungen/abmelden/|[?&]token=)([^/?&\s"]+)`
+		replace    = "REDACTED"
+	}
+
+	stage.match {
+		selector = `{job="backend"}`
+
+		stage.regex {
+			expression = `^(?P<time>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d+) \[(?P<level>\w+)\] (?P<logger>\S+) - (?P<func>\S+) - (?P<message>.*)$`
+		}
+
+		stage.labels {
+			values = {
+				level  = "",
+				logger = "",
+			}
+		}
+	}
+
+	// Frame heartbeat bodies carry the fleet telemetry the Frames dashboard reads.
+	stage.match {
+		selector = `{job="backend"} |= "log - " |= "serial_number"`
+
+		stage.regex {
+			expression = `log - (?:b')?(?P<payload>\{.*\})'?$`
+		}
+
+		stage.json {
+			source      = "payload"
+			expressions = {
+				serial_number = "",
+				version       = "",
+				os_sha        = "",
+				app_sha       = "",
+				kernel        = "",
+			}
+		}
+
+		// version = release semver; os_sha = shareframe-hardware commit;
+		// app_sha = shareframe-board commit. All low-cardinality per release.
+		stage.labels {
+			values = {
+				serial_number = "",
+				version       = "",
+				os_sha        = "",
+				app_sha       = "",
+				kernel        = "",
+			}
+		}
+	}
+
+	stage.match {
+		selector = `{job="grafana"}`
+
+		// The login line carries the new session token; it must not reach Loki.
+		stage.replace {
+			expression = `authToken=(\w+)`
+			replace    = "REDACTED"
+		}
+
+		stage.logfmt {
+			mapping = {
+				level  = "",
+				logger = "",
+			}
+		}
+
+		stage.labels {
+			values = {
+				level  = "",
+				logger = "",
+			}
+		}
+	}
+}
+
+loki.write "loki" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}

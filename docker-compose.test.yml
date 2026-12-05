@@ -310,22 +310,22 @@ services:
     networks:
       - backend_network
 
-  promtail:
-    container_name: promtail-test
+  alloy:
+    container_name: alloy-test
     profiles: [monitoring]
-    image: grafana/promtail:3.6.11
-    command: -config.file=/etc/promtail/promtail-config.yml -config.expand-env=true
+    image: grafana/alloy:v1.22.0
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data --disable-reporting
     environment:
       COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
     volumes:
-      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - logs:/logs:ro
       - grafana_logs:/grafana-logs:ro
       # Writable here only: the Auth spec appends sshd/sudo lines for the host-auth job.
       - host_log:/host-log
     tmpfs:
-      - /positions
+      - /var/lib/alloy/data
     depends_on:
       - loki
     networks:

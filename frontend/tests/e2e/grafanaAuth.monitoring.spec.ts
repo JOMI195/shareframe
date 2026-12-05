@@ -20,7 +20,7 @@ const BUSINESS_SCRAPE = { timeout: 330_000, intervals: [10_000] };
 const setPassword = async (client: Awaited<ReturnType<typeof apiClient>>, current: string, next: string) =>
   (await client.post('/api/auth/users/set_password/', { current_password: current, new_password: next, re_new_password: next })).status();
 
-/** The host's sshd/sudo/useradd lines, read by the real host-auth promtail job. */
+/** The host's sshd/sudo/useradd lines, read by the real host-auth alloy job. */
 const writeHostAuthLog = async () => {
   const at = new Date().toISOString();
   const lines = [
@@ -30,7 +30,7 @@ const writeHostAuthLog = async () => {
     `${at} testhost sudo: pam_unix(sudo:auth): authentication failure; logname=deploy uid=1000 euid=0 tty=/dev/pts/0 ruser=deploy rhost=  user=deploy`,
     `${at} testhost useradd[103]: new user: name=e2e, UID=1001, GID=1001, home=/home/e2e, shell=/bin/sh`,
   ];
-  await composeExec('promtail', ['sh', '-c', 'printf "%s\\n" "$@" >> /host-log/auth.log', 'sh', ...lines]);
+  await composeExec('alloy', ['sh', '-c', 'printf "%s\\n" "$@" >> /host-log/auth.log', 'sh', ...lines]);
 };
 
 test.describe('grafana auth dashboard', () => {

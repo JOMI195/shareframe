@@ -60,6 +60,6 @@ docs: |-
   The backend currently reads only local_ip_address and version (frames/views.py
   frame_hearbeat); the sysinfo block is accepted and ignored, so this request is the
   way to drive the server side while it is being built. os_sha and app_sha are not
-  stored either, but promtail labels them, so they drive the Grafana Frames filters.
+  stored either, but alloy labels them, so they drive the Grafana Frames filters.
 
   For fresh timestamps and jittered values on every send, use send-heartbeat-generated.

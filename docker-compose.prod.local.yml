@@ -401,17 +401,19 @@ services:
     networks:
       - monitoring_network
 
-  promtail:
+  alloy:
     logging: *default-logging
-    container_name: promtail
-    image: grafana/promtail:3.6.11
+    container_name: alloy
+    image: grafana/alloy:v1.22.0
     restart: unless-stopped
-    command: -config.file=/etc/promtail/promtail-config.yml -config.expand-env=true
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data --disable-reporting
     environment:
       COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
     volumes:
-      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
-      - promtail_positions:/positions
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy/data
+      # Promtail's file offsets, read on the first start so no line ships twice.
+      - promtail_positions:/promtail-positions:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - logs_volume:/logs:ro
       - grafana_logs:/grafana-logs:ro
@@ -435,6 +437,7 @@ volumes:
   grafana_logs:
   loki_data:
   promtail_positions:
+  alloy_data:
   backup_repo:
   backup_metrics:
 
