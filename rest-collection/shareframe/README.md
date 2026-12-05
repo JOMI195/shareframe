@@ -43,7 +43,7 @@ setup. That command creates deterministic test entities if missing:
 Seed definitions live in `backend/seed_assets/dev_seed_data.json` and source images
 live in `backend/seed_assets/images`.
 Seed user passwords are deterministic too:
-`seed-alice-dev-pass`, `seed-bob-dev-pass`, `seed-carol-dev-pass`.
+`seed-alice-dev-pass1`, `seed-bob-dev-pass1`, `seed-carol-dev-pass1`.
 
 ## Frame simulation
 
@@ -242,7 +242,7 @@ CSRF="$(awk '$6=="csrftoken" {print $7}' "$JAR")"
 
 curl -sS -b "$JAR" -c "$JAR" -X POST http://localhost/api/auth/jwt/create/ \
   -H 'Content-Type: application/json' -H "X-CSRFToken: $CSRF" \
-  -d '{"email":"seed.alice@shareframe.local","password":"seed-alice-dev-pass"}' -o /dev/null
+  -d '{"email":"seed.alice@shareframe.local","password":"seed-alice-dev-pass1"}' -o /dev/null
 CSRF="$(awk '$6=="csrftoken" {print $7}' "$JAR")"
 
 IMAGE_ID="$(curl -sS -b "$JAR" http://localhost/api/images/ | jq -r '.results[0].id')"
