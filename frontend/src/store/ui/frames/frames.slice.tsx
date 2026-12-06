@@ -6,8 +6,7 @@ import { routeChanged, closeOpenDialogs } from "@/store/ui/navigation/navigation
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 type SliceState = {
-  dialogs: { register: { open: boolean, code: string }, unregister: { open: boolean, frameId: number | null }, requestOTP: { open: boolean, frameId: number | null }, unreachable: { open: boolean, frameId: number | null } };
-  unreachable: { frameId: number | null, permissionDenied: boolean, checkingFrameId: number | null };
+  dialogs: { register: { open: boolean, code: string }, unregister: { open: boolean, frameId: number | null }, requestOTP: { open: boolean, frameId: number | null }, unreachable: { open: boolean, frameId: number | null }, info: { open: boolean, frameId: number | null } };
   snackbar: {
     alert: { open: boolean; message: string; severity: AlertColor };
     loading: { open: boolean; message: string; };
@@ -15,8 +14,7 @@ type SliceState = {
 };
 
 const initialState: SliceState = {
-  dialogs: { register: { open: false, code: "" }, unregister: { open: false, frameId: null }, requestOTP: { open: false, frameId: null }, unreachable: { open: false, frameId: null } },
-  unreachable: { frameId: null, permissionDenied: false, checkingFrameId: null },
+  dialogs: { register: { open: false, code: "" }, unregister: { open: false, frameId: null }, requestOTP: { open: false, frameId: null }, unreachable: { open: false, frameId: null }, info: { open: false, frameId: null } },
   snackbar: {
     alert: { open: false, message: "", severity: "success" },
     loading: { open: false, message: "", },
@@ -30,8 +28,6 @@ const framesSlice = createSlice({
     builder
       .addCase(routeChanged, (sliceState) => {
         closeOpenDialogs(sliceState.dialogs);
-        sliceState.unreachable.frameId = null;
-        sliceState.unreachable.checkingFrameId = null;
       })
       // .addCase(framesRequested, (sliceState) => {
       //   sliceState.snackbar.loading = {
@@ -118,10 +114,11 @@ const framesSlice = createSlice({
           message: "Code wird erstellt",
         };
       })
-      .addCase(frameOTPRecieved, (sliceState) => {
+      .addCase(frameOTPRecieved, (sliceState, action) => {
+        const forSignIn = (action as { meta?: { forSignIn?: boolean } }).meta?.forSignIn;
         sliceState.snackbar.alert = {
           open: true,
-          message: "Code erstellt",
+          message: forSignIn ? "Code erstellt und weitergeleitet" : "Code erstellt",
           severity: "success",
         };
         sliceState.snackbar.loading = {
@@ -191,19 +188,20 @@ const framesSlice = createSlice({
       sliceState.dialogs.requestOTP.open = false;
       sliceState.dialogs.requestOTP.frameId = null;
     },
-    frameReachabilityCheckStarted: (sliceState, action: PayloadAction<number>) => {
-      sliceState.unreachable.checkingFrameId = action.payload;
+    frameInfoDialogOpened: (sliceState, action: PayloadAction<{ frameId: number }>) => {
+      sliceState.dialogs.info = { open: true, frameId: action.payload.frameId };
     },
-    frameUnreachable: (sliceState, action: PayloadAction<{ frameId: number, permissionDenied: boolean }>) => {
-      sliceState.unreachable = { ...action.payload, checkingFrameId: null };
-      sliceState.snackbar.alert = { open: true, message: "Bilderrahmen nicht erreichbar", severity: "error" };
+    frameInfoDialogClosed: (sliceState) => {
+      sliceState.dialogs.info.open = false;
     },
-    frameReachabilityCleared: (sliceState) => {
-      sliceState.unreachable.frameId = null;
-      sliceState.unreachable.checkingFrameId = null;
-      sliceState.dialogs.unreachable.open = false;
+    localNetworkBlocked: (sliceState, action: PayloadAction<number>) => {
+      const dialog = sliceState.dialogs.unreachable;
+      if (dialog.open && dialog.frameId === action.payload) {
+        sliceState.snackbar.alert = { open: true, message: "Lokales Netzwerk ist noch blockiert", severity: "error" };
+      }
+      sliceState.dialogs.unreachable = { open: true, frameId: action.payload };
     },
-    unreachableDialogOpened: (sliceState, action: PayloadAction<{ frameId: number }>) => {
+    unreachableDialogOpened: (sliceState, action: PayloadAction<{ frameId: number | null }>) => {
       sliceState.dialogs.unreachable = { open: true, frameId: action.payload.frameId };
     },
     unreachableDialogClosed: (sliceState) => {
@@ -273,9 +271,9 @@ export const {
   unregisterFrameDialogOpened,
   obtainFrameOTPDialogOpened,
   obtainFrameOTPDialogClosed,
-  frameReachabilityCheckStarted,
-  frameUnreachable,
-  frameReachabilityCleared,
+  frameInfoDialogOpened,
+  frameInfoDialogClosed,
+  localNetworkBlocked,
   unreachableDialogOpened,
   unreachableDialogClosed
 } = framesSlice.actions;
@@ -286,6 +284,3 @@ export const getDialogs = (state: RootState) =>
   state.ui.frames.dialogs;
 
 export const getFramesSnackbar = (state: RootState) => state.ui.frames.snackbar;
-
-export const getUnreachableFrame = (state: RootState) =>
-  state.ui.frames.unreachable;

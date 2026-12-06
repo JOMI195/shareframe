@@ -85,6 +85,18 @@ class TestListAndRetrieve:
         assert response.status_code == 200
         assert response.data["public_serial_number"] == alice_frame.public_serial_number
 
+    def test_shows_the_version_the_frame_reported(self, alice, alice_frame):
+        Frame.objects.filter(pk=alice_frame.pk).update(
+            version="8.0.0", last_heartbeat=timezone.now()
+        )
+
+        assert alice.get(f"{URL}{alice_frame.pk}/").data["version"] == "8.0.0"
+
+    def test_shows_no_version_before_the_first_heartbeat(self, alice, alice_frame):
+        Frame.objects.filter(pk=alice_frame.pk).update(last_heartbeat=None)
+
+        assert alice.get(f"{URL}{alice_frame.pk}/").data["version"] is None
+
     def test_another_users_frame_is_refused(self, alice):
         theirs = Frame.objects.get(private_serial_number="SEED-PRIVATE-0001")
 

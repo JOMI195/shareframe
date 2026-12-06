@@ -5,11 +5,16 @@ import { expect, signIn, test } from '../support/e2e/fixtures';
 // The alphabet has no 0, so the backend never hands this one out.
 const UNKNOWN_CODE = '0000-0000';
 
-// The loading skeletons are Cards too, so frame cards are the ones showing a serial.
+// Frame cards are the ones showing a serial.
 const SERIAL = /[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/;
 
 const frameCards = (page: import('@playwright/test').Page) =>
   page.locator('.MuiCard-root').filter({ hasText: SERIAL });
+
+const openFrameMenuItem = async (page: import('@playwright/test').Page, item: string) => {
+  await frameCards(page).first().getByRole('button', { name: 'Weitere Aktionen' }).click();
+  await page.getByRole('menuitem', { name: item }).click();
+};
 
 const openFrames = async (page: import('@playwright/test').Page) => {
   await page.goto('/bilderrahmen/');
@@ -27,12 +32,16 @@ test.describe('frames', () => {
 
     await expect(frameCards(page)).toHaveCount(2);
     await expect(page.getByText(/Online|Offline/).first()).toBeVisible();
+
+    const serial = (await frameCards(page).first().innerText()).match(SERIAL)?.[0];
+    await openFrameMenuItem(page, 'Info');
+    await expect(page.getByRole('dialog', { name: 'Info' }).getByText(serial!)).toBeVisible();
   });
 
   test('issues a one-time password for a frame', async ({ signedInPage: page }) => {
     await openFrames(page);
 
-    await frameCards(page).first().getByRole('button', { name: 'Einmal-Code anzeigen' }).click();
+    await openFrameMenuItem(page, 'Einmal-Code anzeigen');
     const otp = page.locator('input#otp');
     await expect(otp).toHaveValue('');
     await expect(page.getByRole('button', { name: 'Code kopieren' })).toBeDisabled();
@@ -46,7 +55,7 @@ test.describe('frames', () => {
 
   test('issues a different one-time password on demand', async ({ signedInPage: page }) => {
     await openFrames(page);
-    await frameCards(page).first().getByRole('button', { name: 'Einmal-Code anzeigen' }).click();
+    await openFrameMenuItem(page, 'Einmal-Code anzeigen');
 
     await page.getByRole('button', { name: /Code erstellen/ }).click();
     await expect(page.locator('input#otp')).toHaveValue(/^\d{6}$/, { timeout: 30_000 });
@@ -79,7 +88,7 @@ test.describe('frames', () => {
     const serial = (await frameCards(page).first().innerText()).match(SERIAL)?.[0];
     expect(serial).toBeTruthy();
 
-    await frameCards(page).first().getByRole('button', { name: 'Bilderrahmen entfernen' }).click();
+    await openFrameMenuItem(page, 'Entfernen');
     await expect(
       page.getByText('Um ihn wieder hinzuzufügen, starte den Bilderrahmen neu'),
     ).toBeVisible();

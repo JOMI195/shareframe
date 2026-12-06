@@ -36,11 +36,12 @@ export const unregisterFrame = (public_serial_number: string) =>
     data: { "public_serial_number": public_serial_number }
   });
 
-export const obtainFrameOTP = (frame_id: number) =>
+export const obtainFrameOTP = (frame_id: number, options: { forSignIn?: boolean } = {}) =>
   apiRequest({
     url: framesEndpoints.getObtainFrameOtpUrl(frame_id),
     method: "post",
     onStart: framesSlice.frameOTPRequested.type,
     onSuccess: framesSlice.frameOTPRecieved.type,
+    onSuccessMeta: { forSignIn: options.forSignIn ?? false },
     onError: framesSlice.frameOTPRequestFailed.type,
   });

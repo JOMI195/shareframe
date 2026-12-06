@@ -3,6 +3,7 @@ import RegisterFrameDialog from './register/registerDialog'
 import UnregisterFrameDialog from './unregister/unregisterDialog'
 import RequestOTPDialog from './requestOTP/requestOTPDialog'
 import UnreachableDialog from './unreachable/unreachableDialog'
+import FrameInfoDialog from './info/frameInfoDialog'
 
 const Dialogs: React.FC = () => {
   return (
@@ -11,6 +12,7 @@ const Dialogs: React.FC = () => {
       <UnregisterFrameDialog />
       <RequestOTPDialog />
       <UnreachableDialog />
+      <FrameInfoDialog />
     </>
   )
 }

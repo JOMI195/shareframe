@@ -10,6 +10,8 @@ class FrameWebsocketConnectionSerializer(serializers.ModelSerializer):
 
 
 class FrameRetrieveSerializer(serializers.ModelSerializer):
+    version = serializers.SerializerMethodField()
+
     class Meta:
         model = Frame
         fields = [
@@ -19,4 +21,9 @@ class FrameRetrieveSerializer(serializers.ModelSerializer):
             "registered_at",
             "local_ip_address",
             "last_seen",
+            "version",
         ]
+
+    def get_version(self, frame):
+        # The model default is not a version any frame reported.
+        return frame.version if frame.last_heartbeat else None

@@ -5,6 +5,7 @@ export interface IFrame {
     registered_at: string;
     last_seen: string | null;
     local_ip_address: string | null;
+    version: string | null;
 }
 
 export interface IRegisterFrameForm {
