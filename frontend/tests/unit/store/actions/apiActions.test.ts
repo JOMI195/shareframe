@@ -100,6 +100,9 @@ describe('api request actions', () => {
             "onError": "frames/frameOTPRequestFailed",
             "onStart": "frames/frameOTPRequested",
             "onSuccess": "frames/frameOTPRecieved",
+            "onSuccessMeta": {
+              "forSignIn": false,
+            },
             "url": "frames/7/obtain-frame-otp/",
           },
           "type": "api/request",

@@ -18,7 +18,7 @@ export const useOpenFrameSettings = () => {
 
     const signIn = useCallback(async (frame: IFrame, tab: Window | null) => {
         const address = frameAddress(frame);
-        const otp = await dispatch(obtainFrameOTP(frame.id));
+        const otp = await dispatch(obtainFrameOTP(frame.id, { forSignIn: true }));
         // The fragment never leaves the browser; the frame signs in with it and drops it.
         const url = isIFrameOTP(otp) ? `${address}/auth/sign-in#otp=${encodeURIComponent(otp.otp)}` : address;
         if (tab) tab.location.href = url;

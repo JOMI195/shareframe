@@ -32,6 +32,10 @@ test.describe('frames', () => {
 
     await expect(frameCards(page)).toHaveCount(2);
     await expect(page.getByText(/Online|Offline/).first()).toBeVisible();
+
+    const serial = (await frameCards(page).first().innerText()).match(SERIAL)?.[0];
+    await openFrameMenuItem(page, 'Info');
+    await expect(page.getByRole('dialog', { name: 'Info' }).getByText(serial!)).toBeVisible();
   });
 
   test('issues a one-time password for a frame', async ({ signedInPage: page }) => {

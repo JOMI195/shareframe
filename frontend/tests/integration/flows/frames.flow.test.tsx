@@ -142,13 +142,14 @@ describe('opening the settings of a frame', () => {
 
   it('opens the frame signed in with a fresh one-time code', async () => {
     const { tab, open } = fakeTab();
-    const { user } = await openFrames([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
+    const { user, store } = await openFrames([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
 
     await user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
 
     expect(open).toHaveBeenCalledWith('', '_blank');
     await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
     expect(tab.opener).toBeNull();
+    expect(store.getState().ui.frames.snackbar.alert.message).toBe('Code erstellt und weitergeleitet');
   });
 
   it('still opens the frame when no code can be had', async () => {
@@ -375,6 +376,49 @@ describe('registering a frame', () => {
 });
 
 describe('frame actions menu', () => {
+  const openInfo = async (frames = [frame]) => {
+    const view = await openFrames(frames);
+    await view.user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items[0]).toHaveTextContent('Info');
+    await view.user.click(items[0]);
+    return { ...view, dialog: await screen.findByRole('dialog', { name: 'Info' }) };
+  };
+
+  it('lists the info about the frame first', async () => {
+    const { dialog } = await openInfo([makeFrame({ ...frame, local_ip_address: '192.168.1.50', version: '2.3.0' })]);
+
+    expect(within(dialog).getByText(SERIAL)).toBeInTheDocument();
+    expect(within(dialog).getByText('192.168.1.50')).toBeInTheDocument();
+    expect(within(dialog).getByText('2.3.0')).toBeInTheDocument();
+    expect(within(dialog).getByText('01.01.2026')).toBeInTheDocument();
+  });
+
+  it('leaves out what the frame has not reported yet', async () => {
+    const { dialog } = await openInfo([makeFrame({ ...frame, last_seen: null, local_ip_address: null, version: null })]);
+
+    expect(within(dialog).getByText('Noch nie verbunden')).toBeInTheDocument();
+    expect(within(dialog).getByText('Noch nicht gemeldet')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Software-Version')).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Adresse kopieren' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Seriennummer kopieren', SERIAL, 'Seriennummer kopiert'],
+    ['Adresse kopieren', '192.168.1.50', 'Adresse kopiert'],
+  ])('copies via %s', async (button, value, message) => {
+    const { user, store, dialog } = await openInfo([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
+    // userEvent.setup() installs its own clipboard stub, so override it afterwards.
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+
+    await user.click(within(dialog).getByRole('button', { name: button }));
+
+    expect(writeText).toHaveBeenCalledWith(value);
+    await waitFor(() => expect(store.getState().ui.frames.snackbar.alert.message).toBe(message));
+  });
+
   it('shows the one-time code dialog for the frame', async () => {
     const { user, store } = await openFrames();
 

@@ -15,6 +15,7 @@ import {
 import { alpha } from "@mui/material/styles";
 import FilterFramesIcon from '@mui/icons-material/FilterFrames';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import KeyIcon from '@mui/icons-material/Key';
 import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -23,8 +24,9 @@ import { de } from "date-fns/locale";
 import { useAppDispatch } from "@/store";
 import { IFrame } from "@/types";
 import { isFrameActive } from "@/common/utils/frame";
-import { openRequestOTPDialog, openUnregisterFrameDialog } from "@/store/ui/frames/frames.slice";
+import { frameInfoDialogOpened, openRequestOTPDialog, openUnregisterFrameDialog } from "@/store/ui/frames/frames.slice";
 import { useOpenFrameSettings } from "./useOpenFrameSettings";
+import FrameStatusBadge from "../common/frameStatusBadge";
 
 const lastSeenText = (lastSeen: string | null) => {
     if (!lastSeen) return "Noch nie verbunden";
@@ -78,20 +80,7 @@ const FrameCard: React.FC<{ frame: IFrame }> = ({ frame }) => {
                         {frame.public_serial_number}
                     </Typography>
                     <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", columnGap: 1 }}>
-                        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                            <Box
-                                aria-hidden
-                                sx={{
-                                    width: 8,
-                                    height: 8,
-                                    borderRadius: "50%",
-                                    bgcolor: online ? "success.main" : "text.disabled",
-                                }}
-                            />
-                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                {online ? "Online" : "Offline"}
-                            </Typography>
-                        </Stack>
+                        <FrameStatusBadge online={online} />
                         {!online && (
                             <Typography variant="body2" sx={{ color: "text.secondary" }}>
                                 {lastSeenText(frame.last_seen)}
@@ -141,6 +130,10 @@ const FrameCard: React.FC<{ frame: IFrame }> = ({ frame }) => {
                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                 transformOrigin={{ vertical: "top", horizontal: "right" }}
             >
+                <MenuItem onClick={() => { closeMenu(); dispatch(frameInfoDialogOpened({ frameId: frame.id })); }}>
+                    <ListItemIcon><InfoOutlinedIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText>Info</ListItemText>
+                </MenuItem>
                 <MenuItem onClick={() => { closeMenu(); dispatch(openRequestOTPDialog({ frameId: frame.id })); }}>
                     <ListItemIcon><KeyIcon fontSize="small" /></ListItemIcon>
                     <ListItemText>Einmal-Code anzeigen</ListItemText>
