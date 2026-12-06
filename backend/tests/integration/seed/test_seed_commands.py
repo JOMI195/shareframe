@@ -90,6 +90,22 @@ def test_a_friendship_that_moved_on_is_not_seeded_twice():
     assert friendship.status == "accepted"
 
 
+def test_reseeding_tolerates_a_resent_seed_image():
+    seeded = SentImage.objects.order_by("pk").first()
+    resent = SentImage.objects.create(
+        sender=seeded.sender, reciever=seeded.reciever, image=seeded.image
+    )
+    before = _counts()
+
+    call_command("seed_dev_data", verbosity=0)
+
+    assert _counts() == before
+    resent_sent_at = resent.sent_at
+    resent.refresh_from_db()
+    assert resent.sent_at == resent_sent_at
+    assert resent.send_batch is None
+
+
 def test_scheduled_sent_images_are_seeded_as_scheduled():
     specs = [s for s in seed.sent_images() if "scheduled_in_days" in s]
 
