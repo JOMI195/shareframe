@@ -91,7 +91,7 @@ services:
   # published for the e2e specs that follow a link from a mail.
   mailpit:
     container_name: mailpit-test
-    image: axllent/mailpit:v1.32
+    image: axllent/mailpit:v1.34
     ports:
       - 127.0.0.1:8125:8025
     networks:
@@ -206,7 +206,7 @@ services:
   prometheus:
     container_name: prometheus-test
     profiles: [monitoring]
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.16.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
     volumes:
@@ -224,7 +224,7 @@ services:
   grafana:
     container_name: grafana-test
     profiles: [monitoring]
-    image: grafana/grafana:13.2.0
+    image: grafana/grafana:13.2.7
     environment:
       GF_SERVER_ROOT_URL: http://localhost:3101
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -266,7 +266,7 @@ services:
   node-exporter:
     container_name: node-exporter-test
     profiles: [monitoring]
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     command:
       - --path.rootfs=/host
       - --path.procfs=/host/proc
@@ -287,7 +287,7 @@ services:
   telegraf:
     container_name: telegraf-test
     profiles: [monitoring]
-    image: telegraf:1.35-alpine
+    image: telegraf:1.40-alpine
     user: "0:0"
     entrypoint: ["telegraf"]
     environment:
@@ -301,7 +301,7 @@ services:
   loki:
     container_name: loki-test
     profiles: [monitoring]
-    image: grafana/loki:3.7.6
+    image: grafana/loki:3.7.11
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
@@ -310,22 +310,22 @@ services:
     networks:
       - backend_network
 
-  promtail:
-    container_name: promtail-test
+  alloy:
+    container_name: alloy-test
     profiles: [monitoring]
-    image: grafana/promtail:3.6.11
-    command: -config.file=/etc/promtail/promtail-config.yml -config.expand-env=true
+    image: grafana/alloy:v1.22.0
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data --disable-reporting
     environment:
       COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
     volumes:
-      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - logs:/logs:ro
       - grafana_logs:/grafana-logs:ro
       # Writable here only: the Auth spec appends sshd/sudo lines for the host-auth job.
       - host_log:/host-log
     tmpfs:
-      - /positions
+      - /var/lib/alloy/data
     depends_on:
       - loki
     networks:

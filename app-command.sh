@@ -91,7 +91,7 @@ if [ $RESULT -eq 0 ] && [ "$CONTAINER_NAME" == "all" ] && [[ "$DOCKER_COMPOSE_CO
   # a running Grafana alerts while Prometheus restarts
   docker compose -f "$DOCKER_COMPOSE_FILE" --env-file "$ENV_FILE" stop grafana
   docker compose -f "$DOCKER_COMPOSE_FILE" --env-file "$ENV_FILE" \
-    restart prometheus promtail loki telegraf
+    restart prometheus alloy loki telegraf
   docker compose -f "$DOCKER_COMPOSE_FILE" --env-file "$ENV_FILE" up -d --wait grafana
   if docker compose -f "$DOCKER_COMPOSE_FILE" --env-file "$ENV_FILE" config --services | grep -qx nginx \
     && docker compose -f "$DOCKER_COMPOSE_FILE" --env-file "$ENV_FILE" exec -T nginx nginx -t; then

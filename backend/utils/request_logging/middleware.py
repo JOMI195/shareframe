@@ -63,7 +63,7 @@ SENSITIVE_BODY_KEYS = frozenset(
         "reciever_friendship_user_search_code",
     }
 )
-# Same placeholder as the promtail redaction, so one search finds both.
+# Same placeholder as the alloy redaction, so one search finds both.
 MASK = "REDACTED"
 MULTIPART_NAME_REGEX = re.compile(r'\bname="([^"]*)"', re.I)
 SETTING_NAMES = {

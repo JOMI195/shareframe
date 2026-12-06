@@ -639,7 +639,7 @@ groups:
     folder: ShareFrame
     interval: 1m
     rules:
-      # Always firing while promtail -> Loki -> Grafana works (Grafana logs its
+      # Always firing while alloy -> Loki -> Grafana works (Grafana logs its
       # own rule queries); routed to the external heartbeat, which mails when the
       # pings stop. NoData/Error must stay OK, or a broken pipeline still pings.
       - uid: shareframe_pipeline_heartbeat

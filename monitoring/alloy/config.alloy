@@ -1,0 +1,304 @@
+// App containers log to stdout and to logs_volume; stdout is the ingested copy.
+// The socket lists every stack on the host; only this project's containers ship.
+discovery.docker "containers" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "5s"
+
+	filter {
+		name   = "label"
+		values = ["com.docker.compose.project=" + sys.env("COMPOSE_PROJECT")]
+	}
+}
+
+discovery.relabel "containers" {
+	targets = []
+
+	// The service name, so container suffixes per stack never reach the selectors.
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_log_stream"]
+		target_label  = "stream"
+	}
+
+	// grafana stdout repeats the file stream, unredacted session token included
+	rule {
+		source_labels = ["container"]
+		regex         = "grafana"
+		action        = "drop"
+	}
+
+	rule {
+		source_labels = ["container"]
+		target_label  = "job"
+		replacement   = "docker"
+	}
+
+	rule {
+		source_labels = ["container"]
+		regex         = "(backend|websockets|celery|celery-beat)"
+		target_label  = "job"
+		replacement   = "backend"
+	}
+}
+
+loki.source.docker "containers" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.docker.containers.targets
+	relabel_rules = discovery.relabel.containers.rules
+	forward_to    = [loki.process.containers.receiver]
+}
+
+loki.process "containers" {
+	forward_to = [loki.write.loki.receiver]
+
+	// Link tokens in request paths must not reach Loki.
+	stage.replace {
+		expression = `(?:auth/users/(?:activate|password-reset)/[^/\s"']+/|auth/users/email-change/|benachrichtigungen/abmelden/|[?&]token=)([^/?&\s"']+)`
+		replace    = "REDACTED"
+	}
+
+	stage.match {
+		selector = `{job="backend"}`
+
+		stage.regex {
+			expression = `^(?P<time>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d+) \[(?P<level>\w+)\] (?P<logger>\S+) - (?P<func>\S+) - (?P<message>.*)$`
+		}
+
+		stage.labels {
+			values = {
+				level  = "",
+				logger = "",
+			}
+		}
+	}
+
+	// Frame heartbeat bodies carry the fleet telemetry the Frames dashboard reads.
+	stage.match {
+		selector = `{job="backend"} |= "log - " |= "serial_number"`
+
+		stage.regex {
+			expression = `log - (?:b')?(?P<payload>\{.*\})'?$`
+		}
+
+		stage.json {
+			source      = "payload"
+			expressions = {
+				serial_number = "",
+				version       = "",
+				os_sha        = "",
+				app_sha       = "",
+				kernel        = "",
+			}
+		}
+
+		// version = release semver; os_sha = shareframe-hardware commit;
+		// app_sha = shareframe-board commit. All low-cardinality per release.
+		stage.labels {
+			values = {
+				serial_number = "",
+				version       = "",
+				os_sha        = "",
+				app_sha       = "",
+				kernel        = "",
+			}
+		}
+	}
+}
+
+// Written by daphne itself, never to stdout.
+loki.source.file "daphne_access" {
+	targets = [{
+		__path__ = "/logs/backend-daphne-access.log",
+		job      = "backend",
+		logtype  = "access",
+	}]
+	legacy_positions_file = "/promtail-positions/positions.yaml"
+
+	file_match {
+		enabled = true
+	}
+	forward_to = [loki.write.loki.receiver]
+}
+
+loki.source.file "nginx" {
+	targets = [{
+		__path__ = "/logs/nginx-json-access.log",
+		job      = "nginx",
+		logtype  = "access",
+	}]
+	legacy_positions_file = "/promtail-positions/positions.yaml"
+
+	file_match {
+		enabled = true
+	}
+	forward_to = [loki.process.nginx.receiver]
+}
+
+loki.process "nginx" {
+	forward_to = [loki.write.loki.receiver]
+
+	stage.replace {
+		expression = `(?:auth/users/(?:activate|password-reset)/[^/\s"']+/|auth/users/email-change/|benachrichtigungen/abmelden/|[?&]token=)([^/?&\s"']+)`
+		replace    = "REDACTED"
+	}
+
+	stage.json {
+		expressions = {
+			status         = "status",
+			request_method = "request_method",
+			request_uri    = "request_uri",
+			request_time   = "request_time",
+			http_host      = "http_host",
+			server_name    = "server_name",
+			country        = "geoip_country_code",
+		}
+	}
+
+	// Access lines carry no level; Grafana shows them as "unknown".
+	stage.template {
+		source   = "level"
+		template = `{{ if hasPrefix "5" .status }}error{{ else if hasPrefix "4" .status }}warn{{ else }}info{{ end }}`
+	}
+
+	stage.template {
+		source   = "country"
+		template = `{{ if .country }}{{ .country }}{{ else }}unknown{{ end }}`
+	}
+
+	// Unknown hosts collapse into one label, else any Host header mints a stream.
+	stage.template {
+		source   = "http_host"
+		template = "{{ if regexMatch `^([a-z0-9-]+\\.)*shareframe\\.de(:[0-9]+)?$|^([a-z0-9-]+\\.)?localhost(:[0-9]+)?$|^[0-9.]+(:[0-9]+)?$` .http_host }}{{ .http_host }}{{ else }}other{{ end }}"
+	}
+
+	stage.labels {
+		values = {
+			status         = "",
+			request_method = "",
+			http_host      = "",
+			server_name    = "",
+			level          = "",
+			country        = "",
+		}
+	}
+}
+
+loki.source.file "nginx_error" {
+	targets = [{
+		__path__ = "/logs/nginx-error.log",
+		job      = "nginx",
+		logtype  = "error",
+	}]
+	legacy_positions_file = "/promtail-positions/positions.yaml"
+
+	file_match {
+		enabled = true
+	}
+	forward_to = [loki.process.nginx_error.receiver]
+}
+
+loki.process "nginx_error" {
+	forward_to = [loki.write.loki.receiver]
+
+	stage.regex {
+		expression = `^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} \[(?P<level>\w+)\]`
+	}
+
+	stage.regex {
+		expression = `server: (?P<server_name>[^,]+)`
+	}
+
+	stage.template {
+		source   = "level"
+		template = `{{ if .level }}{{ .level }}{{ else }}error{{ end }}`
+	}
+
+	stage.labels {
+		values = {
+			level       = "",
+			server_name = "",
+		}
+	}
+}
+
+// Login events feed the security alerts.
+loki.source.file "grafana" {
+	targets = [{
+		__path__ = "/grafana-logs/grafana.log",
+		job      = "grafana",
+	}]
+	legacy_positions_file = "/promtail-positions/positions.yaml"
+
+	file_match {
+		enabled = true
+	}
+	forward_to = [loki.process.grafana.receiver]
+}
+
+loki.process "grafana" {
+	forward_to = [loki.write.loki.receiver]
+
+	// The login line carries the new session token; it must not reach Loki.
+	stage.replace {
+		expression = `authToken=(\w+)`
+		replace    = "REDACTED"
+	}
+
+	stage.logfmt {
+		mapping = {
+			level  = "",
+			logger = "",
+		}
+	}
+
+	stage.labels {
+		values = {
+			level  = "",
+			logger = "",
+		}
+	}
+}
+
+// Host syslog auth file; only mounted on prod. Feeds the host security alerts.
+loki.source.file "host_auth" {
+	targets = [{
+		__path__ = "/host-log/auth.log",
+		job      = "host",
+	}]
+	legacy_positions_file = "/promtail-positions/positions.yaml"
+
+	file_match {
+		enabled = true
+	}
+	forward_to = [loki.process.host_auth.receiver]
+}
+
+loki.process "host_auth" {
+	forward_to = [loki.write.loki.receiver]
+
+	stage.regex {
+		expression = `^(?P<time>\d{4}-\d{2}-\d{2}T\S+|\w{3} +\d+ \d{2}:\d{2}:\d{2}) \S+ (?P<program>[^\[:\s]+)`
+	}
+
+	stage.timestamp {
+		source           = "time"
+		format           = "RFC3339Nano"
+		fallback_formats = ["Jan _2 15:04:05"]
+	}
+
+	stage.labels {
+		values = {
+			program = "",
+		}
+	}
+}
+
+loki.write "loki" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}

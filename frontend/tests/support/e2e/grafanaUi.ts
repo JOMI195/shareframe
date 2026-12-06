@@ -22,19 +22,27 @@ export const openDashboard = async (page: Page, uid: string, query: Record<strin
 export const expectDashboardRenders = async (page: Page, dashboard: Dashboard) => {
   const allowed = EXPECTED_EMPTY[dashboard.uid] ?? {};
   const titles = [...new Set(panelsOf(dashboard).filter((panel) => panel.targets?.length).map((panel) => panel.title))];
-  const problems: string[] = [];
+  let attempt = 0;
 
-  for (const title of titles) {
-    const sections = page.getByTestId(`data-testid Panel header ${title}`);
-    if ((await sections.count()) === 0) problems.push(`${title}: not rendered`);
-    for (const section of await sections.all()) {
-      const text = await section.innerText();
-      if (/No data/.test(text) && !(title in allowed)) problems.push(`${title}: No data`);
-      if (await section.getByTestId(/Panel status error/).count()) problems.push(`${title}: error`);
+  // Right after a scrape a panel can still be empty: a sample younger than one query step is not drawn, and rate() needs a second scrape.
+  await expect(async () => {
+    if (attempt++ > 0) {
+      await page.reload();
+      await expect(page.getByTestId(/^data-testid Panel header /).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
     }
-  }
-
-  expect(problems).toEqual([]);
+    const problems: string[] = [];
+    for (const title of titles) {
+      const sections = page.getByTestId(`data-testid Panel header ${title}`);
+      if ((await sections.count()) === 0) problems.push(`${title}: not rendered`);
+      for (const section of await sections.all()) {
+        const text = await section.innerText();
+        if (/No data/.test(text) && !(title in allowed)) problems.push(`${title}: No data`);
+        if (await section.getByTestId(/Panel status error/).count()) problems.push(`${title}: error`);
+      }
+    }
+    expect(problems).toEqual([]);
+  }).toPass({ intervals: [5_000, 10_000], timeout: 120_000 });
 };
 
 /** The value a stat or gauge panel renders, with its unit, as a user reads it. */

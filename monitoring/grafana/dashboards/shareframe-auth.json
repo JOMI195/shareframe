@@ -2179,7 +2179,7 @@
           "expr": "{job=\"grafana\", logger=~\"auth|authn.service\"} |~ \"User auth token created|Failed to authenticate request\" |= \"$search\""
         }
       ],
-      "description": "Grafana logins. The session token in these lines is redacted by promtail.",
+      "description": "Grafana logins. The session token in these lines is redacted by alloy.",
       "id": 34
     },
     {

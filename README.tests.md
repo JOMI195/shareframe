@@ -120,7 +120,7 @@ npm run db:reset                       # flushes and re-seeds the DEV database
 
 `--profile monitoring` adds what the Grafana dashboards read: daphne, celery beat,
 nginx, backup and the monitoring services, all on the real `monitoring/` configs.
-Grafana is at `localhost:3101`, nginx at `localhost:8180`. Promtail and telegraf
+Grafana is at `localhost:3101`, nginx at `localhost:8180`. Alloy and telegraf
 only ship containers of their own compose project, so this stack, dev and
 prod.local never see each other's containers.
 
@@ -135,7 +135,7 @@ profile's containers too.
 
 One spec per dashboard drives its own traffic (simulated frames from
 `rest-collection/shareframe/scripts`, API calls through nginx, auth.log lines for
-promtail) and then checks three things: the panel queries return the expected
+alloy) and then checks three things: the panel queries return the expected
 values, every panel has data, and the rendered dashboard shows them.
 `grafanaPanels` runs every query of every dashboard and fails on any query error.
 

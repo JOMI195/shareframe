@@ -20,19 +20,19 @@ variables:
   - name: seed_user_alice_email
     value: seed.alice@shareframe.local
   - name: seed_user_alice_password
-    value: seed-alice-dev-pass
+    value: seed-alice-dev-pass1
   - name: seed_user_bob_username
     value: seed_bob
   - name: seed_user_bob_email
     value: seed.bob@shareframe.local
   - name: seed_user_bob_password
-    value: seed-bob-dev-pass
+    value: seed-bob-dev-pass1
   - name: seed_user_carol_username
     value: seed_carol
   - name: seed_user_carol_email
     value: seed.carol@shareframe.local
   - name: seed_user_carol_password
-    value: seed-carol-dev-pass
+    value: seed-carol-dev-pass1
   - name: seed_image_id_for_send
     value: "1"
   - name: seed_expiry_unix_timestamp
