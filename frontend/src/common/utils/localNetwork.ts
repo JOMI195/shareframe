@@ -11,20 +11,3 @@ export const queryLocalNetworkPermission = async (): Promise<LocalNetworkPermiss
         return "unsupported";
     }
 };
-
-// Only meaningful where queryLocalNetworkPermission is supported: other browsers block it as mixed content.
-export const isLocalAddressReachable = async (address: string, timeoutMs = 4000): Promise<boolean> => {
-    const init: RequestInit & { targetAddressSpace: "local" } = {
-        mode: "no-cors",
-        credentials: "omit",
-        cache: "no-store",
-        targetAddressSpace: "local",
-        signal: AbortSignal.timeout(timeoutMs),
-    };
-    try {
-        await fetch(`${address}/`, init);
-        return true;
-    } catch {
-        return false;
-    }
-};

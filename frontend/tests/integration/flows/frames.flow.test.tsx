@@ -32,6 +32,43 @@ describe('frame list', () => {
     await openFrames([makeFrame({ id: 2, public_serial_number: SERIAL, last_seen: null })]);
 
     expect(await screen.findByText('Offline')).toBeInTheDocument();
+    expect(screen.getByText('Noch nie verbunden')).toBeInTheDocument();
+  });
+
+  it('says when an offline frame was last active', async () => {
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+    await openFrames([makeFrame({ ...frame, last_seen: threeDaysAgo })]);
+
+    expect(screen.getByText('Zuletzt aktiv vor 3 Tagen')).toBeInTheDocument();
+  });
+
+  it('lists every frame on one page', async () => {
+    const many = Array.from({ length: 8 }, (_, index) =>
+      makeFrame({ id: index + 1, public_serial_number: index === 0 ? SERIAL : `AAAA-BBBB-CCCC-000${index}` }),
+    );
+    await openFrames(many);
+
+    expect(screen.getAllByRole('button', { name: 'Einstellungen öffnen' })).toHaveLength(8);
+    expect(screen.queryByRole('navigation', { name: /pagination/i })).not.toBeInTheDocument();
+  });
+
+  it('explains once how the settings open', async () => {
+    const { user } = await openFrames([frame, makeFrame({ id: 2, public_serial_number: 'AAAA-BBBB-CCCC-0002' })]);
+
+    expect(screen.getAllByText(/nur im selben WLAN/)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Hilfe' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Hilfe zum Öffnen' });
+    expect(within(dialog).getByText(/Geräte in der Nähe/)).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Verstanden' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('cannot open a frame that has not reported an address', async () => {
+    await openFrames([makeFrame({ ...frame, local_ip_address: null })]);
+
+    expect(screen.getByRole('button', { name: 'Einstellungen öffnen' })).toBeDisabled();
+    expect(screen.getByText('Der Bilderrahmen hat noch keine Adresse gemeldet')).toBeInTheDocument();
   });
 
   it('says so when no frame is registered and offers to add one', async () => {
@@ -107,7 +144,7 @@ describe('opening the settings of a frame', () => {
     const { tab, open } = fakeTab();
     const { user } = await openFrames([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
 
-    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
 
     expect(open).toHaveBeenCalledWith('', '_blank');
     await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
@@ -119,15 +156,34 @@ describe('opening the settings of a frame', () => {
     server.use(mswHttp.post(apiUrl(frameEndpoints.getObtainFrameOtpUrl(1)), () => new HttpResponse(null, { status: 503 })));
     const { user } = await openFrames([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
 
-    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
 
     await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50'));
+  });
+
+  it('waits for the code before the button can be pressed again', async () => {
+    fakeTab();
+    let release = () => {};
+    server.use(
+      mswHttp.post(apiUrl(frameEndpoints.getObtainFrameOtpUrl(1)), async () => {
+        await new Promise<void>((resolve) => { release = resolve; });
+        return HttpResponse.json({ otp: '123456', expires_in_minutes: '10' });
+      }),
+    );
+    const { user } = await openFrames([makeFrame({ ...frame, local_ip_address: '192.168.1.50' })]);
+    const button = screen.getByRole('button', { name: 'Einstellungen öffnen' });
+
+    await user.click(button);
+
+    await waitFor(() => expect(button).toBeDisabled());
+    release();
+    await waitFor(() => expect(button).toBeEnabled());
   });
 });
 
 describe('opening a frame in a browser that guards the local network', () => {
-  const FRAME_URL = 'http://192.168.1.50/';
-  const reachable = makeFrame({ ...frame, local_ip_address: '192.168.1.50' });
+  const SIGN_IN = 'http://192.168.1.50/auth/sign-in#otp=123456';
+  const withIp = makeFrame({ ...frame, local_ip_address: '192.168.1.50' });
 
   const grantLocalNetwork = (state: PermissionState) => {
     Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
@@ -136,9 +192,6 @@ describe('opening a frame in a browser that guards the local network', () => {
       value: { query: vi.fn().mockResolvedValue({ state }) },
     });
   };
-
-  const frameAnswers = (answers: boolean) =>
-    server.use(mswHttp.get(FRAME_URL, () => (answers ? new HttpResponse(null) : HttpResponse.error())));
 
   afterEach(() => {
     Object.defineProperty(window, 'isSecureContext', { configurable: true, value: undefined });
@@ -151,97 +204,78 @@ describe('opening a frame in a browser that guards the local network', () => {
     return tab;
   };
 
-  const unreachableIcon = () => screen.queryByRole('button', { name: 'Bilderrahmen nicht erreichbar' });
-
   const failToOpen = async () => {
-    const view = await openFrames([reachable]);
-    await view.user.click(screen.getByRole('button', { name: 'Öffnen' }));
-    await view.user.click(await screen.findByRole('button', { name: 'Bilderrahmen nicht erreichbar' }));
-    return { ...view, dialog: await screen.findByRole('dialog') };
+    const view = await openFrames([withIp]);
+    await view.user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
+    return { ...view, dialog: await screen.findByRole('dialog', { name: 'Bilderrahmen nicht erreichbar' }) };
   };
 
-  it('opens the frame once it answers', async () => {
-    grantLocalNetwork('granted');
-    frameAnswers(true);
+  it.each(['granted', 'prompt'] as const)('opens the frame right away when access is %s', async (state) => {
+    grantLocalNetwork(state);
     const tab = fakeTab();
-    const { user } = await openFrames([reachable]);
+    const { user } = await openFrames([withIp]);
 
-    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
 
-    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
-    expect(unreachableIcon()).not.toBeInTheDocument();
+    await waitFor(() => expect(tab.location.href).toBe(SIGN_IN));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('marks the frame instead of opening a dead tab', async () => {
-    grantLocalNetwork('prompt');
-    frameAnswers(false);
-    const open = vi.spyOn(window, 'open');
-    const { user } = await openFrames([reachable]);
-
-    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
-
-    expect(await screen.findByRole('button', { name: 'Bilderrahmen nicht erreichbar' })).toBeInTheDocument();
-    expect(open).not.toHaveBeenCalled();
-  });
-
-  it('explains how to reach the frame from the mark', async () => {
-    grantLocalNetwork('prompt');
-    frameAnswers(false);
-
-    const { dialog } = await failToOpen();
-
-    expect(within(dialog).getByText(/Geräte in der Nähe/)).toBeInTheDocument();
-    expect(within(dialog).queryByText(/Website-Einstellungen/)).not.toBeInTheDocument();
-  });
-
-  it('still opens the frame on request', async () => {
-    grantLocalNetwork('prompt');
-    frameAnswers(false);
-    const tab = fakeTab();
-    const { user, dialog } = await failToOpen();
-
-    await user.click(within(dialog).getByRole('button', { name: 'Trotzdem öffnen' }));
-
-    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  });
-
-  it('opens the frame when a check succeeds again', async () => {
-    grantLocalNetwork('prompt');
-    frameAnswers(false);
-    const tab = fakeTab();
-    const { user, dialog } = await failToOpen();
-
-    frameAnswers(true);
-    await user.click(within(dialog).getByRole('button', { name: 'Erneut prüfen' }));
-
-    await waitFor(() => expect(tab.location.href).toBe('http://192.168.1.50/auth/sign-in#otp=123456'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(unreachableIcon()).not.toBeInTheDocument();
-  });
-
-  it('points to the site setting when local network access was blocked', async () => {
+  it('explains how to allow access when it was blocked', async () => {
     grantLocalNetwork('denied');
     const open = vi.spyOn(window, 'open');
 
     const { dialog } = await failToOpen();
 
     expect(within(dialog).getByText(/Website-Einstellungen/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Geräte in der Nähe/)).toBeInTheDocument();
     expect(open).not.toHaveBeenCalled();
   });
 
-  it('opens in this tab when the popup is blocked after the check', async () => {
+  it('still opens the frame on request', async () => {
+    grantLocalNetwork('denied');
+    const tab = fakeTab();
+    const { user, dialog } = await failToOpen();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Trotzdem öffnen' }));
+
+    await waitFor(() => expect(tab.location.href).toBe(SIGN_IN));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the frame once access is allowed', async () => {
+    grantLocalNetwork('denied');
+    const tab = fakeTab();
+    const { user, dialog } = await failToOpen();
+
     grantLocalNetwork('granted');
-    frameAnswers(true);
+    await user.click(within(dialog).getByRole('button', { name: 'Erneut versuchen' }));
+
+    await waitFor(() => expect(tab.location.href).toBe(SIGN_IN));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('says so when access is still blocked on retry', async () => {
+    grantLocalNetwork('denied');
+    const { user, store, dialog } = await failToOpen();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Erneut versuchen' }));
+
+    await waitFor(() => expect(store.getState().ui.frames.snackbar.alert.message).toBe('Lokales Netzwerk ist noch blockiert'));
+    expect(screen.getByRole('dialog', { name: 'Bilderrahmen nicht erreichbar' })).toBeInTheDocument();
+  });
+
+  it('opens in this tab when the popup is blocked', async () => {
+    grantLocalNetwork('granted');
     vi.spyOn(window, 'open').mockReturnValue(null);
     const assign = vi.fn();
     const { href, origin } = window.location;
     vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, href, origin, assign });
-    const { user } = await openFrames([reachable]);
+    const { user } = await openFrames([withIp]);
 
-    await user.click(screen.getByRole('button', { name: 'Öffnen' }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen öffnen' }));
 
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('http://192.168.1.50/auth/sign-in#otp=123456'));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(SIGN_IN));
   });
 });
 
@@ -340,7 +374,23 @@ describe('registering a frame', () => {
   });
 });
 
+describe('frame actions menu', () => {
+  it('shows the one-time code dialog for the frame', async () => {
+    const { user, store } = await openFrames();
+
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Einmal-Code anzeigen' }));
+
+    expect(store.getState().ui.frames.dialogs.requestOTP).toEqual({ open: true, frameId: 1 });
+  });
+});
+
 describe('unregistering a frame', () => {
+  const askToRemove = async (user: ReturnType<typeof renderRoute>['user']) => {
+    await user.click(await screen.findByRole('button', { name: 'Weitere Aktionen' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Entfernen' }));
+  };
+
   it('asks first and then releases the frame', async () => {
     const bodies: Record<string, unknown>[] = [];
     server.use(
@@ -351,7 +401,7 @@ describe('unregistering a frame', () => {
     );
     const { user } = await openFrames();
 
-    await user.click(await screen.findByRole('button', { name: 'Bilderrahmen entfernen' }));
+    await askToRemove(user);
     expect(
       await screen.findByText('Um ihn wieder hinzuzufügen, starte den Bilderrahmen neu. Er zeigt dann einen Code an.'),
     ).toBeInTheDocument();
@@ -370,7 +420,7 @@ describe('unregistering a frame', () => {
     );
     const { user } = await openFrames();
 
-    await user.click(await screen.findByRole('button', { name: 'Bilderrahmen entfernen' }));
+    await askToRemove(user);
     await user.click(screen.getByRole('button', { name: 'Abbrechen' }));
 
     expect(calls).toHaveLength(0);
