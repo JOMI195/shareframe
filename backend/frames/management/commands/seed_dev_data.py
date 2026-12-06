@@ -426,13 +426,17 @@ class Command(BaseCommand):
 
     def _ensure_sent_images(self, sent_image_specs, users, images, summary):
         for spec in sent_image_specs:
-            sent_image, created = SentImage.objects.get_or_create(
-                sender=users[spec["sender"]],
-                reciever=users[spec["reciever"]],
-                image=images[spec["image_display_name"]],
-                defaults=self._sent_image_defaults(spec),
-            )
-            if created:
+            lookup = {
+                "sender": users[spec["sender"]],
+                "reciever": users[spec["reciever"]],
+                "image": images[spec["image_display_name"]],
+            }
+            # A user may resend a seeded image; the oldest row is the seeded one.
+            sent_image = SentImage.objects.filter(**lookup).order_by("pk").first()
+            if sent_image is None:
+                sent_image = SentImage.objects.create(
+                    **lookup, **self._sent_image_defaults(spec)
+                )
                 summary["sent_images_created"] += 1
 
             send_batch = self._send_batch(spec)
