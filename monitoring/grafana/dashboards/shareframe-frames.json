@@ -4426,7 +4426,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "KiB the frame wrote to its /data partition (f2fs lifetime counter) over the trailing 24h. Catches write amplification before it wears out the SD card. A factory reset restarts the counter.",
+      "description": "KiB the frame wrote to its /data partition (f2fs lifetime counter) over the trailing 24h. Catches write amplification before it wears out the SD card. f2fs only keeps the counter across a clean shutdown, so a power cut restarts it; increase() bridges those resets.",
       "gridPos": {
         "h": 7,
         "w": 16,
@@ -4471,7 +4471,7 @@
           "instant": false,
           "range": true,
           "legendFormat": "{{serial_number}}",
-          "expr": "(max_over_time(shareframe_frame_data_written_kb[1d]) - min_over_time(shareframe_frame_data_written_kb[1d])) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "expr": "increase(shareframe_frame_data_written_kb[1d]) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
       ]
     },
@@ -4483,7 +4483,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Card identity from the SD controller (name, manufacturer and OEM id, manufacturing date) with the lifetime KiB written to /data, to tie card failures to a brand or batch.",
+      "description": "Card identity from the SD controller (name, manufacturer and OEM id, manufacturing date) with the KiB written to /data over the selected range, to tie card failures to a brand or batch. Not the card's lifetime: f2fs restarts its counter on every power cut.",
       "gridPos": {
         "h": 7,
         "w": 8,
@@ -4500,7 +4500,7 @@
           "instant": true,
           "range": false,
           "legendFormat": "",
-          "expr": "sum by (serial_number, sd_card) (shareframe_frame_data_written_kb * on (serial_number) group_left (sd_card) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})",
+          "expr": "sum by (serial_number, sd_card) (increase(shareframe_frame_data_written_kb[$__range]) * on (serial_number) group_left (sd_card) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})",
           "format": "table"
         }
       ],
@@ -4514,7 +4514,7 @@
             "renameByName": {
               "serial_number": "Frame",
               "sd_card": "SD card",
-              "Value": "Written"
+              "Value": "Written in range"
             },
             "indexByName": {
               "serial_number": 0,
@@ -4570,7 +4570,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Written"
+              "options": "Written in range"
             },
             "properties": [
               {
