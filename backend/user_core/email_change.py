@@ -5,12 +5,13 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 SALT = "user_core.email_change"
 
 
-def _fingerprint(email):
-    return salted_hmac(SALT, email).hexdigest()[:16]
+# Bound to the password hash too, so a password change voids pending links.
+def _fingerprint(user):
+    return salted_hmac(SALT, f"{user.email}{user.password}").hexdigest()[:16]
 
 
 def make_token(user, new_email):
-    return signing.dumps([user.pk, new_email, _fingerprint(user.email)], salt=SALT)
+    return signing.dumps([user.pk, new_email, _fingerprint(user)], salt=SALT)
 
 
 def read_token(token):
@@ -22,5 +23,5 @@ def read_token(token):
 
 
 def matches(user, fingerprint):
-    """The token was issued for the address the user still has."""
-    return constant_time_compare(_fingerprint(user.email), fingerprint)
+    """The token was issued for the address and password the user still has."""
+    return constant_time_compare(_fingerprint(user), fingerprint)
