@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import ReadOnlyPasswordHashField
+from django.contrib.auth.password_validation import validate_password
 from django.urls import reverse
 
 from .models import User
@@ -65,6 +66,15 @@ class UserCreationForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+    def _post_clean(self):
+        super()._post_clean()
+        password = self.cleaned_data.get("password2")
+        if password:
+            try:
+                validate_password(password, self.instance)
+            except forms.ValidationError as error:
+                self.add_error("password2", error)
 
     def save(self, commit=True):
         """Save the user with the provided password."""
