@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from appEmail.djoserEmailConfig import (
     DjoserEmailChangeConfirmEmail,
     DjoserEmailChangedEmail,
+    DjoserEmailChangeRequestedEmail,
     DjoserUserDeletedEmail,
 )
 from authentication.cookies import delete_auth_cookies
@@ -152,6 +153,9 @@ class CustomUserViewSet(BaseUserViewSet):
                 "token": email_change.make_token(request.user, new_email),
             },
         ).send([new_email])
+        DjoserEmailChangeRequestedEmail(request, {"user": request.user}).send(
+            [request.user.email]
+        )
         logger.info(
             "Email change requested: %s to %s from %s",
             request.user.email,

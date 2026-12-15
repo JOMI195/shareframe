@@ -427,10 +427,18 @@ class TestEmailChange:
         response = self.request_change(client_as(user), "after@example.com")
 
         assert response.status_code == 204
-        assert mail.outbox[-1].to == ["after@example.com"]
-        assert "auth/users/email-change/" in mail.outbox[-1].body
+        [confirm] = [m for m in mail.outbox if m.to == ["after@example.com"]]
+        assert "auth/users/email-change/" in confirm.body
         user.refresh_from_db()
         assert user.email == "before@example.com"
+
+    def test_requesting_warns_the_old_address_without_the_link(self, client_as, user):
+        self.request_change(client_as(user), "after@example.com")
+
+        [notice] = [m for m in mail.outbox if "angefragt" in m.subject]
+        assert notice.to == ["before@example.com"]
+        assert "auth/users/email-change/" not in notice.body
+        assert "after@example.com" not in notice.body
 
     def test_a_wrong_password_is_rejected(self, client_as, user):
         response = self.request_change(
@@ -499,6 +507,19 @@ class TestEmailChange:
             )
 
         assert response.status_code == 400
+
+    def test_a_password_change_voids_a_pending_link(self, client, user):
+        token = self.token_for(user, "after@example.com")
+        user.set_password("brand-new-pass1")
+        user.save()
+
+        response = client.post(
+            CONFIRM_EMAIL_CHANGE_URL, {"token": token}, format="json"
+        )
+
+        assert response.status_code == 400
+        user.refresh_from_db()
+        assert user.email == "before@example.com"
 
     def test_an_address_taken_in_the_meantime_is_rejected(self, client, user):
         token = self.token_for(user, "after@example.com")
