@@ -5,6 +5,7 @@ from rest_framework import serializers
 from user_accounts.serializers import AccountRetrieveSerializer, AccountUpdateSerializer
 
 from .models import User
+from .placeholder import is_placeholder_email
 from .validation import is_username_allowed
 
 
@@ -37,11 +38,15 @@ class UserCreateSerializer(UsernameBlacklistMixin, BaseUserCreateSerializer):
 
 class UserRetrievePatchSerializer(UsernameBlacklistMixin, BaseUserSerializer):
     account = AccountUpdateSerializer()
+    has_email = serializers.SerializerMethodField()
 
     class Meta(BaseUserSerializer.Meta):
         model = User
-        fields = ("id", "email", "username", "date_joined", "account")
+        fields = ("id", "email", "has_email", "username", "date_joined", "account")
         read_only_fields = ("id", "email", "date_joined")
+
+    def get_has_email(self, obj):
+        return not is_placeholder_email(obj.email)
 
     def update(self, instance, validated_data):
         account_data = validated_data.pop("account", None)
@@ -69,6 +74,10 @@ class EmailChangeRequestSerializer(serializers.Serializer):
 
     def validate_new_email(self, value):
         value = User.objects.normalize_email(value)
+        if is_placeholder_email(value):
+            raise serializers.ValidationError(
+                "Bitte gib deine eigene E-Mail-Adresse an."
+            )
         if value.lower() == self.context["request"].user.email.lower():
             raise serializers.ValidationError("Das ist bereits deine E-Mail-Adresse.")
         if User.objects.filter(email__iexact=value).exists():

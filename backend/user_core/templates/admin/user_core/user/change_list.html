@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  {% if temp_user_enabled %}
+    <li><a href="{% url 'admin:user_core_user_add_temp' %}" class="addlink">Add temp user</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

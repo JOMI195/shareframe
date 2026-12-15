@@ -1,3 +1,4 @@
+import pytest
 from django.core import mail
 
 from appEmail.tasks import send_django_mail, send_django_mail_with_logo
@@ -87,3 +88,28 @@ def test_extra_images_are_attached_next_to_the_logo(tmp_path):
     )
 
     assert len(mail.outbox[-1].attachments) == 2
+
+
+class TestPlaceholderRecipients:
+    @pytest.fixture(autouse=True)
+    def domain(self, settings):
+        settings.PLACEHOLDER_EMAIL_DOMAIN = "temp.example.com"
+
+    def send_to(self, *to_emails):
+        send_django_mail_with_logo(
+            template_name=TEMPLATE,
+            context=dict(CONTEXT),
+            from_email="noreply@shareframe.local",
+            to_emails=list(to_emails),
+        )
+
+    def test_a_placeholder_gets_no_mail(self):
+        self.send_to("123456@temp.example.com")
+
+        assert mail.outbox == []
+
+    def test_the_real_recipients_still_get_it(self):
+        self.send_to("123456@temp.example.com", "someone@shareframe.local")
+
+        [message] = mail.outbox
+        assert message.to == ["someone@shareframe.local"]

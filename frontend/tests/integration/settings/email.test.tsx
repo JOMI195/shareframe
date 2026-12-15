@@ -13,6 +13,12 @@ const NEW_EMAIL = 'neu@example.com';
 
 const render = () => renderWithProviders(<Email />, { preloadedState: signedInState() });
 
+const PLACEHOLDER = '123456@temp.shareframe.de';
+const renderWithPlaceholder = () =>
+  renderWithProviders(<Email />, {
+    preloadedState: signedInState({ auth: { user: { me: { email: PLACEHOLDER, has_email: false } } } }),
+  });
+
 const fill = async (
   user: ReturnType<typeof render>['user'],
   values: { email?: string; password?: string },
@@ -102,5 +108,36 @@ describe('email settings', () => {
     await user.click(screen.getByRole('button', { name: 'Abbrechen' }));
 
     expect(screen.queryByLabelText('Neue E-Mail-Adresse')).not.toBeInTheDocument();
+  });
+
+  it('shows no warning for a real address', () => {
+    render();
+
+    expect(screen.queryByText(/Ohne eigene E-Mail-Adresse/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'E-Mail ändern' })).toBeInTheDocument();
+  });
+
+  describe('with a placeholder address', () => {
+    it('hides the placeholder and warns about the missing address', () => {
+      renderWithPlaceholder();
+
+      expect(screen.getByText('Keine eigene E-Mail-Adresse hinterlegt')).toBeInTheDocument();
+      expect(screen.queryByText(PLACEHOLDER)).not.toBeInTheDocument();
+      expect(screen.getByText(/Ohne eigene E-Mail-Adresse kannst du dein Passwort nicht selbst zurücksetzen/)).toBeInTheDocument();
+    });
+
+    it('offers to add an address through the confirm link', async () => {
+      const bodies = recordRequest();
+      const { user } = renderWithPlaceholder();
+
+      await user.click(screen.getByRole('button', { name: 'E-Mail hinterlegen' }));
+      await user.type(screen.getByLabelText('Neue E-Mail-Adresse'), NEW_EMAIL);
+      await user.type(screen.getByLabelText('Aktuelles Passwort'), 'geheim123');
+      await user.click(screen.getByRole('button', { name: 'Bestätigungslink senden' }));
+
+      await waitFor(() => expect(bodies).toHaveLength(1));
+      expect(await screen.findByText(/Bestätigungslink an neu@example.com/)).toBeInTheDocument();
+      expect(screen.queryByText(/Ohne eigene E-Mail-Adresse/)).not.toBeInTheDocument();
+    });
   });
 });

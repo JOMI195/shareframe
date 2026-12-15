@@ -70,6 +70,13 @@
     "friendship_user_searchable": false
   },
   {
+    "username": "seed_nomail",
+    "email": "seed.nomail@temp.shareframe.de",
+    "password": "seed-nomail-dev-pass1",
+    "friendship_code": "SEEDN001",
+    "friendship_user_searchable": false
+  },
+  {
     "username": "seed_admin",
     "email": "seed.admin@shareframe.local",
     "password": "seed-admin-dev-pass1",

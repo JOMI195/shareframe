@@ -73,3 +73,19 @@ class UserCreationForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+class TempUserCreationForm(forms.ModelForm):
+    """Creates an account on a generated placeholder address."""
+
+    class Meta:
+        model = User
+        fields = ("username",)
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if not is_username_allowed(username):
+            raise forms.ValidationError(
+                "The username contains sensitive or problematic terms."
+            )
+        return username

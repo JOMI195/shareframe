@@ -147,6 +147,15 @@ def test_an_inactive_user_gets_no_mail(account, enable, message):
     assert notify(account, KIND, message) == []
 
 
+def test_a_placeholder_address_gets_no_mail(account, enable, message, settings):
+    enable(EMAIL)
+    account.user.email = f"123456@{settings.PLACEHOLDER_EMAIL_DOMAIN}"
+    account.user.save()
+
+    assert notify(account, KIND, message) == []
+    assert not Notification.objects.filter(account=account).exists()
+
+
 def test_a_kind_turned_off_blocks_every_channel(
     account, enable, subscribe, webpush, message
 ):

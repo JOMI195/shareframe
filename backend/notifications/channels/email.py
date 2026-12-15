@@ -6,6 +6,7 @@ from django.conf import settings
 from django.urls import reverse
 
 from appEmail.tasks import send_django_mail_with_logo
+from user_core.placeholder import is_placeholder_email
 
 from ..choices import NotificationChannel
 from ..unsubscribe import make_token
@@ -27,7 +28,9 @@ def one_click_link(token):
 class EmailChannel(Channel):
     def is_available(self, account):
         user = account.user
-        return user.is_active and bool(user.email)
+        return (
+            user.is_active and bool(user.email) and not is_placeholder_email(user.email)
+        )
 
     def send(self, account, kind, message, *, preview=False):
         base_url = os.environ.get("FRONTEND_BASE_URL")

@@ -79,6 +79,15 @@ class TestLogin:
 
         assert "Ort (ungefähr)" not in message.body
 
+    def test_a_placeholder_address_gets_no_mail(self):
+        user_logged_in.send(
+            sender=None,
+            request=RequestFactory().get("/"),
+            user=User.objects.get(username=seed.NOMAIL),
+        )
+
+        assert mail.outbox == []
+
 
 class TestFailedLogin:
     def test_warns_the_owner_of_a_real_account(self, alice_user):
@@ -190,3 +199,9 @@ def test_editing_a_log_entry_is_not_logged_again(caplog, alice_user):
         entry.save()
 
     assert "Admin CREATE" not in caplog.text
+
+
+def test_a_failed_login_on_a_placeholder_address_mails_nobody():
+    failed(seed.user(seed.NOMAIL)["email"])
+
+    assert mail.outbox == []
