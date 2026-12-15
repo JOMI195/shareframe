@@ -52,8 +52,19 @@ const Email = () => {
         form.resetForm();
     };
 
+    const hasPlaceholder = me.has_email === false;
+
     return (
-        <SettingsSection title="E-Mail-Adresse" description={me.email}>
+        <SettingsSection
+            title="E-Mail-Adresse"
+            description={hasPlaceholder ? "Keine eigene E-Mail-Adresse hinterlegt" : me.email}
+        >
+            {hasPlaceholder && !pendingEmail && (
+                <Alert severity="warning">
+                    {"Ohne eigene E-Mail-Adresse kannst du dein Passwort nicht selbst zurücksetzen und bekommst keine Hinweise bei Anmeldungen."}
+                </Alert>
+            )}
+
             {pendingEmail && !editing && (
                 <Alert severity="info">
                     {`Wir haben dir einen Bestätigungslink an ${pendingEmail} geschickt. Deine E-Mail-Adresse ändert sich erst, wenn du den Link öffnest.`}
@@ -63,7 +74,7 @@ const Email = () => {
             {!editing && (
                 <FormActions>
                     <Button type="button" variant="outlined" onClick={() => setEditing(true)}>
-                        {"E-Mail ändern"}
+                        {hasPlaceholder ? "E-Mail hinterlegen" : "E-Mail ändern"}
                     </Button>
                 </FormActions>
             )}

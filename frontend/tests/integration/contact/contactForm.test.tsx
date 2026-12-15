@@ -44,6 +44,17 @@ describe('ContactForm', () => {
     expect(screen.getByLabelText('E-Mail-Adresse')).toHaveValue(seedUser.email);
   });
 
+  it('leaves the email empty for a placeholder address', () => {
+    localStorage.setItem('loggedIn', 'true');
+    renderWithProviders(<ContactForm />, {
+      preloadedState: signedInState({
+        auth: { user: { me: { email: '123456@temp.shareframe.de', has_email: false } } },
+      }),
+    });
+
+    expect(screen.getByLabelText('E-Mail-Adresse')).toHaveValue('');
+  });
+
   it('requires every field', async () => {
     const { user } = renderWithProviders(<ContactForm />);
 

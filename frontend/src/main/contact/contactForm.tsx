@@ -57,8 +57,8 @@ export default function ContactForm() {
     const { values, touched, setFieldValue } = contactForm;
     // The profile can arrive after the first render.
     useEffect(() => {
-        if (loggedIn && me.email && !values.email && !touched.email) setFieldValue("email", me.email, false);
-    }, [loggedIn, me.email, values.email, touched.email, setFieldValue]);
+        if (loggedIn && me.email && me.has_email !== false && !values.email && !touched.email) setFieldValue("email", me.email, false);
+    }, [loggedIn, me.email, me.has_email, values.email, touched.email, setFieldValue]);
 
     const fields = [
         { name: "name", label: "Dein Name", autoComplete: "name" },

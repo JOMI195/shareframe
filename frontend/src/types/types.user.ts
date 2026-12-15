@@ -42,6 +42,7 @@ export interface IUserAccount {
 
 export interface IUser extends ICoreUser {
     account: IUserAccount;
+    has_email?: boolean;
     date_joined?: string;
 }
 
