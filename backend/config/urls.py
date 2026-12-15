@@ -20,6 +20,7 @@ from .views import (
     ChangelogsAccessView,
     FrameUpdatesAccessView,
     HealthView,
+    ManualView,
     MediaAccessView,
 )
 
@@ -69,6 +70,7 @@ urlpatterns = [
     path("api/", include("notifications.urls")),
     path("api/", include("user_accounts.urls")),
     path("api/", include("appEmail.urls")),
+    path("api/manual/", ManualView.as_view(), name="manual"),
 ]
 
 if not bool(settings.DEBUG):

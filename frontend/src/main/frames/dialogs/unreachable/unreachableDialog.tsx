@@ -7,6 +7,8 @@ import { useAppDispatch, useAppSelector } from "@/store";
 import { getFrames } from "@/store/entities/frames/frames.slice";
 import { getDialogs, unreachableDialogClosed } from "@/store/ui/frames/frames.slice";
 import { useOpenFrameSettings } from "@/main/frames/gallery/useOpenFrameSettings";
+import { useNavigate } from "react-router";
+import { getHelpUrl } from "@/assets/endpoints/app/appEndpoints";
 
 const UnreachableDialog: React.FC = () => {
   const theme = useTheme();
@@ -16,10 +18,17 @@ const UnreachableDialog: React.FC = () => {
   const dialog = useAppSelector(getDialogs).unreachable;
   const frame = useAppSelector(getFrames).find((frame) => frame.id === dialog.frameId);
   const { openSettings, openAnyway } = useOpenFrameSettings();
+  const navigate = useNavigate();
 
   const title = frame ? "Bilderrahmen nicht erreichbar" : "Hilfe zum Öffnen";
 
   const handleClose = () => dispatch(unreachableDialogClosed());
+
+  // Navigate first: closing pops the dialog's history entry, which would undo a navigation started earlier.
+  const openHelp = async () => {
+    await navigate(`/${getHelpUrl()}`);
+    handleClose();
+  };
 
   return (
     <AppDialog
@@ -40,7 +49,7 @@ const UnreachableDialog: React.FC = () => {
             <p style={{ margin: 0 }}>
               {frame
                 ? `Dein Browser blockiert den Zugriff auf ${frame.public_serial_number} im lokalen Netzwerk.`
-                : "Die Einstellungen öffnen sich direkt auf dem Bilderrahmen. Wenn das nicht klappt:"}
+                : "Die Einstellungen des Bilderrahmens laufen auf dem Bilderrahmen selbst. Wenn sie sich nicht öffnen:"}
             </p>
             <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
               <li>Ist dein Handy im selben WLAN wie der Bilderrahmen?</li>
@@ -63,6 +72,9 @@ const UnreachableDialog: React.FC = () => {
                 Verstanden
               </Button>
             )}
+            <Button fullWidth onClick={() => void openHelp()}>
+              Zur Hilfe mit Anleitung
+            </Button>
           </Stack>
         </Box>
       </DialogContent>

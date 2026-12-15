@@ -3,7 +3,7 @@ import LoadingFallback from '@/common/components/loadingFallback';
 import NotFound from '@/common/components/error/notFound/notFound';
 import { getAuthenticationUrl } from '@/assets/endpoints/app/authEndpoints';
 import Snackbars from '@/common/components/snackbars/snackbars';
-import { getActivityUrl, getChangelogsUrl, getContactUrl, getDashboardUrl, getFramesUrl, getFriendsUrl, getHomeUrl, getImageUrl } from '@/assets/endpoints/app/appEndpoints';
+import { getActivityUrl, getChangelogsUrl, getContactUrl, getHelpUrl, getDashboardUrl, getFramesUrl, getFriendsUrl, getHomeUrl, getImageUrl } from '@/assets/endpoints/app/appEndpoints';
 import { getSettingsUrl } from '@/assets/endpoints/app/settingEndpoints';
 import { getImprintUrl, getPrivacyPolicyUrl } from '@/assets/endpoints/app/legalEndpoints';
 import FeatureSelectorWrapper from '@/common/components/featureSelectorWrapper';
@@ -115,6 +115,10 @@ export const routes = [
                       {
                         path: getChangelogsUrl(),
                         ...lazyPage(() => import('@/main/changelogs/changelogs')),
+                      },
+                      {
+                        path: getHelpUrl(),
+                        ...lazyPage(() => import('@/main/help/help')),
                       }
                     ]
                   },

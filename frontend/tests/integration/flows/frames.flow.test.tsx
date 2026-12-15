@@ -55,12 +55,23 @@ describe('frame list', () => {
   it('explains once how the settings open', async () => {
     const { user } = await openFrames([frame, makeFrame({ id: 2, public_serial_number: 'AAAA-BBBB-CCCC-0002' })]);
 
-    expect(screen.getAllByText(/nur im selben WLAN/)).toHaveLength(1);
+    expect(screen.getAllByText(/nur, wenn du im selben WLAN bist/)).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Hilfe' }));
     const dialog = await screen.findByRole('dialog', { name: 'Hilfe zum Öffnen' });
     expect(within(dialog).getByText(/Geräte in der Nähe/)).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Verstanden' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('leads from the help dialog to the help page', async () => {
+    const { user } = await openFrames([frame]);
+
+    await user.click(screen.getByRole('button', { name: 'Hilfe' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Hilfe zum Öffnen' });
+    await user.click(within(dialog).getByRole('button', { name: 'Zur Hilfe mit Anleitung' }));
+
+    expect(await screen.findByRole('button', { name: 'Anleitung als PDF herunterladen' })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
