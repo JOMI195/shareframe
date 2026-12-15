@@ -47,6 +47,7 @@ export const pages: PageMeta[] = [
   { path: "/freunde/", title: "Freunde – ShareFrame", noindex: true },
   { path: "/bilderrahmen/", title: "Bilderrahmen – ShareFrame", noindex: true },
   { path: "/aenderungen/", title: "Änderungen – ShareFrame", noindex: true },
+  { path: "/hilfe/", title: "Hilfe – ShareFrame", noindex: true },
   { path: "/settings/", title: "Einstellungen – ShareFrame", noindex: true, matchPrefix: true },
 ];
 

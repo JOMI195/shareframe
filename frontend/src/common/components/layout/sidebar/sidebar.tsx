@@ -20,6 +20,7 @@ import {
 } from '@mui/icons-material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { closeSidebar, getSidebar, openSidedbar } from '@/store/ui/navigation/navigation.slice';
 import { Link as RouterLink, useLocation } from 'react-router';
@@ -29,7 +30,7 @@ import { getAppSettingsUrl, getSettingsUrl, getUserSettingsUrl } from '@/assets/
 import { sidebarMenuItems } from '@/assets/sidebarMenu/sideBarMenu';
 import { IAppBarMenuItem } from '@/types';
 import { getAuthenticationUrl, getSignOutUrl } from '@/assets/endpoints/app/authEndpoints';
-import { getChangelogsUrl, getContactUrl, getDashboardUrl } from '@/assets/endpoints/app/appEndpoints';
+import { getChangelogsUrl, getContactUrl, getDashboardUrl, getHelpUrl } from '@/assets/endpoints/app/appEndpoints';
 import { getImprintUrl, getPrivacyPolicyUrl } from '@/assets/endpoints/app/legalEndpoints';
 import { useBackToClose } from '@/hooks/navigation/useBackToClose';
 import { SIDEBAR_ICON_WIDTH, SIDEBAR_WIDTH } from './sidebarWidth';
@@ -74,6 +75,7 @@ const Sidebar: React.FC = () => {
         },
         { name: 'Einstellungen', icon: <SettingsIcon />, url: getSettingsUrl() + getAppSettingsUrl() },
         { name: 'Änderungen', icon: <TipsAndUpdatesIcon />, url: getChangelogsUrl() },
+        { name: 'Hilfe', icon: <HelpOutlineIcon />, url: getHelpUrl() },
         { name: 'Abmelden', icon: <LogoutIcon />, url: getAuthenticationUrl() + getSignOutUrl() },
     ];
 

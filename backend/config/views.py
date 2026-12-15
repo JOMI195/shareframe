@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.db.models import Q
+from django.http import FileResponse, Http404
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -156,6 +158,23 @@ class FrameUpdatesAccessView(APIView):
         frame.save(update_fields=["last_update_attempt"])
 
         return protected_file(name)
+
+
+class ManualView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [MediaBurstRateThrottle, MediaSustainedRateThrottle]
+
+    def get(self, request):
+        path = settings.BASE_DIR / "manual" / "shareframe-anleitung.pdf"
+        if not path.is_file():
+            raise Http404
+        response = FileResponse(
+            path.open("rb"),
+            content_type="application/pdf",
+            filename="ShareFrame-Anleitung.pdf",
+        )
+        response["Cache-Control"] = PRIVATE_MEDIA_CACHE_CONTROL
+        return response
 
 
 class ChangelogsAccessView(APIView):
