@@ -23,7 +23,7 @@ import Link from "@mui/material/Link";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { resetPasswordConfirm } from "@/store/entities/authentication/authentication.actions";
 import { getApi } from "@/store/entities/authentication/authentication.slice";
-import { PASSWORD_RULES } from "@/common/utils/constants/password";
+import { newPasswordSchema, PASSWORD_RULES } from "@/common/utils/constants/password";
 
 export default function PasswordResetConfirmation() {
   const { uid, token } = useParams();
@@ -60,21 +60,7 @@ export default function PasswordResetConfirmation() {
   });
 
   const validationSchema = yup.object({
-    new_password: yup
-      .string()
-      .required("Dieses Feld wird benötigt" as string)
-      .min(
-        8,
-        "Dein Passwort muss mindestens 8 Zeichen enthalten" as string
-      )
-      .max(
-        50,
-        "Dein Passwort darf maximal 50 Zeichen enthalten" as string
-      )
-      .matches(
-        /^(?=.*[0-9])(?=.*[a-zA-Z])(?=\S+$).{8,50}$/,
-        "Dein Passwort muss mindestens einen Buchstaben und eine Zahl enthalten" as string
-      ),
+    new_password: newPasswordSchema(),
     re_new_password: yup
       .string()
       .required("Dieses Feld wird benötigt." as string)

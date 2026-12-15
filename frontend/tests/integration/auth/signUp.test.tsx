@@ -19,7 +19,7 @@ describe('SignUp form', () => {
   it('names the password rules before anything is typed', () => {
     renderWithProviders(<Page />, { preloadedState: buildState() });
 
-    expect(screen.getByText(/8 bis 50 Zeichen/)).toBeInTheDocument();
+    expect(screen.getByText(/12 bis 128 Zeichen/)).toBeInTheDocument();
   });
 
   it('keeps name and address after a failed attempt and only clears the passwords', async () => {
@@ -28,8 +28,8 @@ describe('SignUp form', () => {
 
     await user.type(screen.getByLabelText('E-Mail-Adresse'), 'new@example.com');
     await user.type(screen.getByLabelText('Nutzername'), 'newcomer');
-    await user.type(screen.getByLabelText('Passwort'), 'abcdefg1');
-    await user.type(screen.getByLabelText('Passwort wiederholen'), 'abcdefg1');
+    await user.type(screen.getByLabelText('Passwort'), 'abcdefgh-123');
+    await user.type(screen.getByLabelText('Passwort wiederholen'), 'abcdefgh-123');
     await user.click(screen.getByRole('button', { name: 'Registrieren' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/existiert/);

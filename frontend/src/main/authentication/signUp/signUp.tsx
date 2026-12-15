@@ -26,7 +26,7 @@ import {
 import { getDashboardUrl } from "@/assets/endpoints/app/appEndpoints";
 import { isICoreUser } from "@/types";
 import { Alert } from "@mui/material";
-import { PASSWORD_RULES } from "@/common/utils/constants/password";
+import { newPasswordSchema, PASSWORD_RULES } from "@/common/utils/constants/password";
 
 export default function SignUp() {
   const dispatch = useAppDispatch();
@@ -75,21 +75,7 @@ export default function SignUp() {
       .string()
       .email("Bitte gib eine gültige E-Mail-Adresse an")
       .required("Dieses Feld wird benötigt" as string),
-    password: yup
-      .string()
-      .required("Dieses Feld wird benötigt" as string)
-      .min(
-        8,
-        "Dein Passwort muss mindestens 8 Zeichen enthalten" as string
-      )
-      .max(
-        50,
-        "Dein Passwort darf maximal 50 Zeichen enthalten" as string
-      )
-      .matches(
-        /^(?=.*[0-9])(?=.*[a-zA-Z])(?=\S+$).{8,50}$/,
-        "Dein Passwort muss mindestens einen Buchstaben und eine Zahl enthalten" as string
-      ),
+    password: newPasswordSchema(),
     re_password: yup
       .string()
       .required("Dieses Feld wird benötigt." as string)
