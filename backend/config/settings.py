@@ -537,6 +537,8 @@ ADMIN_NOTIFICATION_EMAIL = os.environ.get(
 )
 # Recipient for contact form messages.
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", DEFAULT_FROM_EMAIL)
+# Accounts without a known address get one on this domain; it never receives mail.
+PLACEHOLDER_EMAIL_DOMAIN = os.environ.get("PLACEHOLDER_EMAIL_DOMAIN", "").lower()
 # At most one failed-login warning per recipient within this many seconds.
 FAILED_LOGIN_MAIL_COOLDOWN = 15 * 60
 

@@ -1,3 +1,4 @@
+import logging
 import mimetypes
 import os
 from email.message import MIMEPart
@@ -9,8 +10,11 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 from config.celery import celery
+from user_core.placeholder import is_placeholder_email
 
 from .text import html_to_text
+
+logger = logging.getLogger(__name__)
 
 
 class _EmailMessage(EmailMultiAlternatives):
@@ -44,6 +48,11 @@ def send_django_mail(
             - template_identifier (str): The identifier for the image in the template.
             - filename (str): The desired filename for the attachment.
     """
+    to_emails = [address for address in to_emails if not is_placeholder_email(address)]
+    if not to_emails:
+        logger.info("Mail %s skipped, only placeholder recipients", template_name)
+        return
+
     context["contact_link"] = (
         os.environ.get("FRONTEND_BASE_URL") + settings.FRONTEND_CONTACT_URL
     )

@@ -43,6 +43,25 @@ def test_me_returns_the_profile_with_its_account(alice):
     )
 
 
+def test_me_reports_a_real_address(alice):
+    assert alice.get(ME_URL).data["has_email"] is True
+
+
+def test_me_reports_a_placeholder_address(client_for):
+    assert client_for(seed.NOMAIL).get(ME_URL).data["has_email"] is False
+
+
+def test_a_password_reset_for_a_placeholder_sends_nothing(client):
+    response = client.post(
+        f"{USERS_URL}reset_password/",
+        {"email": seed.user(seed.NOMAIL)["email"]},
+        format="json",
+    )
+
+    assert response.status_code == 204
+    assert mail.outbox == []
+
+
 class TestUpdateProfile:
     def test_the_username_can_be_changed(self, client_as):
         user = UserFactory(is_active=True)
@@ -455,6 +474,15 @@ class TestEmailChange:
         response = self.request_change(client_as(user), taken)
 
         assert response.status_code == 400
+        assert all(m.to == ["before@example.com"] for m in mail.outbox)
+
+    def test_a_placeholder_address_is_rejected(self, client_as, user, settings):
+        response = self.request_change(
+            client_as(user), f"654321@{settings.PLACEHOLDER_EMAIL_DOMAIN}"
+        )
+
+        assert response.status_code == 400
+        assert "new_email" in response.data
         assert all(m.to == ["before@example.com"] for m in mail.outbox)
 
     def test_the_own_address_is_rejected(self, client_as, user):

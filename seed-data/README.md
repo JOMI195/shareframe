@@ -76,6 +76,9 @@ accounts absorb the destructive e2e specs (`seed_erin` is renamed, `seed_dave`
 gets a new password, `seed_mallory` is deleted), so keep them out of new tests
 unless the test is meant to change them.
 
+`seed_nomail` has a placeholder address on `PLACEHOLDER_EMAIL_DOMAIN`, so it never
+gets mail and shows the missing-email notice in the account settings.
+
 Every password carries a digit on purpose: the change-password form validates the
 *current* password against the new-password policy, which requires one.
 
