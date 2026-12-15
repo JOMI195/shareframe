@@ -47,7 +47,7 @@ const FramesGallery: React.FC = () => {
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", color: "text.secondary" }}>
                 <InfoOutlinedIcon fontSize="small" />
                 <Typography variant="body2" sx={{ flexGrow: 1 }}>
-                    Die Einstellungen öffnen sich nur im selben WLAN wie der Bilderrahmen.
+                    Die Einstellungen des Bilderrahmens öffnen sich nur, wenn du im selben WLAN bist.
                 </Typography>
                 <Button
                     size="small"

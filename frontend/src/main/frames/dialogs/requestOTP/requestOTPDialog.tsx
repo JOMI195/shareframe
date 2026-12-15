@@ -100,7 +100,7 @@ const RequestOTPDialog: React.FC = () => {
           <Typography variant="body2" sx={{
             color: "text.secondary"
           }}>
-            Mit diesem Code meldest du dich in den Einstellungen deines Bilderrahmens an. Öffne sie über „Öffnen“ auf der Karte des Rahmens, im selben WLAN.
+            Mit diesem Code meldest du dich in den Einstellungen deines Bilderrahmens an. Öffne sie über „Einstellungen öffnen“ auf der Karte des Bilderrahmens, im selben WLAN.
           </Typography>
           <Typography variant="body2" sx={{
             color: "text.secondary"
