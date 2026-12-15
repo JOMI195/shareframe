@@ -6,7 +6,7 @@ from freezegun import freeze_time
 
 from user_core.email_change import SALT, make_token, matches, read_token
 
-USER = SimpleNamespace(pk=7, email="old@example.com")
+USER = SimpleNamespace(pk=7, email="old@example.com", password="hash-1")
 
 
 def test_a_token_reads_back_to_its_user_and_new_address():
@@ -25,7 +25,23 @@ def test_the_old_address_is_not_readable_from_the_token():
 def test_a_token_no_longer_matches_once_the_address_changed():
     _, _, fingerprint = read_token(make_token(USER, "new@example.com"))
 
-    assert not matches(SimpleNamespace(pk=7, email="new@example.com"), fingerprint)
+    assert not matches(
+        SimpleNamespace(pk=7, email="new@example.com", password="hash-1"), fingerprint
+    )
+
+
+def test_a_token_no_longer_matches_once_the_password_changed():
+    _, _, fingerprint = read_token(make_token(USER, "new@example.com"))
+
+    assert not matches(
+        SimpleNamespace(pk=7, email="old@example.com", password="hash-2"), fingerprint
+    )
+
+
+def test_the_password_hash_is_not_readable_from_the_token():
+    token = make_token(USER, "new@example.com")
+
+    assert "hash-1" not in str(signing.loads(token, salt=SALT))
 
 
 def test_a_tampered_token_is_rejected():

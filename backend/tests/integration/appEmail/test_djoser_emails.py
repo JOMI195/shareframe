@@ -14,6 +14,7 @@ from appEmail.djoserEmailConfig import (
     DjoserConfirmationEmail,
     DjoserEmailChangeConfirmEmail,
     DjoserEmailChangedEmail,
+    DjoserEmailChangeRequestedEmail,
     DjoserPasswordChangedConfirmationEmail,
     DjoserPasswordResetEmail,
     DjoserUserDeletedEmail,
@@ -31,6 +32,7 @@ CLASSES = [
     DjoserUserDeletedEmail,
     DjoserEmailChangeConfirmEmail,
     DjoserEmailChangedEmail,
+    DjoserEmailChangeRequestedEmail,
 ]
 
 
@@ -64,6 +66,10 @@ def test_each_mail_reaches_the_user(email_class, user):
         (DjoserUserDeletedEmail, "ShareFrame - Konto gelöscht"),
         (DjoserEmailChangeConfirmEmail, "ShareFrame - Neue E-Mail-Adresse bestätigen"),
         (DjoserEmailChangedEmail, "ShareFrame - E-Mail-Adresse geändert"),
+        (
+            DjoserEmailChangeRequestedEmail,
+            "ShareFrame - Änderung der E-Mail-Adresse angefragt",
+        ),
     ],
 )
 def test_each_mail_carries_its_subject(email_class, subject, user):

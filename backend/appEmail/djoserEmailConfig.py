@@ -94,6 +94,11 @@ class DjoserEmailChangeConfirmEmail(_LogoMail, BaseDjoserEmail):
         return context
 
 
+class DjoserEmailChangeRequestedEmail(_NoticeMail, BaseDjoserEmail):
+    template_name = "djoser/email_change_requested.html"
+    mail_subject = "ShareFrame - Änderung der E-Mail-Adresse angefragt"
+
+
 # The user already carries the new address; `to` is the old one.
 class DjoserEmailChangedEmail(_NoticeMail, BaseDjoserEmail):
     template_name = "djoser/email_changed.html"
