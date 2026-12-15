@@ -9,7 +9,7 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import SettingsSection from "@/common/components/settings/settingsSection";
 import FormActions from "@/common/components/settings/formActions";
-import { PASSWORD_RULES } from "@/common/utils/constants/password";
+import { newPasswordSchema, PASSWORD_RULES } from "@/common/utils/constants/password";
 
 const Security = () => {
     const dispatch = useAppDispatch();
@@ -35,21 +35,7 @@ const Security = () => {
         current_password: yup
             .string()
             .required("Dieses Feld wird benötigt" as string),
-        new_password: yup
-            .string()
-            .required("Dieses Feld wird benötigt" as string)
-            .min(
-                8,
-                "Dein Passwort muss mindestens 8 Zeichen enthalten" as string
-            )
-            .max(
-                50,
-                "Dein Passwort darf maximal 50 Zeichen enthalten" as string
-            )
-            .matches(
-                /^(?=.*[0-9])(?=.*[a-zA-Z])(?=\S+$).{8,50}$/,
-                "Dein Passwort muss mindestens einen Buchstaben und eine Zahl enthalten" as string
-            ),
+        new_password: newPasswordSchema(),
         re_new_password: yup
             .string()
             .required("Dieses Feld wird benötigt." as string)

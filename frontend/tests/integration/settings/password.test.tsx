@@ -8,7 +8,7 @@ import { signedInState } from '@tests/helpers/preloadedState';
 import { apiUrl } from '@tests/mocks/apiUrl';
 import { server } from '@tests/mocks/server';
 
-const VALID = 'geheim123';
+const VALID = 'ruhiger-fluss-42';
 
 const render = () => renderWithProviders(<Password />, { preloadedState: signedInState() });
 
@@ -85,7 +85,7 @@ describe('password settings', () => {
   it('shows the password rules before anything is typed', () => {
     render();
 
-    expect(screen.getByText(/8 bis 50 Zeichen/)).toBeInTheDocument();
+    expect(screen.getByText(/12 bis 128 Zeichen/)).toBeInTheDocument();
   });
 
   it('refuses two passwords that do not match', async () => {
@@ -99,18 +99,29 @@ describe('password settings', () => {
   });
 
   it.each([
-    ['too short', 'kurz1'],
-    ['letters only', 'nurbuchstaben'],
-    ['digits only', '12345678'],
-    ['contains a space', 'geheim 123'],
+    ['too short', 'laterne-42x'],
+    ['too long', 'a'.repeat(129)],
   ])('rejects a new password that is %s', async (_name, candidate) => {
     const bodies = recordChange();
     const { user } = render();
 
     await fill(user, { current: 'altes123', next: candidate, repeat: candidate });
 
-    expect(await screen.findAllByText(/Dein Passwort muss/)).not.toHaveLength(0);
+    expect(await screen.findAllByText(/Dein Passwort (muss|darf)/)).not.toHaveLength(0);
     expect(bodies).toHaveLength(0);
+  });
+
+  it.each([
+    ['a passphrase with spaces', 'drei kleine Äpfel am Baum'],
+    ['letters only', 'nurbuchstabenpasswort'],
+  ])('accepts %s', async (_name, candidate) => {
+    const bodies = recordChange();
+    const { user } = render();
+
+    await fill(user, { current: 'altes123', next: candidate, repeat: candidate });
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0].new_password).toBe(candidate);
   });
 
   it('accepts a current password that predates the policy', async () => {

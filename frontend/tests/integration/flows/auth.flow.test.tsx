@@ -240,8 +240,8 @@ describe('confirming an email change', () => {
 
 describe('setting a new password from the reset link', () => {
   const fillNewPassword = async (user: ReturnType<typeof renderRoute>['user']) => {
-    await user.type(screen.getByLabelText(/^Neues Passwort/, { selector: 'input' }), 'geheim123');
-    await user.type(screen.getByLabelText(/^Passwort wiederholen/, { selector: 'input' }), 'geheim123');
+    await user.type(screen.getByLabelText(/^Neues Passwort/, { selector: 'input' }), 'ruhiger-fluss-42');
+    await user.type(screen.getByLabelText(/^Passwort wiederholen/, { selector: 'input' }), 'ruhiger-fluss-42');
     await user.click(screen.getByRole('button', { name: 'Passwort neu vergeben' }));
   };
 

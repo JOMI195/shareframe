@@ -311,6 +311,21 @@ class TestSetPassword:
         )
         assert "1234567" not in caplog.text
 
+    def test_eleven_characters_are_too_short(self, client_as, caplog):
+        with caplog.at_level("INFO", logger="admin.audit"):
+            response = client_as(UserFactory(is_active=True)).post(
+                SET_PASSWORD_URL,
+                {
+                    "current_password": "factory-pass1",
+                    "new_password": "lantern-42x",
+                    "re_new_password": "lantern-42x",
+                },
+                format="json",
+            )
+
+        assert response.status_code == 400
+        assert "Password rejected (password_invalid: password_too_short)" in caplog.text
+
     def test_a_wrong_current_password_is_audited(self, client_as, caplog):
         with caplog.at_level("INFO", logger="admin.audit"):
             client_as(UserFactory(is_active=True)).post(
