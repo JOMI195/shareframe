@@ -80,6 +80,21 @@ async def test_connecting_records_the_channel():
     assert await database_sync_to_async(FrameWebsocketConnection.objects.count)() == 0
 
 
+async def test_connection_log_lines_name_the_frame(caplog):
+    frame = await make_frame()
+    caplog.set_level("INFO", logger="websockets.frames")
+
+    communicator, _, _ = await connect(await make_token(frame))
+    await communicator.receive_nothing(timeout=0.3)
+    await communicator.disconnect()
+
+    lines = [m for m in caplog.messages if f"serial={frame.public_serial_number}" in m]
+    assert [line.split(" for frame ")[0] for line in lines] == [
+        "New connection accepted",
+        "Connection disconnected",
+    ]
+
+
 async def test_ping_is_answered_with_pong():
     communicator, _, _ = await connect(await make_token(await make_frame()))
 
