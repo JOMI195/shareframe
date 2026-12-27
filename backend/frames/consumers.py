@@ -497,7 +497,9 @@ class FrameWebSocketConsumer(AsyncWebsocketConsumer):
 
         if frame:
             await self.accept()
-            logger.info(f"New connection accepted for frame {frame.id}")
+            logger.info(
+                f"New connection accepted for frame {frame.id} serial={frame.public_serial_number}"
+            )
             await self.update_last_connected(frame)
             await self.save_connection(frame)
             await self.update_last_seen(force=True)
@@ -508,8 +510,9 @@ class FrameWebSocketConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, close_code):
         frame = self.scope.get("frame")
         frame_id = frame.id if frame else "unknown"
+        serial = frame.public_serial_number if frame else "unknown"
         logger.info(
-            f"Connection disconnected for frame {frame_id} with code {close_code}"
+            f"Connection disconnected for frame {frame_id} with code {close_code} serial={serial}"
         )
         await self.remove_connection()
 

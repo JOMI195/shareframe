@@ -25,7 +25,9 @@ def close_and_delete_long_inactive_frame_websocket_connections():
     stale_frames = Frame.objects.filter(
         Q(last_seen__lt=threshold_time) | Q(last_seen__isnull=True)
     )
-    stale_connections = FrameWebsocketConnection.objects.filter(frame__in=stale_frames)
+    stale_connections = FrameWebsocketConnection.objects.filter(
+        frame__in=stale_frames
+    ).select_related("frame")
     deleted_count = stale_connections.count()
 
     logger.info(
@@ -40,6 +42,9 @@ def close_and_delete_long_inactive_frame_websocket_connections():
             try:
                 async_to_sync(channel_layer.send)(
                     connection.channel_name, {"type": "close_connection"}
+                )
+                logger.info(
+                    f"Closed stale connection serial={connection.frame.public_serial_number}"
                 )
             except Exception as e:
                 error_count += 1

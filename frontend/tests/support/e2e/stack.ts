@@ -24,7 +24,7 @@ const profile = (all: boolean) => (all || monitoringEnabled() ? ['--profile', 'm
 
 // app-command.sh is bypassed on purpose: it edits the env file in place and
 // restarts services by their prod names.
-const compose = async (args: string[], timeout = 15 * 60_000, allProfiles = false) => {
+export const compose = async (args: string[], timeout = 15 * 60_000, allProfiles = false) => {
   const { stdout, stderr } = await run('docker', [...composeArgs, ...profile(allProfiles), ...args], {
     cwd: REPO_ROOT,
     timeout,
@@ -76,14 +76,7 @@ export interface ComposeContainer {
 }
 
 export const composeContainers = async () =>
-  (await compose(['ps', '--format', 'json'], 60_000))
+  (await compose(['ps', '--all', '--format', 'json'], 60_000))
     .split('\n')
     .filter((line) => line.startsWith('{'))
     .map((line) => JSON.parse(line) as ComposeContainer);
-
-/** Engine-wide container counts, what telegraf's docker summary reports. */
-export const dockerContainerCounts = async () => {
-  const { stdout } = await run('docker', ['info', '--format', '{{.ContainersRunning}} {{.ContainersStopped}}']);
-  const [running, stopped] = stdout.trim().split(' ').map(Number);
-  return { running, stopped };
-};

@@ -10,9 +10,9 @@
   "version": 1,
   "editable": true,
   "graphTooltip": 1,
-  "refresh": "1m",
+  "refresh": "5m",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "templating": {
@@ -46,7 +46,8 @@
         "options": [],
         "hide": 0,
         "sort": 1,
-        "description": "Frame serial number, from the registered frames in the database."
+        "description": "Frame serial number, from the registered frames in the database.",
+        "allValue": ".*"
       },
       {
         "type": "query",
@@ -171,7 +172,7 @@
       ],
       "asDropdown": true,
       "includeVars": false,
-      "keepTime": true,
+      "keepTime": false,
       "icon": "external link",
       "targetBlank": false,
       "url": ""
@@ -192,6 +193,498 @@
       "panels": []
     },
     {
+      "type": "stat",
+      "title": "Registered frames",
+      "id": 48,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "count(shareframe_frame_active{serial_number=~\"$frame\"})"
+        }
+      ],
+      "description": "Frames in the database, whether or not they have ever reported."
+    },
+    {
+      "type": "stat",
+      "title": "Frames reporting",
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "count(shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Frames that sent a heartbeat within the last 15 minutes."
+    },
+    {
+      "type": "stat",
+      "title": "Silent frames",
+      "id": 34,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "count((time() - shareframe_frame_last_seen_timestamp_seconds{serial_number=~\"$frame\"}) > 900) or vector(0)"
+        }
+      ],
+      "description": "Registered frames whose Frame.last_seen is older than 15 minutes. Heartbeats arrive every 5 minutes; websocket messages from the frame count too. Counts against the database roster, so it no longer depends on what happens to be in the log range."
+    },
+    {
+      "type": "stat",
+      "title": "Never seen",
+      "id": 49,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "(count(shareframe_frame_active{serial_number=~\"$frame\"}) - count(shareframe_frame_last_seen_timestamp_seconds{serial_number=~\"$frame\"})) or vector(0)"
+        }
+      ],
+      "description": "Registered frames with no Frame.last_seen at all - they have never checked in."
+    },
+    {
+      "type": "stat",
+      "title": "Unhealthy",
+      "id": 7,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "count(shareframe_frame_health{check=\"overall\", status!=\"ok\"} and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}) or vector(0)"
+        }
+      ],
+      "description": "Frames whose latest heartbeat reports health_state other than ok."
+    },
+    {
+      "type": "stat",
+      "title": "Service down",
+      "id": 8,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "count(count by (serial_number) (shareframe_frame_service_running{service=~\"websocket|display|dashboard|update\"} == 0 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})) or vector(0)"
+        }
+      ],
+      "description": "Frames whose last heartbeat reported dashboard, display, update or websocket not running."
+    },
+    {
+      "type": "stat",
+      "title": "Reboots in range",
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "",
+          "expr": "sum(max_over_time(shareframe_frame_boot_count{serial_number=~\"$frame\"}[$__range]) - min_over_time(shareframe_frame_boot_count{serial_number=~\"$frame\"}[$__range])) or vector(0)"
+        }
+      ],
+      "description": "Sum over frames of how far boot_count advanced within the range."
+    },
+    {
       "type": "gauge",
       "title": "Avg CPU usage",
       "id": 3,
@@ -200,10 +693,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 0,
-        "y": 1
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 4
       },
       "fieldConfig": {
         "defaults": {
@@ -259,7 +752,8 @@
           "legendFormat": "",
           "expr": "avg(shareframe_frame_cpu_usage_percent and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
+      ],
+      "description": "Average CPU load of the reporting frames."
     },
     {
       "type": "gauge",
@@ -270,10 +764,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 8,
-        "y": 1
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 4
       },
       "fieldConfig": {
         "defaults": {
@@ -329,7 +823,8 @@
           "legendFormat": "",
           "expr": "avg((1 - shareframe_frame_ram_available_bytes / shareframe_frame_ram_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
+      ],
+      "description": "Average memory use of the reporting frames."
     },
     {
       "type": "gauge",
@@ -340,10 +835,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 16,
-        "y": 1
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
       },
       "fieldConfig": {
         "defaults": {
@@ -403,482 +898,8 @@
           "legendFormat": "",
           "expr": "avg(shareframe_frame_cpu_temp_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
-    },
-    {
-      "type": "stat",
-      "title": "Registered frames",
-      "id": 48,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 4,
-        "x": 0,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "count(shareframe_frame_active{serial_number=~\"$frame\"})"
-        }
       ],
-      "description": "Frames in the database, whether or not they have ever reported."
-    },
-    {
-      "type": "stat",
-      "title": "Frames reporting",
-      "id": 6,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 4,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "count(shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
-        }
-      ],
-      "description": "Frames that sent a heartbeat within the last 15 minutes."
-    },
-    {
-      "type": "stat",
-      "title": "Silent frames",
-      "id": 34,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 4,
-        "x": 7,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "count((time() - shareframe_frame_last_seen_timestamp_seconds{serial_number=~\"$frame\"}) > 900) or vector(0)"
-        }
-      ],
-      "description": "Registered frames whose Frame.last_seen is older than 15 minutes. Heartbeats arrive every 5 minutes; websocket messages from the frame count too. Counts against the database roster, so it no longer depends on what happens to be in the log range."
-    },
-    {
-      "type": "stat",
-      "title": "Never seen",
-      "id": 49,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 11,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "(count(shareframe_frame_active{serial_number=~\"$frame\"}) - count(shareframe_frame_last_seen_timestamp_seconds{serial_number=~\"$frame\"})) or vector(0)"
-        }
-      ],
-      "description": "Registered frames with no Frame.last_seen at all - they have never checked in."
-    },
-    {
-      "type": "stat",
-      "title": "Unhealthy",
-      "id": 7,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 14,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "count(shareframe_frame_health{check=\"overall\", status!=\"ok\"} and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}) or vector(0)"
-        }
-      ],
-      "description": "Frames whose latest heartbeat reports health_state other than ok."
-    },
-    {
-      "type": "stat",
-      "title": "Service down",
-      "id": 8,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 4,
-        "x": 17,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "count(count by (serial_number) (shareframe_frame_service_running{service=~\"websocket|display|dashboard|update\"} == 0 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})) or vector(0)"
-        }
-      ],
-      "description": "Frames whose last heartbeat reported dashboard, display, update or websocket not running."
-    },
-    {
-      "type": "stat",
-      "title": "Reboots in range",
-      "id": 9,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 3,
-        "x": 21,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": true,
-          "range": false,
-          "legendFormat": "",
-          "expr": "sum(max_over_time(shareframe_frame_boot_count{serial_number=~\"$frame\"}[$__range]) - min_over_time(shareframe_frame_boot_count{serial_number=~\"$frame\"}[$__range])) or vector(0)"
-        }
-      ],
-      "description": "Sum over frames of how far boot_count advanced within the range."
+      "description": "Average CPU temperature of the reporting frames."
     },
     {
       "type": "row",
@@ -889,7 +910,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 8
       },
       "panels": []
     },
@@ -903,10 +924,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 24,
         "x": 0,
-        "y": 13
+        "y": 9
       },
       "targets": [
         {
@@ -1070,10 +1091,13 @@
         },
         "sortBy": [
           {
-            "displayName": "serial_number",
-            "desc": false
+            "displayName": "Last seen",
+            "desc": true
           }
-        ]
+        ],
+        "frozenColumns": {
+          "left": 1
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -1228,6 +1252,82 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "serial_number"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Frame"
+              },
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Registered"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Active"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Websocket"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Version"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
           }
         ]
       }
@@ -1244,7 +1344,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 19
       },
       "fieldConfig": {
         "defaults": {
@@ -2015,6 +2115,96 @@
                 "value": "left"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "serial_number"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Frame"
+              },
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Screen"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "night_blank": {
+                        "text": "night blank",
+                        "index": 0
+                      },
+                      "ap_setup": {
+                        "text": "Wi-Fi setup",
+                        "index": 1
+                      },
+                      "status": {
+                        "text": "status message",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wi-Fi mode"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ap": {
+                        "text": "setup network",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Update phase"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "awaiting-reboot": {
+                        "text": "awaiting reboot",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2031,10 +2221,13 @@
         },
         "sortBy": [
           {
-            "displayName": "serial_number",
+            "displayName": "Frame",
             "desc": false
           }
-        ]
+        ],
+        "frozenColumns": {
+          "left": 1
+        }
       },
       "targets": [
         {
@@ -2668,147 +2861,98 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 29
       },
       "panels": []
     },
     {
-      "id": 71,
-      "type": "table",
-      "title": "Current state per frame",
-      "description": "What each frame reported with its latest heartbeat: the screen on the panel, the Wi-Fi mode and where an update stands. Empty for a frame that is silent or runs software without these fields.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 32
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (serial_number, machine, state) (shareframe_frame_state{serial_number=~\"$frame\"})",
-          "instant": true,
-          "range": false,
-          "format": "table",
-          "legendFormat": ""
-        }
-      ],
-      "transformations": [
-        {
-          "id": "groupingToMatrix",
-          "options": {
-            "columnField": "machine",
-            "rowField": "serial_number",
-            "valueField": "state"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "renameByName": {
-              "serial_number\\machine": "Frame",
-              "screen": "Screen",
-              "wifi": "Wi-Fi mode",
-              "update": "Update phase"
-            },
-            "indexByName": {
-              "serial_number\\machine": 0,
-              "screen": 1,
-              "wifi": 2,
-              "update": 3
-            }
-          }
-        }
-      ],
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Frames by screen",
+      "type": "state-timeline",
+      "title": "Screen per frame",
       "id": 72,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 8,
+        "h": 10,
+        "w": 24,
         "x": 0,
-        "y": 38
+        "y": 30
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "slideshow",
+                  "color": "green",
+                  "index": 1
+                },
+                "2": {
+                  "text": "night blank",
+                  "color": "#3b4a6b",
+                  "index": 2
+                },
+                "3": {
+                  "text": "registration",
+                  "color": "blue",
+                  "index": 3
+                },
+                "4": {
+                  "text": "Wi-Fi setup",
+                  "color": "orange",
+                  "index": 4
+                },
+                "5": {
+                  "text": "status message",
+                  "color": "yellow",
+                  "index": 5
+                },
+                "6": {
+                  "text": "boot",
+                  "color": "#6e7681",
+                  "index": 6
+                },
+                "7": {
+                  "text": "switching",
+                  "color": "#6e7681",
+                  "index": 7
+                },
+                "99": {
+                  "text": "other",
+                  "color": "purple",
+                  "index": 99
+                }
               }
-            ]
-          },
+            }
+          ],
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 40,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          },
-          "decimals": 0
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
       "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "perPage": 20,
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "last"
-          ]
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
         }
       },
       "targets": [
@@ -2820,73 +2964,80 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{state}}",
-          "expr": "count by (state) (shareframe_frame_state{machine=\"screen\"} and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+          "legendFormat": "{{serial_number}}",
+          "expr": "max by (serial_number) (shareframe_frame_state{machine=\"screen\",state=\"slideshow\"} * 1 or shareframe_frame_state{machine=\"screen\",state=\"night_blank\"} * 2 or shareframe_frame_state{machine=\"screen\",state=\"registration\"} * 3 or shareframe_frame_state{machine=\"screen\",state=\"ap_setup\"} * 4 or shareframe_frame_state{machine=\"screen\",state=\"status\"} * 5 or shareframe_frame_state{machine=\"screen\",state=\"boot\"} * 6 or shareframe_frame_state{machine=\"screen\",state=\"switching\"} * 7 or shareframe_frame_state{machine=\"screen\",state!~\"slideshow|night_blank|registration|ap_setup|status|boot|switching\"} * 99) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
       ],
-      "description": "How many frames report each screen, from their latest heartbeat. A band that stays where it should not be is a frame that is stuck."
+      "description": "What each frame showed over time. A gap means the frame sent no heartbeat."
     },
     {
-      "type": "timeseries",
-      "title": "Frames by Wi-Fi mode",
+      "type": "state-timeline",
+      "title": "Wi-Fi mode per frame",
       "id": 73,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 38
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 40
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "connected",
+                  "color": "green",
+                  "index": 1
+                },
+                "2": {
+                  "text": "connecting",
+                  "color": "yellow",
+                  "index": 2
+                },
+                "3": {
+                  "text": "setup network",
+                  "color": "orange",
+                  "index": 3
+                },
+                "99": {
+                  "text": "other",
+                  "color": "purple",
+                  "index": 99
+                }
               }
-            ]
-          },
+            }
+          ],
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 40,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          },
-          "decimals": 0
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
       "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "perPage": 20,
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "last"
-          ]
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
         }
       },
       "targets": [
@@ -2898,73 +3049,95 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{state}}",
-          "expr": "count by (state) (shareframe_frame_state{machine=\"wifi\"} and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+          "legendFormat": "{{serial_number}}",
+          "expr": "max by (serial_number) (shareframe_frame_state{machine=\"wifi\",state=\"connected\"} * 1 or shareframe_frame_state{machine=\"wifi\",state=\"connecting\"} * 2 or shareframe_frame_state{machine=\"wifi\",state=\"ap\"} * 3 or shareframe_frame_state{machine=\"wifi\",state!~\"connected|connecting|ap\"} * 99) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
       ],
-      "description": "How many frames report each Wi-Fi mode, from their latest heartbeat. A band that stays where it should not be is a frame that is stuck."
+      "description": "Connected, trying to connect, or offering its own setup network."
     },
     {
-      "type": "timeseries",
-      "title": "Frames by update phase",
+      "type": "state-timeline",
+      "title": "Update phase per frame",
       "id": 74,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 38
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 40
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "idle",
+                  "color": "#6e7681",
+                  "index": 1
+                },
+                "2": {
+                  "text": "checking",
+                  "color": "super-light-blue",
+                  "index": 2
+                },
+                "3": {
+                  "text": "downloading",
+                  "color": "blue",
+                  "index": 3
+                },
+                "4": {
+                  "text": "installing",
+                  "color": "dark-blue",
+                  "index": 4
+                },
+                "5": {
+                  "text": "awaiting reboot",
+                  "color": "yellow",
+                  "index": 5
+                },
+                "6": {
+                  "text": "failed",
+                  "color": "red",
+                  "index": 6
+                },
+                "99": {
+                  "text": "other",
+                  "color": "purple",
+                  "index": 99
+                }
               }
-            ]
-          },
+            }
+          ],
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 40,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          },
-          "decimals": 0
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
       "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "perPage": 20,
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "last"
-          ]
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
         }
       },
       "targets": [
@@ -2976,11 +3149,11 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{state}}",
-          "expr": "count by (state) (shareframe_frame_state{machine=\"update\"} and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+          "legendFormat": "{{serial_number}}",
+          "expr": "max by (serial_number) (shareframe_frame_state{machine=\"update\",state=\"idle\"} * 1 or shareframe_frame_state{machine=\"update\",state=\"checking\"} * 2 or shareframe_frame_state{machine=\"update\",state=\"downloading\"} * 3 or shareframe_frame_state{machine=\"update\",state=\"installing\"} * 4 or shareframe_frame_state{machine=\"update\",state=\"awaiting-reboot\"} * 5 or shareframe_frame_state{machine=\"update\",state=\"failed\"} * 6 or shareframe_frame_state{machine=\"update\",state!~\"idle|checking|downloading|installing|awaiting-reboot|failed\"} * 99) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
       ],
-      "description": "How many frames report each update phase, from their latest heartbeat. A band that stays where it should not be is a frame that is stuck."
+      "description": "Where a software update stood. A phase that stays for hours is a stuck update."
     },
     {
       "type": "row",
@@ -2991,7 +3164,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 50
       },
       "panels": []
     },
@@ -3004,10 +3177,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 7,
+        "h": 11,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 51
       },
       "fieldConfig": {
         "defaults": {
@@ -3038,7 +3211,7 @@
         "colWidth": 0.9,
         "perPage": 20,
         "legend": {
-          "showLegend": true,
+          "showLegend": false,
           "displayMode": "list",
           "placement": "bottom"
         },
@@ -3054,13 +3227,13 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (serial_number) (count_over_time({job=\"backend\", serial_number=~\".+\", serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"} [$__interval]))",
-          "legendFormat": "{{serial_number}}",
-          "interval": "5m"
+          "expr": "sum by (serial_number) (count_over_time({job=\"backend\", serial_number=~\".+\", serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"} [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "{{serial_number}}"
         }
       ],
       "description": "Heartbeat arrival per frame over time, one row per frame.",
-      "maxDataPoints": 100
+      "maxDataPoints": 100,
+      "interval": "5m"
     },
     {
       "type": "timeseries",
@@ -3074,11 +3247,11 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 53
+        "y": 62
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
@@ -3095,33 +3268,82 @@
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 0,
-            "fillOpacity": 40,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": true,
             "axisPlacement": "auto",
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
-            }
-          }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
+          },
+          "min": 0,
+          "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accepted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "disconnected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rejected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
+            "sum"
           ]
         }
       },
@@ -3132,9 +3354,8 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"New connection accepted\" [$__interval]))",
-          "legendFormat": "accepted",
-          "interval": "5m"
+          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"New connection accepted\" | regexp `serial=(?P<serial_number>\\S+)` | serial_number=~\"$frame\" [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "accepted"
         },
         {
           "refId": "B",
@@ -3142,9 +3363,8 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection disconnected\" [$__interval]))",
-          "legendFormat": "disconnected",
-          "interval": "5m"
+          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection disconnected\" | regexp `serial=(?P<serial_number>\\S+)` | serial_number=~\"$frame\" [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "disconnected"
         },
         {
           "refId": "C",
@@ -3152,12 +3372,13 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection rejected\" [$__interval]))",
-          "legendFormat": "rejected",
-          "interval": "5m"
+          "expr": "sum (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection rejected\" | regexp `serial=(?P<serial_number>\\S+)` | serial_number=~\"$frame\" [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "rejected"
         }
       ],
-      "description": "Fleet-wide. These lines identify frames by database id, not serial, so the frame filter does not apply to them."
+      "description": "Accepted, disconnected and rejected connections. Rejected attempts belong to no known frame, so they only show while no frame is picked.",
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "timeseries",
@@ -3171,11 +3392,11 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 53
+        "y": 62
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
@@ -3192,7 +3413,7 @@
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 0,
-            "fillOpacity": 70,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -3201,24 +3422,27 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
-          }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
+          },
+          "min": 0,
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
+            "sum"
           ]
         }
       },
@@ -3229,12 +3453,13 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (close_code) (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection disconnected\" | regexp `with code (?P<close_code>\\d+)` [$__interval]))",
-          "legendFormat": "{{close_code}}",
-          "interval": "5m"
+          "expr": "sum by (close_code) (count_over_time({job=\"backend\", logger=\"websockets.frames\"} |= \"Connection disconnected\" | regexp `with code (?P<close_code>\\d+)` | regexp `serial=(?P<serial_number>\\S+)` | serial_number=~\"$frame\" [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "{{close_code}}"
         }
       ],
-      "description": "1000 is a clean close, 1006 an abnormal drop."
+      "description": "1000 is a clean close, 1006 an abnormal drop.",
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "timeseries",
@@ -3248,7 +3473,101 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 53
+        "y": 62
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "sum"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"celery.frames\"} |= \"Closed stale connection\" | regexp `serial=(?P<serial_number>\\S+)` | serial_number=~\"$frame\" [$__interval] offset -${__interval_ms}ms)) or vector(0)",
+          "legendFormat": "reaped"
+        }
+      ],
+      "description": "Connections the cleanup task closed because the frame had been silent for too long.",
+      "interval": "5m",
+      "maxDataPoints": 60
+    },
+    {
+      "type": "row",
+      "title": "Version & boot",
+      "id": 13,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 69
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Boots by reason",
+      "id": 75,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 70
       },
       "fieldConfig": {
         "defaults": {
@@ -3269,7 +3588,7 @@
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 0,
-            "fillOpacity": 70,
+            "fillOpacity": 100,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -3278,10 +3597,195 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
-          }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.9
+          },
+          "decimals": 0,
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kernel-crash"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C93434"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "watchdog"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E06CC0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "power-loss"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C98500"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "update-rollback"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7D4FE0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "weekly"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F9E75"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "update"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2A78D6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "remote"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3FA7C9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "requested"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5FB894"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shutdown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4E6FA8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "first-boot"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8FB8DE"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9A9A9A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "not reported"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#666666"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
@@ -3291,12 +3795,12 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         }
       },
       "targets": [
@@ -3306,43 +3810,85 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum (count_over_time({job=\"backend\", logger=\"celery.frames\"} |= \"Closed and deleted\" [$__interval]))",
-          "legendFormat": "reaped",
-          "interval": "5m"
+          "expr": "sum by (reason) (count_over_time({job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= `\"source\": \"boot\"` | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.message}}` | regexp `version=(?P<release>\\S+)` | regexp `reason=(?P<reason>[a-z-]+)(?: |$)` | label_format reason=`{{ if .reason }}{{ .reason }}{{ else }}not reported{{ end }}` [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "{{reason}}"
         }
       ],
-      "description": "Connections the Celery reaper closed after the inactivity timeout."
+      "description": "Why frames restarted. Faults: kernel-crash, watchdog, power-loss and update-rollback; the others are orderly restarts. Counted when the frame reports the boot, so an offline frame adds its boots once it reconnects; a report sent twice counts twice. \"not reported\" is firmware without boot reasons. Reaches back 90 days, other logs 7. The version and sha filters do not apply.",
+      "interval": "10m",
+      "maxDataPoints": 50
     },
     {
-      "type": "row",
-      "title": "Version & boot",
-      "id": 13,
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 60
-      },
-      "panels": []
-    },
-    {
-      "type": "piechart",
-      "title": "Release versions",
-      "id": 14,
+      "type": "table",
+      "title": "Recent boots",
+      "id": 76,
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "loki",
+        "uid": "loki"
       },
+      "description": "One row per boot, by when the frame reported it. Frame time can lag behind: the board starts from its last saved clock until it is online. Reaches back 90 days, other logs 7. The version and sha filters do not apply.",
       "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 0,
-        "y": 61
+        "h": 8,
+        "w": 14,
+        "x": 10,
+        "y": 70
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "instant",
+          "expr": "min_over_time({job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= `\"source\": \"boot\"` | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.message}}` | regexp `version=(?P<release>\\S+)` | regexp `reason=(?P<reason>[a-z-]+)(?: |$)` | label_format reason=`{{ if .reason }}{{ .reason }}{{ else }}not reported{{ end }}` | label_format received=`{{ __timestamp__ | unixEpochMillis }}` | unwrap received [$__range]) by (serial_number, seq, time, release, reason)"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "seq": true
+            },
+            "renameByName": {
+              "Value #A": "Received",
+              "serial_number": "Frame",
+              "reason": "Reason",
+              "release": "Release",
+              "time": "Frame time"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "serial_number": 1,
+              "reason": 2,
+              "release": 3,
+              "time": 4
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Received",
+            "desc": true
+          }
+        ]
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
             "mode": "thresholds"
           },
@@ -3355,7 +3901,172 @@
                 "value": null
               }
             ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
           }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Received"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Frame"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reason"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "pill"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "kernel-crash": {
+                        "color": "#C93434",
+                        "index": 0
+                      },
+                      "watchdog": {
+                        "color": "#E06CC0",
+                        "index": 1
+                      },
+                      "power-loss": {
+                        "color": "#C98500",
+                        "index": 2
+                      },
+                      "update-rollback": {
+                        "color": "#7D4FE0",
+                        "index": 3
+                      },
+                      "weekly": {
+                        "color": "#1F9E75",
+                        "index": 4
+                      },
+                      "update": {
+                        "color": "#2A78D6",
+                        "index": 5
+                      },
+                      "remote": {
+                        "color": "#3FA7C9",
+                        "index": 6
+                      },
+                      "requested": {
+                        "color": "#5FB894",
+                        "index": 7
+                      },
+                      "shutdown": {
+                        "color": "#4E6FA8",
+                        "index": 8
+                      },
+                      "first-boot": {
+                        "color": "#8FB8DE",
+                        "index": 9
+                      },
+                      "unknown": {
+                        "color": "#9A9A9A",
+                        "index": 10
+                      },
+                      "not reported": {
+                        "color": "#666666",
+                        "index": 11
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Release"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Boot count",
+      "id": 16,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 78
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -3367,22 +4078,161 @@
           ],
           "fields": ""
         },
-        "pieType": "donut",
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_boot_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Boots since first use. Why each frame booted is in \"Recent boots\"."
+    },
+    {
+      "type": "bargauge",
+      "title": "Uptime",
+      "id": 15,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 78
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "s"
         },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "right",
-          "values": [
-            "value"
-          ]
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
         },
-        "displayLabels": [
-          "percent"
-        ]
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort(shareframe_frame_uptime_seconds and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Time since the last boot, most recently booted first."
+    },
+    {
+      "type": "bargauge",
+      "title": "Release versions",
+      "id": 14,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 78
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
       },
       "targets": [
         {
@@ -3394,167 +4244,10 @@
           "instant": true,
           "range": false,
           "legendFormat": "{{version}}",
-          "expr": "count by (version) (shareframe_frame_info{serial_number=~\"$frame\"})"
+          "expr": "sort_desc(count by (version) (shareframe_frame_info{serial_number=~\"$frame\"}))"
         }
       ],
-      "description": "Frames per version, from the database. A frame that updated inside the range counts once, under its current version."
-    },
-    {
-      "type": "timeseries",
-      "title": "Uptime",
-      "id": 15,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 61
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_uptime_seconds and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "A drop back to zero is a reboot."
-    },
-    {
-      "type": "timeseries",
-      "title": "Boot count",
-      "id": 16,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 61
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_boot_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Every step up is a boot."
+      "description": "Frames per version, from the database. A frame that updated inside the range counts once, under its current version. Most common first."
     },
     {
       "id": 50,
@@ -3566,10 +4259,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 24,
         "x": 0,
-        "y": 68
+        "y": 88
       },
       "targets": [
         {
@@ -3586,30 +4279,6 @@
         }
       ],
       "transformations": [
-        {
-          "id": "convertFieldType",
-          "options": {
-            "fields": {},
-            "conversions": [
-              {
-                "targetField": "version",
-                "destinationType": "string"
-              },
-              {
-                "targetField": "os_sha",
-                "destinationType": "string"
-              },
-              {
-                "targetField": "app_sha",
-                "destinationType": "string"
-              },
-              {
-                "targetField": "kernel",
-                "destinationType": "string"
-              }
-            ]
-          }
-        },
         {
           "id": "organize",
           "options": {
@@ -3747,6 +4416,873 @@
     },
     {
       "type": "row",
+      "title": "Faults",
+      "id": 57,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 98
+      },
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "title": "App crashes",
+      "id": 58,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 99
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_crash_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "App service crashes since first use, most first. When it happened is in \"Device events\"."
+    },
+    {
+      "type": "bargauge",
+      "title": "Unclean resets",
+      "id": 59,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 99
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_unclean_resets and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Boots without a clean shutdown since first use: power pulled, watchdog or panic. Pulling the plug is normal."
+    },
+    {
+      "type": "bargauge",
+      "title": "Under-voltage events",
+      "id": 77,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 99
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_uv_events and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Times the board saw its supply voltage drop too low since it booted. Points to a weak power supply or cable."
+    },
+    {
+      "type": "timeseries",
+      "title": "WiFi signal",
+      "id": 60,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 109
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -80
+              },
+              {
+                "color": "transparent",
+                "value": -70
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": 3600000,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "lineInterpolation": "smooth",
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": false,
+          "width": 360
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{serial_number}}",
+          "expr": "shareframe_frame_wlan_signal_dbm and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+        }
+      ],
+      "description": "Signal strength at the frame. Orange is weak, red is likely to drop out."
+    },
+    {
+      "type": "row",
+      "title": "Device events",
+      "id": 65,
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 118
+      },
+      "panels": [
+        {
+          "type": "logs",
+          "title": "Device events",
+          "id": 66,
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 119
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= \"$search\" | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.serial_number}}  {{.time}}  [{{.source}}] {{.message}}`"
+            }
+          ],
+          "description": "Persistent device event log shipped with each heartbeat: boots, crashes, OOM kills, updates, WiFi fallbacks, remote commands. Frame time, not ingest time."
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Display",
+      "id": 51,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 119
+      },
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "title": "Display refresh failures",
+      "id": 53,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 120
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_display_epd_refresh_fail_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Failed panel refreshes since first use, most first."
+    },
+    {
+      "type": "bargauge",
+      "title": "Display power-on failures",
+      "id": 79,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 120
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_display_epd_poweron_fail_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Times the panel did not power on since first use, most first."
+    },
+    {
+      "type": "bargauge",
+      "title": "Consecutive display failures",
+      "id": 56,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 120
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_display_consecutive_failures and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Failures in a row right now. 3 or more means the display reports failed."
+    },
+    {
+      "type": "bargauge",
+      "title": "Image refreshes",
+      "id": 52,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 130
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_display_epd_image_refresh_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Images shown since first use."
+    },
+    {
+      "type": "bargauge",
+      "title": "Images on frame",
+      "id": 69,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 130
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_image_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Pictures stored on the frame at each heartbeat (image_count)."
+    },
+    {
+      "type": "timeseries",
+      "title": "Refresh duration",
+      "id": 55,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 140
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": 3600000,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 330
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{serial_number}}",
+          "expr": "avg_over_time(shareframe_frame_display_epd_last_refresh_ms[6h]) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+        }
+      ],
+      "description": "Average duration of a panel refresh over the last 6 hours. Creeping up hints at a tired panel or BUSY-pin trouble."
+    },
+    {
+      "type": "row",
       "title": "Resources",
       "id": 17,
       "collapsed": false,
@@ -3754,7 +5290,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 76
+        "y": 148
       },
       "panels": []
     },
@@ -3767,10 +5303,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
+        "h": 10,
+        "w": 8,
         "x": 0,
-        "y": 77
+        "y": 149
       },
       "fieldConfig": {
         "defaults": {
@@ -3815,14 +5351,18 @@
           "fields": ""
         },
         "orientation": "horizontal",
-        "displayMode": "lcd",
+        "displayMode": "basic",
         "valueMode": "color",
         "showUnfilled": true,
         "minVizWidth": 8,
         "minVizHeight": 16,
-        "maxVizHeight": 300,
-        "namePlacement": "auto",
-        "sizing": "auto"
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
       },
       "targets": [
         {
@@ -3834,9 +5374,94 @@
           "instant": true,
           "range": false,
           "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_cpu_temp_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "expr": "sort_desc(shareframe_frame_cpu_temp_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
+      ],
+      "description": "Highest first."
+    },
+    {
+      "type": "bargauge",
+      "title": "Peak temperature this boot",
+      "id": 64,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 149
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 40
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 70
+              }
+            ]
+          },
+          "min": 20,
+          "unit": "celsius",
+          "max": 85
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{serial_number}}",
+          "expr": "sort_desc(shareframe_frame_temp_peak_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
+        }
+      ],
+      "description": "Highest CPU temperature since the frame booted, hottest first."
     },
     {
       "type": "bargauge",
@@ -3847,10 +5472,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 77
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 149
       },
       "fieldConfig": {
         "defaults": {
@@ -3891,14 +5516,18 @@
           "fields": ""
         },
         "orientation": "horizontal",
-        "displayMode": "lcd",
+        "displayMode": "basic",
         "valueMode": "color",
         "showUnfilled": true,
         "minVizWidth": 8,
         "minVizHeight": 16,
-        "maxVizHeight": 300,
-        "namePlacement": "auto",
-        "sizing": "auto"
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
       },
       "targets": [
         {
@@ -3910,9 +5539,10 @@
           "instant": true,
           "range": false,
           "legendFormat": "{{serial_number}}",
-          "expr": "(1 - shareframe_frame_ram_available_bytes / shareframe_frame_ram_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "expr": "sort_desc((1 - shareframe_frame_ram_available_bytes / shareframe_frame_ram_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
+      ],
+      "description": "Highest first."
     },
     {
       "type": "timeseries",
@@ -3923,10 +5553,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 0,
-        "y": 84
+        "y": 159
       },
       "fieldConfig": {
         "defaults": {
@@ -3939,12 +5569,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 60
               },
               {
                 "color": "red",
@@ -3954,16 +5580,19 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
-            "spanNulls": true,
+            "spanNulls": 3600000,
             "axisPlacement": "auto",
             "stacking": {
               "mode": "none",
               "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
             }
           }
         },
@@ -3972,17 +5601,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 330
         }
       },
       "targets": [
@@ -3997,7 +5629,8 @@
           "legendFormat": "{{serial_number}}",
           "expr": "shareframe_frame_cpu_temp_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
-      ]
+      ],
+      "description": "CPU temperature per frame."
     },
     {
       "type": "timeseries",
@@ -4008,10 +5641,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 12,
-        "y": 84
+        "y": 159
       },
       "fieldConfig": {
         "defaults": {
@@ -4031,12 +5664,12 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
-            "spanNulls": true,
+            "spanNulls": 3600000,
             "axisPlacement": "auto",
             "stacking": {
               "mode": "none",
@@ -4049,17 +5682,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 330
         }
       },
       "targets": [
@@ -4074,7 +5710,8 @@
           "legendFormat": "{{serial_number}}",
           "expr": "shareframe_frame_cpu_usage_percent and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
-      ]
+      ],
+      "description": "CPU load per frame."
     },
     {
       "type": "timeseries",
@@ -4085,10 +5722,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 0,
-        "y": 92
+        "y": 168
       },
       "fieldConfig": {
         "defaults": {
@@ -4108,12 +5745,12 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
-            "spanNulls": true,
+            "spanNulls": 3600000,
             "axisPlacement": "auto",
             "stacking": {
               "mode": "none",
@@ -4126,17 +5763,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 330
         }
       },
       "targets": [
@@ -4151,7 +5791,8 @@
           "legendFormat": "{{serial_number}}",
           "expr": "(1 - shareframe_frame_ram_available_bytes / shareframe_frame_ram_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
-      ]
+      ],
+      "description": "Memory use per frame."
     },
     {
       "type": "timeseries",
@@ -4162,10 +5803,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 12,
-        "y": 92
+        "y": 168
       },
       "fieldConfig": {
         "defaults": {
@@ -4185,12 +5826,12 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
-            "spanNulls": true,
+            "spanNulls": 3600000,
             "axisPlacement": "auto",
             "stacking": {
               "mode": "none",
@@ -4203,31 +5844,23 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 330
         }
       },
       "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} · 1m",
-          "expr": "shareframe_frame_load_1 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        },
         {
           "refId": "B",
           "datasource": {
@@ -4236,21 +5869,11 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{serial_number}} · 5m",
+          "legendFormat": "{{serial_number}}",
           "expr": "shareframe_frame_load_5 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} · 15m",
-          "expr": "shareframe_frame_load_15 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
         }
-      ]
+      ],
+      "description": "5 minute load average per frame."
     },
     {
       "type": "row",
@@ -4261,7 +5884,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 100
+        "y": 177
       },
       "panels": []
     },
@@ -4274,10 +5897,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 8,
+        "h": 10,
+        "w": 7,
         "x": 0,
-        "y": 101
+        "y": 178
       },
       "fieldConfig": {
         "defaults": {
@@ -4318,14 +5941,18 @@
           "fields": ""
         },
         "orientation": "horizontal",
-        "displayMode": "lcd",
+        "displayMode": "basic",
         "valueMode": "color",
         "showUnfilled": true,
         "minVizWidth": 8,
         "minVizHeight": 16,
-        "maxVizHeight": 300,
-        "namePlacement": "auto",
-        "sizing": "auto"
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
       },
       "targets": [
         {
@@ -4337,89 +5964,13 @@
           "instant": true,
           "range": false,
           "legendFormat": "{{serial_number}}",
-          "expr": "(1 - shareframe_frame_storage_data_free_bytes / shareframe_frame_storage_data_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "expr": "sort_desc((1 - shareframe_frame_storage_data_free_bytes / shareframe_frame_storage_data_total_bytes) * 100 and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
-      ]
+      ],
+      "description": "Fullest first."
     },
     {
-      "type": "timeseries",
-      "title": "Data partition free",
-      "id": 29,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 16,
-        "x": 8,
-        "y": 101
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_storage_data_free_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Data written per day",
       "id": 67,
       "datasource": {
@@ -4428,37 +5979,51 @@
       },
       "description": "KiB the frame wrote to its /data partition (f2fs lifetime counter) over the trailing 24h. Catches write amplification before it wears out the SD card. f2fs only keeps the counter across a clean shutdown, so a power cut restarts it; increase() bridges those resets.",
       "gridPos": {
-        "h": 7,
-        "w": 16,
-        "x": 0,
-        "y": 108
+        "h": 10,
+        "w": 7,
+        "x": 7,
+        "y": 178
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "kbytes",
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
           },
           "min": 0,
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
+          "unit": "kbytes"
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
         }
       },
       "targets": [
@@ -4468,10 +6033,10 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "instant": false,
-          "range": true,
+          "instant": true,
+          "range": false,
           "legendFormat": "{{serial_number}}",
-          "expr": "increase(shareframe_frame_data_written_kb[1d]) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "expr": "sort_desc(increase(shareframe_frame_data_written_kb[1d]) and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
       ]
     },
@@ -4485,10 +6050,10 @@
       },
       "description": "Card identity from the SD controller (name, manufacturer and OEM id, manufacturing date) with the KiB written to /data over the selected range, to tie card failures to a brand or batch. Not the card's lifetime: f2fs restarts its counter on every power cut.",
       "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 108
+        "h": 10,
+        "w": 10,
+        "x": 14,
+        "y": 178
       },
       "targets": [
         {
@@ -4537,8 +6102,8 @@
         },
         "sortBy": [
           {
-            "displayName": "Frame",
-            "desc": false
+            "displayName": "Written in range",
+            "desc": true
           }
         ]
       },
@@ -4590,679 +6155,139 @@
                 "value": "left"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Frame"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SD card"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 185
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Written in range"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
           }
         ]
       }
     },
     {
+      "type": "timeseries",
+      "title": "Data partition free",
+      "id": 29,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 188
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": 3600000,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": false,
+          "width": 330
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{serial_number}}",
+          "expr": "shareframe_frame_storage_data_free_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+        }
+      ],
+      "description": "Free space on the data partition per frame."
+    },
+    {
       "type": "row",
-      "title": "Display",
-      "id": 51,
+      "title": "Services",
+      "id": 78,
       "collapsed": false,
+      "panels": [],
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 115
-      },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "title": "Image refreshes",
-      "id": 52,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 0,
-        "y": 116
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_display_epd_image_refresh_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Image refreshes since first use (epd_image_refresh_total). Every step up is an image shown."
-    },
-    {
-      "type": "timeseries",
-      "title": "Display failures",
-      "id": 53,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 116
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} refresh",
-          "expr": "shareframe_frame_display_epd_refresh_fail_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} power-on",
-          "expr": "shareframe_frame_display_epd_poweron_fail_total and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Failed panel refreshes and power-ons since first use. Every step up is a failure."
-    },
-    {
-      "type": "timeseries",
-      "title": "Refresh duration",
-      "id": 55,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 0,
-        "y": 123
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "smooth"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_display_epd_last_refresh_ms and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Duration of the last panel refresh. Creeping up hints at a tired panel or BUSY-pin trouble."
-    },
-    {
-      "type": "timeseries",
-      "title": "Consecutive display failures",
-      "id": 56,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 123
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_display_consecutive_failures and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Failure streak; 3 or more means the display reports failed."
-    },
-    {
-      "type": "timeseries",
-      "title": "Images on frame",
-      "id": 69,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 130
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "min",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_image_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Pictures stored on the frame at each heartbeat (image_count)."
-    },
-    {
-      "type": "row",
-      "title": "Faults & memory",
-      "id": 57,
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 137
-      },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "title": "App crashes",
-      "id": 58,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 0,
-        "y": 138
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_crash_count and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Persistent count of app service crashes (non-zero exit or fatal signal)."
-    },
-    {
-      "type": "timeseries",
-      "title": "Unclean resets",
-      "id": 59,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 138
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_unclean_resets and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Boots without a clean shutdown: power pulled, watchdog or panic. Pulling the plug is normal."
-    },
-    {
-      "type": "timeseries",
-      "title": "WiFi signal",
-      "id": 60,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 138
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dBm",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "smooth"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}}",
-          "expr": "shareframe_frame_wlan_signal_dbm and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "wlan0 signal strength."
+        "y": 196
+      }
     },
     {
       "type": "timeseries",
@@ -5273,10 +6298,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
+        "h": 8,
+        "w": 8,
         "x": 0,
-        "y": 145
+        "y": 197
       },
       "fieldConfig": {
         "defaults": {
@@ -5315,15 +6340,14 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "mean",
-            "max",
             "lastNotNull"
           ]
         }
@@ -5337,11 +6361,11 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{serial_number}} {{service}}",
-          "expr": "shareframe_frame_process_heap_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "legendFormat": "{{service}}",
+          "expr": "max by (service) (shareframe_frame_process_heap_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
       ],
-      "description": "VmData per app service (heap + thread stacks). Steady growth across days = leak."
+      "description": "VmData per app service (heap + thread stacks). Steady growth across days = leak. Shows the highest value among the selected frames. Pick one frame at the top to see only that one."
     },
     {
       "type": "timeseries",
@@ -5352,10 +6376,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 145
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 197
       },
       "fieldConfig": {
         "defaults": {
@@ -5394,15 +6418,14 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "mean",
-            "max",
             "lastNotNull"
           ]
         }
@@ -5416,11 +6439,11 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{serial_number}} {{service}}",
-          "expr": "shareframe_frame_process_rss_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "legendFormat": "{{service}}",
+          "expr": "max by (service) (shareframe_frame_process_rss_bytes and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
       ],
-      "description": "Resident memory per app service."
+      "description": "Resident memory per app service. Shows the highest value among the selected frames. Pick one frame at the top to see only that one."
     },
     {
       "type": "timeseries",
@@ -5431,10 +6454,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 0,
-        "y": 152
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 197
       },
       "fieldConfig": {
         "defaults": {
@@ -5473,17 +6496,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 260
         }
       },
       "targets": [
@@ -5495,8 +6521,8 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{serial_number}} {{service}} threads",
-          "expr": "shareframe_frame_process_threads and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "legendFormat": "{{service}} threads",
+          "expr": "max by (service) (shareframe_frame_process_threads and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         },
         {
           "refId": "B",
@@ -5506,199 +6532,61 @@
           },
           "instant": false,
           "range": true,
-          "legendFormat": "{{serial_number}} {{service}} fds",
-          "expr": "shareframe_frame_process_fds and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
+          "legendFormat": "{{service}} fds",
+          "expr": "max by (service) (shareframe_frame_process_fds and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"})"
         }
       ],
-      "description": "Threads and open file descriptors per app service; growth = leak."
-    },
-    {
-      "type": "timeseries",
-      "title": "Peaks this boot",
-      "id": 64,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 152
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "lineInterpolation": "smooth"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} temp peak",
-          "expr": "shareframe_frame_temp_peak_celsius and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{serial_number}} under-voltage events",
-          "expr": "shareframe_frame_uv_events and on (serial_number) shareframe_frame_build_info{serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"}"
-        }
-      ],
-      "description": "Highest CPU temperature since boot and under-voltage/throttle events counted since boot."
-    },
-    {
-      "type": "row",
-      "title": "Device events",
-      "id": 65,
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 159
-      },
-      "panels": []
-    },
-    {
-      "type": "logs",
-      "title": "Device events",
-      "id": 66,
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 24,
-        "x": 0,
-        "y": 160
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= \"$search\" | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.serial_number}}  {{.time}}  [{{.source}}] {{.message}}`"
-        }
-      ],
-      "description": "Persistent device event log shipped with each heartbeat: boots, crashes, OOM kills, updates, WiFi fallbacks, remote commands. Frame time, not ingest time."
+      "description": "Threads and open file descriptors per app service; growth = leak. Shows the highest value among the selected frames. Pick one frame at the top to see only that one."
     },
     {
       "type": "row",
       "title": "Raw heartbeats",
       "id": 32,
-      "collapsed": false,
+      "collapsed": true,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 172
+        "y": 205
       },
-      "panels": []
-    },
-    {
-      "type": "logs",
-      "title": "Heartbeat payloads",
-      "id": 33,
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 24,
-        "x": 0,
-        "y": 173
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": true,
-        "showCommonLabels": false,
-        "prettifyLogMessage": true
-      },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
+          "type": "logs",
+          "title": "Heartbeat payloads",
+          "id": 33,
           "datasource": {
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"backend\", serial_number=~\".+\", serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"} |= \"$search\" | regexp `log - (?:b')?(?P<payload>\\{.*\\})'?$` | line_format `{{.payload}}` | json"
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 206
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": true,
+            "showCommonLabels": false,
+            "prettifyLogMessage": true
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"backend\", serial_number=~\".+\", serial_number=~\"$frame\", version=~\"$version\", os_sha=~\"$os_sha\", app_sha=~\"$app_sha\"} |= \"$search\" | regexp `log - (?:b')?(?P<payload>\\{.*\\})'?$` | line_format `{{.payload}}` | json"
+            }
+          ],
+          "description": "The raw telemetry JSON each frame posted. Use Search to grep it."
         }
-      ],
-      "description": "The raw telemetry JSON each frame posted. Use Search to grep it."
+      ]
     }
   ]
 }

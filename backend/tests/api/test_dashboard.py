@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, time
 from types import SimpleNamespace
 
 import pytest
@@ -87,7 +88,9 @@ def test_the_week_runs_monday_to_sunday(alice):
     assert [day["day"] for day in weekly] == ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 
 
-def test_the_week_carries_both_directions(alice):
+def test_the_week_carries_both_directions(alice, alice_user):
+    SentImageFactory(reciever=alice_user)
+
     weekly = alice.get(URL).data["sent_images"]["weekly_activity"]
 
     assert all({"sent_count", "received_count"} <= set(day) for day in weekly)
@@ -104,6 +107,22 @@ def test_an_image_sent_today_counts_on_todays_bar(alice, alice_user):
     after = alice.get(URL).data["sent_images"]["weekly_activity"][today]
     assert after["received_count"] == before["received_count"] + 1
     assert after["sent_count"] == before["sent_count"] + 1
+
+
+def test_the_week_starts_at_local_midnight(alice, alice_user, monkeypatch):
+    monday = timezone.localdate() - timezone.timedelta(
+        days=timezone.localdate().weekday()
+    )
+    just_after_midnight = timezone.make_aware(
+        datetime.combine(monday, time(0, 30))
+    ).astimezone(UTC)
+    monkeypatch.setattr(timezone, "now", lambda: just_after_midnight)
+    before = alice.get(URL).data["sent_images"]["weekly_activity"][0]
+
+    SentImageFactory(reciever=alice_user, sent_at=just_after_midnight)
+
+    after = alice.get(URL).data["sent_images"]["weekly_activity"][0]
+    assert after["received_count"] == before["received_count"] + 1
 
 
 def test_lists_the_users_frames(alice, alice_user):

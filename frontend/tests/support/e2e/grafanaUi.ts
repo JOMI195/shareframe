@@ -18,6 +18,12 @@ export const openDashboard = async (page: Page, uid: string, query: Record<strin
   await page.waitForLoadState('networkidle');
 };
 
+const expandRows = async (page: Page) => {
+  const collapsed = page.getByRole('button', { name: /^Expand row / });
+  while (await collapsed.count()) await collapsed.first().click();
+  await page.waitForLoadState('networkidle');
+};
+
 /** No panel shows an error, and only the allowlisted ones show "No data". */
 export const expectDashboardRenders = async (page: Page, dashboard: Dashboard) => {
   const allowed = EXPECTED_EMPTY[dashboard.uid] ?? {};
@@ -31,6 +37,7 @@ export const expectDashboardRenders = async (page: Page, dashboard: Dashboard) =
       await expect(page.getByTestId(/^data-testid Panel header /).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
     }
+    await expandRows(page);
     const problems: string[] = [];
     for (const title of titles) {
       const sections = page.getByTestId(`data-testid Panel header ${title}`);

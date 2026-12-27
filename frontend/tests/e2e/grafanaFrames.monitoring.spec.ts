@@ -1,16 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { seedFrame } from '../support/e2e/board';
 import { closeConnection, rejectedConnection, runFrameSession, sendHeartbeat } from '../support/e2e/frameSim';
-import { type Dashboard, loadDashboard, panelNumber, panelRows, panelSum } from '../support/e2e/grafana';
+import { type Dashboard, loadDashboard, mappedText, panelNumber, panelRows, panelSum, queryTarget } from '../support/e2e/grafana';
 import { expectEveryPanelHasData } from '../support/e2e/grafanaExpectedEmpty';
 import { expectDashboardRenders, grafanaAuthHeaders, openDashboard, renderedText } from '../support/e2e/grafanaUi';
 import { composeExec, runInBackend } from '../support/e2e/stack';
 
 const frameA = seedFrame('seed-frame-main');
 const frameB = seedFrame('seed-frame-office');
+const staleFrame = seedFrame('seed-frame-spare');
 
 const BUILD = { version: '7.9.1', app_sha: 'e2e0app', os_sha: 'e2e0os', kernel: '6.6.99-e2e', boot_slot: 'B', sd_card: 'e2e-sd-32g' };
 const EVENT = 'e2e monitoring display refresh';
+// The line shareframe-hardware's boot-event writes.
+const BOOT = 'version=7.9.1 slot=B boot_count=40 unclean=1 pstore=0 reason=watchdog rsts=0x00001020';
+const BOOT_WITHOUT_REASON = 'version=7.0.0 slot=A boot_count=3 unclean=0';
 
 // Distinct values, so a panel reading the wrong field cannot pass by accident.
 const telemetryA = {
@@ -52,10 +56,18 @@ const telemetryA = {
   proc_display_rss_bytes: 8_388_608,
   proc_display_threads: 6,
   proc_display_fds: 21,
-  events: [{ seq: 1, time: new Date().toISOString(), source: 'display', message: EVENT }],
+  events: [
+    { seq: 1, time: new Date().toISOString(), source: 'display', message: EVENT },
+    { seq: 2, time: new Date().toISOString(), source: 'boot', message: BOOT },
+  ],
 };
 
-const telemetryB = { ...telemetryA, health_state: 'degraded', display_running: false, events: [] };
+const telemetryB = {
+  ...telemetryA,
+  health_state: 'degraded',
+  display_running: false,
+  events: [{ seq: 1, time: new Date().toISOString(), source: 'boot', message: BOOT_WITHOUT_REASON }],
+};
 
 const SCRAPE = { timeout: 180_000, intervals: [5_000] };
 
@@ -72,6 +84,18 @@ const groundTruth = async () => {
   );
   return JSON.parse(out.match(/TRUTH(\{.*\})/)![1]) as { registered: number; reporting: number };
 };
+
+const leaveStaleConnection = () =>
+  runInBackend(
+    [
+      'from datetime import timedelta',
+      'from django.utils import timezone',
+      'from frames.models import Frame, FrameWebsocketConnection',
+      `frame = Frame.objects.get(public_serial_number="${staleFrame.serial}")`,
+      'Frame.objects.filter(pk=frame.pk).update(last_seen=timezone.now() - timedelta(days=1))',
+      'FrameWebsocketConnection.objects.create(frame=frame, channel_name="e2e-stale-channel")',
+    ].join('\n'),
+  );
 
 test.describe('grafana frames dashboard', () => {
   test.use({ extraHTTPHeaders: grafanaAuthHeaders });
@@ -91,6 +115,7 @@ test.describe('grafana frames dashboard', () => {
     await sendHeartbeat(frameB.seed_b64, frameB.serial, telemetryB);
     expect(await rejectedConnection()).toBe(403);
     expect(await closeConnection(frameB.seed_b64)).toBe(4002);
+    await leaveStaleConnection();
     // The reaper runs every 15 minutes; run it once so its panel does not depend on timing.
     await composeExec('backend', ['python', 'manage.py', 'run_celery_delete_inactive_connections_task']);
     const stats = await session;
@@ -138,8 +163,8 @@ test.describe('grafana frames dashboard', () => {
   test('display and fault panels show the reported values', async () => {
     const expected: [string, number, { refId?: string; labels?: Record<string, string> }?][] = [
       ['Image refreshes', 30],
-      ['Display failures', 1, { refId: 'A' }],
-      ['Display failures', 4, { refId: 'B' }],
+      ['Display refresh failures', 1],
+      ['Display power-on failures', 4],
       ['Refresh duration', 4200],
       ['Consecutive display failures', 5],
       ['Images on frame', 12],
@@ -150,8 +175,8 @@ test.describe('grafana frames dashboard', () => {
       ['RSS per service', 8_388_608, { labels: { service: 'display' } }],
       ['Threads & fds per service', 6, { refId: 'A' }],
       ['Threads & fds per service', 21, { refId: 'B' }],
-      ['Peaks this boot', 61.5, { refId: 'A' }],
-      ['Peaks this boot', 3, { refId: 'B' }],
+      ['Peak temperature this boot', 61.5],
+      ['Under-voltage events', 3],
     ];
     for (const [title, value, options] of expected) {
       expect(await panelNumber(dashboard, title, { ...onlyA, ...options }), title).toBe(value);
@@ -165,8 +190,9 @@ test.describe('grafana frames dashboard', () => {
     expect(await panelNumber(dashboard, 'Build provenance per frame', { ...onlyA, labels: { serial_number: serial, version: BUILD.version, os_sha: BUILD.os_sha, app_sha: BUILD.app_sha, kernel: BUILD.kernel } })).toBe(1);
     expect(await panelNumber(dashboard, 'SD card per frame', { ...onlyA, fromMs: startedAt, labels: { serial_number: serial, sd_card: BUILD.sd_card } })).toBeGreaterThanOrEqual(500);
     expect(await panelNumber(dashboard, 'Release versions', { ...onlyA, labels: { version: BUILD.version } })).toBe(1);
-    for (const [machine, state] of [['screen', 'slideshow'], ['wifi', 'connected'], ['update', 'idle']]) {
-      expect(await panelNumber(dashboard, 'Current state per frame', { ...onlyA, labels: { serial_number: serial, machine, state } }), machine).toBe(1);
+    for (const [title, label] of [['Screen per frame', 'slideshow'], ['Wi-Fi mode per frame', 'connected'], ['Update phase per frame', 'idle']]) {
+      const code = await panelNumber(dashboard, title, { ...onlyA, labels: { serial_number: serial } });
+      expect(mappedText(dashboard, title, code), title).toBe(label);
     }
   });
 
@@ -180,7 +206,40 @@ test.describe('grafana frames dashboard', () => {
     expect(await panelSum(dashboard, 'Heartbeat presence', { ...range, ...onlyA, labels: { serial_number: frameA.serial } })).toBe(2);
     expect(await panelRows(dashboard, 'Device events', { ...range, ...onlyA, contains: EVENT })).toBeGreaterThanOrEqual(1);
     expect(await panelRows(dashboard, 'Heartbeat payloads', { ...range, ...onlyA })).toBe(2);
-    expect(await panelSum(dashboard, 'Stale connections reaped', range)).toBeGreaterThanOrEqual(1);
+  });
+
+  test('connection charts follow the frame filter', async () => {
+    const range = { fromMs: startedAt, intervalSecs: 5 };
+    const stale = { variables: { frame: staleFrame.serial } };
+
+    for (const only of [onlyA, onlyB]) {
+      expect(await panelSum(dashboard, 'Websocket connections', { ...range, ...only, refId: 'A' })).toBe(1);
+      expect(await panelSum(dashboard, 'Websocket connections', { ...range, ...only, refId: 'C' })).toBe(0);
+    }
+    expect(await panelSum(dashboard, 'Disconnect close codes', { ...range, ...onlyB, labels: { close_code: '4002' } })).toBe(1);
+    expect(await panelSum(dashboard, 'Disconnect close codes', { ...range, ...onlyA, labels: { close_code: '4002' } })).toBe(0);
+    expect(await panelSum(dashboard, 'Stale connections reaped', { ...range, ...stale })).toBe(1);
+    expect(await panelSum(dashboard, 'Stale connections reaped', { ...range, ...onlyA })).toBe(0);
+  });
+
+  test('boots are listed with their reason, once each', async () => {
+    const range = { fromMs: startedAt, intervalSecs: 5 };
+
+    // Both of A's heartbeats carry the same event, as after a lost response.
+    expect(await panelSum(dashboard, 'Boots by reason', { ...range, ...onlyA, labels: { reason: 'watchdog' } })).toBe(2);
+    expect(await panelSum(dashboard, 'Boots by reason', { ...range, ...onlyB, labels: { reason: 'not reported' } })).toBe(1);
+    expect(await panelRows(dashboard, 'Recent boots', { ...range, ...onlyA })).toBe(1);
+    const boot = { serial_number: frameA.serial, release: '7.9.1', reason: 'watchdog' };
+    expect(await panelNumber(dashboard, 'Recent boots', { ...range, ...onlyA, labels: boot })).toBeGreaterThanOrEqual(startedAt);
+  });
+
+  test('only boot events carry the label Loki keeps longer', async () => {
+    const expr = `sum by (event) (count_over_time({job="backend", logger="frames.telemetry"} |= "${frameA.serial}" |= "kind" [$__range]))`;
+    const datasource = { type: 'loki', uid: 'loki' };
+    const { series } = await queryTarget(dashboard, { refId: 'A', expr, datasource, queryType: 'instant' }, { fromMs: startedAt });
+    const counts = Object.fromEntries(series.map(({ labels, last }) => [labels.event ?? 'other', last]));
+    // Two heartbeats, each with one boot and one other event.
+    expect(counts).toEqual({ boot: 2, other: 2 });
   });
 
   test('every panel has data', async () => {

@@ -20,7 +20,7 @@ const PrivacyPolicy = () => {
             <p>ShareFrame ist ein privat betriebenes, nicht kommerzielles Angebot. Konten werden nur auf Einladung angelegt.</p>
             <p>Die verwendeten Begriffe sind nicht geschlechtsspezifisch.</p>
 
-            <p>Stand: 27. November 2026</p>
+            <p>Stand: 27. Dezember 2026</p>
             <h2>Inhaltsübersicht</h2>
             <ul>
                 <li><a href="#m716">Präambel</a></li>
@@ -165,7 +165,7 @@ const PrivacyPolicy = () => {
                 <li><strong>Verarbeitete Datenarten:</strong> Gerätedaten (Seriennummern, Softwarestand, IP-Adresse im lokalen Netzwerk, Verbindungs- und Aktualisierungszeitpunkte, technische Zustands- und Fehlermeldungen).</li>
                 <li><strong>Betroffene Personen:</strong> Inhaber von Bilderrahmen.</li>
                 <li><strong>Zwecke der Verarbeitung:</strong> Erbringung vertraglicher Leistungen und Erfüllung vertraglicher Pflichten; Informationstechnische Infrastruktur; Sicherheitsmaßnahmen.</li>
-                <li><strong>Aufbewahrung und Löschung:</strong> Der jeweils letzte Gerätezustand wird überschrieben. Fehlermeldungen werden wie Logfiles behandelt. Wird der Bilderrahmen vom Konto entfernt oder das Konto gelöscht, heben wir die Zuordnung zu Ihrer Person auf. Die Gerätedaten bleiben dann ohne Personenbezug gespeichert, damit der Bilderrahmen neu eingerichtet werden kann.</li>
+                <li><strong>Aufbewahrung und Löschung:</strong> Der jeweils letzte Gerätezustand wird überschrieben. Fehlermeldungen werden wie Logfiles behandelt. Technische Zustandsmeldungen bewahren wir nur so lange auf, wie es für Betrieb und Fehlersuche erforderlich ist. Wird der Bilderrahmen vom Konto entfernt oder das Konto gelöscht, heben wir die Zuordnung zu Ihrer Person auf. Die Gerätedaten bleiben dann ohne Personenbezug gespeichert, damit der Bilderrahmen neu eingerichtet werden kann.</li>
                 <li><strong>Rechtsgrundlagen:</strong> Vertragserfüllung und vorvertragliche Anfragen (Art. 6 Abs. 1 S. 1 lit. b) DSGVO). Berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f) DSGVO).</li>
             </ul>
 

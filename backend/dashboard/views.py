@@ -75,7 +75,7 @@ class DashboardAPIViewSet(viewsets.ViewSet):
             # Weekly Activity Data (last 7 days starting from Monday)
             def get_last_7_days():
                 """Get the last 7 days starting from Monday"""
-                today = now.date()
+                today = timezone.localdate(now)
                 day_of_week = today.weekday()  # 0 is Monday, 6 is Sunday
 
                 # Calculate start of current week (Monday)

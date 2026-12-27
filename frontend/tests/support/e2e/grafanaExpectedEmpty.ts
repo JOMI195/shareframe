@@ -3,11 +3,7 @@ import { type Dashboard, panelsOf, queryPanel, type QueryOptions } from './grafa
 
 /** Panels allowed to stay empty on the test stack, with the reason. Keyed by dashboard uid, then panel title. */
 export const EXPECTED_EMPTY: Record<string, Record<string, string>> = {
-  'shareframe-backup': {
-    'Failed step': 'only shows a step that failed',
-  },
   'shareframe-logs': {
-    'Error share': 'no backend ERROR lines on a healthy stack',
     '5xx by view': 'no endpoint fails on purpose',
     'Exceptions by type': 'no endpoint fails on purpose',
     'Celery errors': 'no task fails on purpose',

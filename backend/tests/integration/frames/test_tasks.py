@@ -71,6 +71,18 @@ def test_reports_what_it_closed(frame, settings):
     )
 
 
+def test_names_each_frame_it_disconnects(frame, settings, caplog):
+    connection_for(frame, stale_time(settings))
+
+    with caplog.at_level("INFO", logger="celery.frames"):
+        close_and_delete_long_inactive_frame_websocket_connections()
+
+    assert (
+        f"Closed stale connection serial={frame.public_serial_number}"
+        in caplog.messages
+    )
+
+
 def test_nothing_to_do_is_reported_as_zero():
     assert close_and_delete_long_inactive_frame_websocket_connections().startswith(
         "Closed and deleted 0 "

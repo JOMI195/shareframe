@@ -12,7 +12,7 @@
   "graphTooltip": 1,
   "refresh": "1m",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "templating": {
@@ -123,7 +123,7 @@
       ],
       "asDropdown": true,
       "includeVars": false,
-      "keepTime": true,
+      "keepTime": false,
       "icon": "external link",
       "targetBlank": false,
       "url": ""
@@ -138,7 +138,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 6,
         "x": 0,
         "y": 0
@@ -147,7 +147,8 @@
         "defaults": {
           "unit": "short",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "blue"
           },
           "mappings": [],
           "thresholds": {
@@ -173,12 +174,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "area",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -191,7 +195,8 @@
         }
       ],
       "description": "Backend log volume per second under the current filters.",
-      "id": 1
+      "id": 1,
+      "interval": "1m"
     },
     {
       "type": "stat",
@@ -201,7 +206,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 6,
         "x": 6,
         "y": 0
@@ -217,7 +222,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -240,12 +245,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -258,7 +266,8 @@
         }
       ],
       "description": "ERROR lines per second.",
-      "id": 2
+      "id": 2,
+      "interval": "1m"
     },
     {
       "type": "stat",
@@ -268,7 +277,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 6,
         "x": 12,
         "y": 0
@@ -284,7 +293,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -311,12 +320,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -325,7 +337,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=~\"$logger\", level=\"ERROR\"} |= \"$search\" [$__range])) / sum(count_over_time({job=\"backend\", logger=~\"$logger\"} |= \"$search\" [$__range])) * 100"
+          "expr": "(sum(count_over_time({job=\"backend\", logger=~\"$logger\", level=\"ERROR\"} |= \"$search\" [$__range])) or vector(0)) / sum(count_over_time({job=\"backend\", logger=~\"$logger\"} |= \"$search\" [$__range])) * 100"
         }
       ],
       "description": "ERROR lines as a share of all backend lines in the range.",
@@ -339,7 +351,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 6,
         "x": 18,
         "y": 0
@@ -382,7 +394,10 @@
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -399,305 +414,6 @@
     },
     {
       "type": "row",
-      "title": "Auth",
-      "collapsed": false,
-      "panels": [],
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 4
-      },
-      "id": 22
-    },
-    {
-      "type": "stat",
-      "title": "App logins",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0,
-          "links": [
-            {
-              "title": "Auth",
-              "url": "/d/shareframe-auth?${__url_time_range}"
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Login: \" [$__range])) or vector(0)"
-        }
-      ],
-      "description": "Successful sign-ins in the time range. Click through for the Auth dashboard.",
-      "id": 23
-    },
-    {
-      "type": "stat",
-      "title": "Failed logins",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 10
-              }
-            ]
-          },
-          "decimals": 0,
-          "links": [
-            {
-              "title": "Auth",
-              "url": "/d/shareframe-auth?${__url_time_range}"
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Failed login attempt\" [$__range])) or vector(0)"
-        }
-      ],
-      "description": "Wrong email or password in the time range. Ten per minute from one IP trip the login throttle. Click through for the Auth dashboard.",
-      "id": 24
-    },
-    {
-      "type": "stat",
-      "title": "Token rejections",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 20
-              }
-            ]
-          },
-          "decimals": 0,
-          "links": [
-            {
-              "title": "Auth",
-              "url": "/d/shareframe-auth?${__url_time_range}"
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |~ \"Access token rejected|Token refresh rejected\" [$__range])) or vector(0)"
-        }
-      ],
-      "description": "Requests with an invalid, expired or forged access or refresh cookie. Click through for the Auth dashboard.",
-      "id": 25
-    },
-    {
-      "type": "stat",
-      "title": "Valid sessions",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0,
-          "links": [
-            {
-              "title": "Auth",
-              "url": "/d/shareframe-auth?${__url_time_range}"
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "shareframe_auth_sessions_active",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "description": "Refresh tokens that are neither expired nor blacklisted. Every sign-in without logout keeps one for the refresh lifetime, so this counts usable sessions, not people online. Click through for the Auth dashboard.",
-      "id": 26
-    },
-    {
-      "type": "row",
       "title": "API",
       "collapsed": false,
       "panels": [],
@@ -705,7 +421,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 9
+        "y": 3
       },
       "id": 5
     },
@@ -725,9 +441,9 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -739,19 +455,80 @@
           },
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(^|\\s)2..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(^|\\s)[13]..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(^|\\s)4..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(^|\\s)5..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
-            "lastNotNull",
             "max"
           ]
         }
@@ -773,7 +550,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 10
+        "y": 4
       },
       "id": 6,
       "interval": "2m"
@@ -795,8 +572,8 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -807,9 +584,12 @@
             },
             "thresholdsStyle": {
               "mode": "dashed"
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
             }
           },
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -824,16 +604,48 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "lastNotNull",
@@ -869,7 +681,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 10
+        "y": 4
       },
       "id": 7,
       "interval": "2m"
@@ -890,8 +702,8 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -900,16 +712,20 @@
             "stacking": {
               "mode": "none",
               "group": "A"
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
             }
-          },
-          "min": 0
+          }
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
@@ -918,7 +734,9 @@
           "calcs": [
             "lastNotNull",
             "max"
-          ]
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         }
       },
       "targets": [
@@ -938,7 +756,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 10
+        "y": 4
       },
       "id": 8,
       "interval": "2m"
@@ -953,36 +771,41 @@
       "description": "Server errors per view.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
             "axisPlacement": "auto",
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 0,
+            "barWidthFactor": 0.8
           },
-          "min": 0
+          "min": 0,
+          "decimals": 0,
+          "noValue": "No server errors"
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1004,9 +827,9 @@
       ],
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 6,
         "x": 0,
-        "y": 18
+        "y": 12
       },
       "id": 9,
       "interval": "2m"
@@ -1021,36 +844,41 @@
       "description": "Unhandled exceptions raised in views, by exception class.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
             "axisPlacement": "auto",
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 0,
+            "barWidthFactor": 0.8
           },
-          "min": 0
+          "min": 0,
+          "decimals": 0,
+          "noValue": "No exceptions"
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1072,9 +900,9 @@
       ],
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 18
+        "w": 6,
+        "x": 6,
+        "y": 12
       },
       "id": 10,
       "interval": "2m"
@@ -1096,8 +924,8 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -1109,33 +937,17 @@
           },
           "min": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "p95 duration"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "lastNotNull",
@@ -1154,9 +966,87 @@
           "legendFormat": "{{process}} queries/s",
           "instant": false,
           "range": true
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 12
+      },
+      "id": 11,
+      "interval": "2m"
+    },
+    {
+      "type": "timeseries",
+      "title": "Query duration p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "95th percentile duration of a database query.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
         },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 duration"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        }
+      },
+      "targets": [
         {
-          "refId": "B",
+          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1169,11 +1059,11 @@
       ],
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 18
+        "w": 6,
+        "x": 18,
+        "y": 12
       },
-      "id": 11,
+      "id": 27,
       "interval": "2m"
     },
     {
@@ -1185,7 +1075,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 20
       },
       "id": 12
     },
@@ -1257,8 +1147,7 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "basic"
+                  "type": "color-text"
                 }
               },
               {
@@ -1267,7 +1156,7 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "green",
+                      "color": "text",
                       "value": null
                     },
                     {
@@ -1276,6 +1165,30 @@
                     }
                   ]
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Since failure"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "never"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Task"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 570
               }
             ]
           }
@@ -1378,10 +1291,10 @@
         }
       ],
       "gridPos": {
-        "h": 9,
+        "h": 8,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 21
       },
       "id": 13
     },
@@ -1402,8 +1315,8 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -1436,11 +1349,12 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "lastNotNull",
@@ -1465,7 +1379,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 36
+        "y": 29
       },
       "id": 14
     },
@@ -1486,8 +1400,8 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -1504,11 +1418,12 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "lastNotNull",
@@ -1544,7 +1459,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 36
+        "y": 29
       },
       "id": 15
     },
@@ -1558,36 +1473,40 @@
       "description": "Keys evicted under maxmemory. Anything above 0 is a reason to look.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
             "axisPlacement": "auto",
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 0,
+            "barWidthFactor": 0.8
           },
-          "min": 0
+          "min": 0,
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1611,7 +1530,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 36
+        "y": 29
       },
       "id": 16,
       "interval": "2m"
@@ -1645,23 +1564,23 @@
         }
       ],
       "gridPos": {
-        "h": 10,
+        "h": 7,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 36
       },
       "id": 17
     },
     {
       "type": "row",
-      "title": "Logs",
+      "title": "Log volume",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 43
       },
       "id": 18
     },
@@ -1673,10 +1592,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 7,
+        "h": 8,
         "w": 12,
         "x": 0,
-        "y": 54
+        "y": 44
       },
       "fieldConfig": {
         "defaults": {
@@ -1686,8 +1605,8 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1765,17 +1684,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true,
+          "width": 300
         }
       },
       "targets": [
@@ -1785,11 +1707,13 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (level) (rate({job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\" [$__auto]))",
+          "expr": "sum by (level) (rate({job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\" | label_format level=`{{ .level | default \"none\" }}` [$__auto]))",
           "legendFormat": "{{level}}"
         }
       ],
-      "id": 19
+      "id": 19,
+      "description": "Log lines per second, split by level.",
+      "interval": "1m"
     },
     {
       "type": "timeseries",
@@ -1799,10 +1723,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 7,
+        "h": 8,
         "w": 12,
         "x": 12,
-        "y": 54
+        "y": 44
       },
       "fieldConfig": {
         "defaults": {
@@ -1812,8 +1736,8 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "lineWidth": 1,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1891,17 +1815,20 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true,
+          "width": 300
         }
       },
       "targets": [
@@ -1911,48 +1838,63 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(10, sum by (logger) (rate({job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\" [$__auto])))",
+          "expr": "topk(10, sum by (logger) (rate({job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\" | label_format logger=`{{ .logger | default \"none\" }}` [$__auto])))",
           "legendFormat": "{{logger}}"
         }
       ],
       "id": 20,
-      "description": "Top 10 loggers by volume. Websocket traffic appears as websockets.frames / daphne.*."
+      "description": "Top 10 loggers by volume. Websocket traffic appears as websockets.frames / daphne.*.",
+      "interval": "1m"
     },
     {
-      "type": "logs",
-      "title": "Backend logs",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
+      "id": 28,
+      "type": "row",
+      "title": "Logs",
+      "collapsed": true,
       "gridPos": {
-        "h": 18,
+        "h": 1,
         "w": 24,
         "x": 0,
-        "y": 61
+        "y": 52
       },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
+          "type": "logs",
+          "title": "Backend logs",
           "datasource": {
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\""
+          "gridPos": {
+            "h": 18,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"backend\", logger=~\"$logger\", level=~\"$level\"} |= \"$search\""
+            }
+          ],
+          "description": "Django, Celery, websocket and application-server logs. Narrow with the Logger, Level and Search variables above.",
+          "id": 21
         }
-      ],
-      "description": "Django, Celery, websocket and application-server logs. Narrow with the Logger, Level and Search variables above.",
-      "id": 21
+      ]
     }
   ]
 }
