@@ -3746,6 +3746,486 @@
       }
     },
     {
+      "type": "timeseries",
+      "title": "Boots by reason",
+      "id": 75,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 76
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 100,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.9
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kernel-crash"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C93434"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "watchdog"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E06CC0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "power-loss"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C98500"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "update-rollback"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7D4FE0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "weekly"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F9E75"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "update"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2A78D6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "remote"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3FA7C9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "requested"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5FB894"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shutdown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#4E6FA8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "first-boot"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8FB8DE"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9A9A9A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "not reported"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#666666"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (reason) (count_over_time({job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= `\"source\": \"boot\"` | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.message}}` | regexp `version=(?P<release>\\S+)` | regexp `reason=(?P<reason>[a-z-]+)(?: |$)` | label_format reason=`{{ if .reason }}{{ .reason }}{{ else }}not reported{{ end }}` [$__interval] offset -$__interval))",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "description": "Why frames restarted. Faults: kernel-crash, watchdog, power-loss and update-rollback; the others are orderly restarts. Counted when the frame reports the boot, so an offline frame adds its boots once it reconnects; a report sent twice counts twice. \"not reported\" is firmware without boot reasons. Reaches back 7 days, like all logs. The version and sha filters do not apply.",
+      "interval": "10m",
+      "maxDataPoints": 50
+    },
+    {
+      "type": "table",
+      "title": "Recent boots",
+      "id": 76,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "One row per boot, by when the frame reported it. Frame time can lag behind: the board starts from its last saved clock until it is online. The version and sha filters do not apply.",
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 10,
+        "y": 76
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "instant",
+          "expr": "min_over_time({job=\"backend\", logger=\"frames.telemetry\"} |= `\"kind\": \"event\"` |= `\"source\": \"boot\"` | regexp ` - (?P<payload>\\{\"kind\".*\\})$` | line_format `{{.payload}}` | json | serial_number=~\"$frame\" | line_format `{{.message}}` | regexp `version=(?P<release>\\S+)` | regexp `reason=(?P<reason>[a-z-]+)(?: |$)` | label_format reason=`{{ if .reason }}{{ .reason }}{{ else }}not reported{{ end }}` | label_format received=`{{ __timestamp__ | unixEpochMillis }}` | unwrap received [$__range]) by (serial_number, seq, time, release, reason)"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "seq": true
+            },
+            "renameByName": {
+              "Value #A": "Received",
+              "serial_number": "Frame",
+              "reason": "Reason",
+              "release": "Release",
+              "time": "Frame time"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "serial_number": 1,
+              "reason": 2,
+              "release": 3,
+              "time": 4
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Received",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Received"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Frame"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reason"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "pill"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "kernel-crash": {
+                        "color": "#C93434",
+                        "index": 0
+                      },
+                      "watchdog": {
+                        "color": "#E06CC0",
+                        "index": 1
+                      },
+                      "power-loss": {
+                        "color": "#C98500",
+                        "index": 2
+                      },
+                      "update-rollback": {
+                        "color": "#7D4FE0",
+                        "index": 3
+                      },
+                      "weekly": {
+                        "color": "#1F9E75",
+                        "index": 4
+                      },
+                      "update": {
+                        "color": "#2A78D6",
+                        "index": 5
+                      },
+                      "remote": {
+                        "color": "#3FA7C9",
+                        "index": 6
+                      },
+                      "requested": {
+                        "color": "#5FB894",
+                        "index": 7
+                      },
+                      "shutdown": {
+                        "color": "#4E6FA8",
+                        "index": 8
+                      },
+                      "first-boot": {
+                        "color": "#8FB8DE",
+                        "index": 9
+                      },
+                      "unknown": {
+                        "color": "#9A9A9A",
+                        "index": 10
+                      },
+                      "not reported": {
+                        "color": "#666666",
+                        "index": 11
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Release"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "type": "row",
       "title": "Resources",
       "id": 17,
@@ -3754,7 +4234,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 76
+        "y": 84
       },
       "panels": []
     },
@@ -3770,7 +4250,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 77
+        "y": 85
       },
       "fieldConfig": {
         "defaults": {
@@ -3850,7 +4330,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 77
+        "y": 85
       },
       "fieldConfig": {
         "defaults": {
@@ -3926,7 +4406,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 84
+        "y": 92
       },
       "fieldConfig": {
         "defaults": {
@@ -4011,7 +4491,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 84
+        "y": 92
       },
       "fieldConfig": {
         "defaults": {
@@ -4088,7 +4568,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 92
+        "y": 100
       },
       "fieldConfig": {
         "defaults": {
@@ -4165,7 +4645,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 92
+        "y": 100
       },
       "fieldConfig": {
         "defaults": {
@@ -4261,7 +4741,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 100
+        "y": 108
       },
       "panels": []
     },
@@ -4277,7 +4757,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 101
+        "y": 109
       },
       "fieldConfig": {
         "defaults": {
@@ -4353,7 +4833,7 @@
         "h": 7,
         "w": 16,
         "x": 8,
-        "y": 101
+        "y": 109
       },
       "fieldConfig": {
         "defaults": {
@@ -4431,7 +4911,7 @@
         "h": 7,
         "w": 16,
         "x": 0,
-        "y": 108
+        "y": 116
       },
       "fieldConfig": {
         "defaults": {
@@ -4488,7 +4968,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 108
+        "y": 116
       },
       "targets": [
         {
@@ -4603,7 +5083,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 115
+        "y": 123
       },
       "panels": []
     },
@@ -4619,7 +5099,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 116
+        "y": 124
       },
       "fieldConfig": {
         "defaults": {
@@ -4698,7 +5178,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 116
+        "y": 124
       },
       "fieldConfig": {
         "defaults": {
@@ -4788,7 +5268,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 123
+        "y": 131
       },
       "fieldConfig": {
         "defaults": {
@@ -4867,7 +5347,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 123
+        "y": 131
       },
       "fieldConfig": {
         "defaults": {
@@ -4946,7 +5426,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 130
+        "y": 138
       },
       "fieldConfig": {
         "defaults": {
@@ -5023,7 +5503,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 137
+        "y": 145
       },
       "panels": []
     },
@@ -5039,7 +5519,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 138
+        "y": 146
       },
       "fieldConfig": {
         "defaults": {
@@ -5118,7 +5598,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 138
+        "y": 146
       },
       "fieldConfig": {
         "defaults": {
@@ -5197,7 +5677,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 138
+        "y": 146
       },
       "fieldConfig": {
         "defaults": {
@@ -5276,7 +5756,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 145
+        "y": 153
       },
       "fieldConfig": {
         "defaults": {
@@ -5355,7 +5835,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 145
+        "y": 153
       },
       "fieldConfig": {
         "defaults": {
@@ -5434,7 +5914,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 152
+        "y": 160
       },
       "fieldConfig": {
         "defaults": {
@@ -5524,7 +6004,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 152
+        "y": 160
       },
       "fieldConfig": {
         "defaults": {
@@ -5611,7 +6091,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 159
+        "y": 167
       },
       "panels": []
     },
@@ -5627,7 +6107,7 @@
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 160
+        "y": 168
       },
       "options": {
         "showTime": true,
@@ -5660,7 +6140,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 172
+        "y": 180
       },
       "panels": []
     },
@@ -5676,7 +6156,7 @@
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 173
+        "y": 181
       },
       "options": {
         "showTime": true,

@@ -11,6 +11,9 @@ const frameB = seedFrame('seed-frame-office');
 
 const BUILD = { version: '7.9.1', app_sha: 'e2e0app', os_sha: 'e2e0os', kernel: '6.6.99-e2e', boot_slot: 'B', sd_card: 'e2e-sd-32g' };
 const EVENT = 'e2e monitoring display refresh';
+// The line shareframe-hardware's boot-event writes.
+const BOOT = 'version=7.9.1 slot=B boot_count=40 unclean=1 pstore=0 reason=watchdog rsts=0x00001020';
+const BOOT_WITHOUT_REASON = 'version=7.0.0 slot=A boot_count=3 unclean=0';
 
 // Distinct values, so a panel reading the wrong field cannot pass by accident.
 const telemetryA = {
@@ -52,10 +55,18 @@ const telemetryA = {
   proc_display_rss_bytes: 8_388_608,
   proc_display_threads: 6,
   proc_display_fds: 21,
-  events: [{ seq: 1, time: new Date().toISOString(), source: 'display', message: EVENT }],
+  events: [
+    { seq: 1, time: new Date().toISOString(), source: 'display', message: EVENT },
+    { seq: 2, time: new Date().toISOString(), source: 'boot', message: BOOT },
+  ],
 };
 
-const telemetryB = { ...telemetryA, health_state: 'degraded', display_running: false, events: [] };
+const telemetryB = {
+  ...telemetryA,
+  health_state: 'degraded',
+  display_running: false,
+  events: [{ seq: 1, time: new Date().toISOString(), source: 'boot', message: BOOT_WITHOUT_REASON }],
+};
 
 const SCRAPE = { timeout: 180_000, intervals: [5_000] };
 
@@ -181,6 +192,17 @@ test.describe('grafana frames dashboard', () => {
     expect(await panelRows(dashboard, 'Device events', { ...range, ...onlyA, contains: EVENT })).toBeGreaterThanOrEqual(1);
     expect(await panelRows(dashboard, 'Heartbeat payloads', { ...range, ...onlyA })).toBe(2);
     expect(await panelSum(dashboard, 'Stale connections reaped', range)).toBeGreaterThanOrEqual(1);
+  });
+
+  test('boots are listed with their reason, once each', async () => {
+    const range = { fromMs: startedAt, intervalSecs: 5 };
+
+    // Both of A's heartbeats carry the same event, as after a lost response.
+    expect(await panelSum(dashboard, 'Boots by reason', { ...range, ...onlyA, labels: { reason: 'watchdog' } })).toBe(2);
+    expect(await panelSum(dashboard, 'Boots by reason', { ...range, ...onlyB, labels: { reason: 'not reported' } })).toBe(1);
+    expect(await panelRows(dashboard, 'Recent boots', { ...range, ...onlyA })).toBe(1);
+    const boot = { serial_number: frameA.serial, release: '7.9.1', reason: 'watchdog' };
+    expect(await panelNumber(dashboard, 'Recent boots', { ...range, ...onlyA, labels: boot })).toBeGreaterThanOrEqual(startedAt);
   });
 
   test('every panel has data', async () => {
