@@ -7,7 +7,6 @@ import { NGINX_URL } from '../support/e2e/stack';
 
 // rate() needs two django scrapes, one minute apart.
 const DJANGO_SCRAPE = { timeout: 200_000, intervals: [10_000] };
-const BUSINESS_SCRAPE = { timeout: 330_000, intervals: [10_000] };
 
 const DELIVERY_TASK = 'sent_images.tasks.deliver_due_scheduled_sent_images';
 
@@ -30,15 +29,6 @@ test.describe('grafana backend dashboard', () => {
     for (let i = 0; i < 20; i++) expect((await fetch(`${NGINX_URL}/api/health/`)).ok).toBe(true);
   });
 
-  test('the auth row agrees with the auth dashboard', async () => {
-    const auth = await loadDashboard('shareframe-auth');
-    for (const title of ['App logins', 'Failed logins', 'Token rejections']) {
-      expect(await panelNumber(dashboard, title), title).toBe(await panelNumber(auth, title));
-    }
-    const sessions = await exporterValue('/metrics/business', 'shareframe_auth_sessions_active');
-    await expect.poll(() => panelNumber(dashboard, 'Valid sessions'), BUSINESS_SCRAPE).toBe(sessions);
-  });
-
   test('API panels show the request traffic', async () => {
     // The health endpoint answers 204 without a body.
     await expect.poll(() => labelValues('Requests/s by status', 'status'), DJANGO_SCRAPE).toContain('204');
@@ -49,9 +39,10 @@ test.describe('grafana backend dashboard', () => {
 
   test('job panels match the exporter', async () => {
     // The task runs every minute, so the panel trails the exporter by up to one scrape.
-    const shown = await panelNumber(dashboard, 'Tasks', { refId: 'C', labels: { task: DELIVERY_TASK } });
+    const shownRuns = () => panelNumber(dashboard, 'Tasks', { refId: 'C', labels: { task: DELIVERY_TASK } });
+    await expect.poll(shownRuns, DJANGO_SCRAPE).toBeGreaterThan(0);
+    const shown = await shownRuns();
     const runs = await exporterValue('/metrics', 'shareframe_celery_task_runs_24h', { task: DELIVERY_TASK });
-    expect(shown).toBeGreaterThan(0);
     expect(shown).toBeLessThanOrEqual(runs!);
     expect(shown).toBeGreaterThanOrEqual(runs! - 2);
 

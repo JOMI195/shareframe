@@ -45,6 +45,7 @@ export interface Panel {
   type: string;
   targets?: Target[];
   panels?: Panel[];
+  fieldConfig?: { defaults: { mappings?: { options: Record<string, { text?: string }> }[] } };
 }
 
 export interface Dashboard {
@@ -74,6 +75,12 @@ export const panelByTitle = (dashboard: Dashboard, title: string, type?: string)
   if (!panel) throw new Error(`No ${type ?? ''} panel "${title}" on ${dashboard.uid}`);
   return panel;
 };
+
+/** The label a panel shows for a value through its value mappings. */
+export const mappedText = (dashboard: Dashboard, title: string, value: number | null) =>
+  panelByTitle(dashboard, title)
+    .fieldConfig?.defaults.mappings?.map((mapping) => mapping.options[String(value)]?.text)
+    .find(Boolean);
 
 type PanelSelector = QueryOptions & { refId?: string; labels?: Record<string, string>; panelType?: string };
 

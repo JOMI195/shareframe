@@ -43,9 +43,9 @@ test.describe('grafana host dashboard', () => {
   test('database and image storage match the business exporter', async () => {
     const cases: [string, string, () => Promise<number | null>][] = [
       ['Database size', 'A', () => exporterValue('/metrics/business', 'shareframe_database_size_bytes')],
-      ['Image storage', 'C', () => exporterValue('/metrics/business', 'shareframe_images_marked_deleted_total')],
+      ['Stored images', 'C', () => exporterValue('/metrics/business', 'shareframe_images_marked_deleted_total')],
       [
-        'Image storage',
+        'Stored images',
         'B',
         async () =>
           (await exporterValue('/metrics/business', 'shareframe_images_total'))! +

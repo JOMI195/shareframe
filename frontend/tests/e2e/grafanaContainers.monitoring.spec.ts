@@ -2,10 +2,12 @@ import { expect, test } from '@playwright/test';
 import { type Dashboard, loadDashboard, panelByTitle, panelNumber, panelRows, queryPanel } from '../support/e2e/grafana';
 import { expectEveryPanelHasData } from '../support/e2e/grafanaExpectedEmpty';
 import { expectDashboardRenders, grafanaAuthHeaders, openDashboard, renderedText } from '../support/e2e/grafanaUi';
-import { composeContainers, dockerContainerCounts } from '../support/e2e/stack';
+import { compose, composeContainers } from '../support/e2e/stack';
 
 // telegraf collects every 30 s, Prometheus scrapes it every 30 s.
 const TELEGRAF = { timeout: 120_000, intervals: [5_000] };
+// A state change also waits a minute for telegraf to drop the old series.
+const STATE_CHANGE = { timeout: 210_000, intervals: [5_000] };
 
 // Mirrors the processors.enum mapping in telegraf.conf.
 const HEALTH_STATE: Record<string, number> = { healthy: 1, starting: 2, unhealthy: 3 };
@@ -48,13 +50,23 @@ test.describe('grafana containers dashboard', () => {
     expect(await panelNumber(dashboard, 'Unhealthy')).toBe(0);
   });
 
-  test('engine counts match docker info', async () => {
-    await expect
-      .poll(async () => {
-        const counts = await dockerContainerCounts();
-        return [await panelNumber(dashboard, 'Running'), await panelNumber(dashboard, 'Stopped')].join('/') === `${counts.running}/${counts.stopped}`;
-      }, TELEGRAF)
-      .toBe(true);
+  test('a stopped container is counted and listed, but not reported as unhealthy', async () => {
+    const running = (await composeContainers()).filter((container) => container.State === 'running').length;
+    await expect.poll(() => panelNumber(dashboard, 'Running'), TELEGRAF).toBe(running);
+    expect(await panelNumber(dashboard, 'Stopped')).toBe(0);
+
+    // Docker flips a stopped container with a healthcheck to unhealthy.
+    await compose(['stop', 'mailpit'], 60_000);
+    try {
+      await expect.poll(() => panelNumber(dashboard, 'Stopped'), STATE_CHANGE).toBe(1);
+      await expect.poll(() => panelNumber(dashboard, 'Running'), STATE_CHANGE).toBe(running - 1);
+      expect(await panelNumber(dashboard, 'Unhealthy')).toBe(0);
+      const statuses = await seriesByContainer('Container status', 'A');
+      expect(statuses['mailpit-test'].labels.container_status).toBe('exited');
+    } finally {
+      await compose(['start', 'mailpit'], 60_000);
+    }
+    await expect.poll(() => panelNumber(dashboard, 'Stopped'), STATE_CHANGE).toBe(0);
   });
 
   test('resource and log panels cover the app containers', async () => {

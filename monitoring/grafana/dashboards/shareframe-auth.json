@@ -10,7 +10,7 @@
   "version": 1,
   "editable": true,
   "graphTooltip": 1,
-  "refresh": "1m",
+  "refresh": "5m",
   "time": {
     "from": "now-24h",
     "to": "now"
@@ -77,7 +77,7 @@
       ],
       "asDropdown": true,
       "includeVars": false,
-      "keepTime": true,
+      "keepTime": false,
       "icon": "external link",
       "targetBlank": false,
       "url": ""
@@ -92,8 +92,8 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
+        "h": 3,
+        "w": 6,
         "x": 0,
         "y": 0
       },
@@ -132,7 +132,10 @@
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -155,9 +158,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 3,
+        "h": 3,
+        "w": 6,
+        "x": 6,
         "y": 0
       },
       "fieldConfig": {
@@ -171,7 +174,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -194,12 +197,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -222,9 +228,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
+        "h": 3,
+        "w": 6,
+        "x": 12,
         "y": 0
       },
       "fieldConfig": {
@@ -238,7 +244,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -261,12 +267,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -283,78 +292,15 @@
     },
     {
       "type": "stat",
-      "title": "Password rejections",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 0
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Password rejected\" [$__range])) or vector(0)"
-        }
-      ],
-      "description": "Password changes, resets and account deletions refused for a wrong, weak or mismatched password.",
-      "id": 4
-    },
-    {
-      "type": "stat",
       "title": "Token rejections",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 12,
+        "h": 3,
+        "w": 6,
+        "x": 18,
         "y": 0
       },
       "fieldConfig": {
@@ -368,7 +314,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -391,12 +337,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -413,16 +362,16 @@
     },
     {
       "type": "stat",
-      "title": "Valid sessions",
+      "title": "Password rejections",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "loki",
+        "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 15,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -459,7 +408,76 @@
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Password rejected\" [$__range])) or vector(0)"
+        }
+      ],
+      "description": "Password changes, resets and account deletions refused for a wrong, weak or mismatched password.",
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Valid sessions",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -484,10 +502,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 18,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -524,7 +542,10 @@
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -549,10 +570,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 21,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -589,7 +610,10 @@
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -615,7 +639,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 6
       },
       "id": 9
     },
@@ -629,14 +653,14 @@
       "description": "Sign-in outcomes per interval. The channel filter splits the app from the admin site; throttled requests carry no channel.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -645,21 +669,70 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "throttled"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -673,7 +746,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Login: \" |~ \"$channel\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Login: \" |~ \"$channel\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "success"
         },
         {
@@ -682,7 +755,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Failed login attempt\" |~ \"$channel\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Failed login attempt\" |~ \"$channel\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "failed"
         },
         {
@@ -691,7 +764,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Login throttled\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Login throttled\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "throttled"
         }
       ],
@@ -699,10 +772,11 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 5
+        "y": 7
       },
       "id": 10,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "table",
@@ -715,7 +789,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 5
+        "y": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -725,9 +799,42 @@
               "type": "auto"
             },
             "filterable": false
-          }
+          },
+          "noValue": "No failed logins"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -754,7 +861,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sort_desc(topk(10, sum by (ip) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Failed login attempt\" |~ \"$channel\" | regexp `from (?P<ip>\\S+)` [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (ip) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Failed login attempt\" |~ \"$channel\" | regexp `.* from (?P<ip>\\S+) via ` [$__range]))))",
           "queryType": "instant"
         }
       ],
@@ -767,11 +874,13 @@
             },
             "renameByName": {
               "ip": "Client IP",
-              "Value": "Failures"
+              "Value": "Failures",
+              "Value #A": "Failures"
             },
             "indexByName": {
               "ip": 0,
-              "Value": 1
+              "Value": 1,
+              "Value #A": 1
             }
           }
         },
@@ -802,7 +911,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 5
+        "y": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -812,9 +921,42 @@
               "type": "auto"
             },
             "filterable": false
-          }
+          },
+          "noValue": "No failed logins"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -854,11 +996,13 @@
             },
             "renameByName": {
               "account": "Attempted account",
-              "Value": "Failures"
+              "Value": "Failures",
+              "Value #A": "Failures"
             },
             "indexByName": {
               "account": 0,
-              "Value": 1
+              "Value": 1,
+              "Value #A": 1
             }
           }
         },
@@ -889,7 +1033,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 15
       },
       "fieldConfig": {
         "defaults": {
@@ -901,7 +1045,39 @@
             "filterable": false
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logins"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -942,12 +1118,14 @@
             "renameByName": {
               "account": "Account",
               "ip": "Client IP",
-              "Value": "Logins"
+              "Value": "Logins",
+              "Value #A": "Logins"
             },
             "indexByName": {
               "account": 0,
               "ip": 1,
-              "Value": 2
+              "Value": 2,
+              "Value #A": 2
             }
           }
         },
@@ -978,7 +1156,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 13
+        "y": 15
       },
       "fieldConfig": {
         "defaults": {
@@ -988,9 +1166,42 @@
               "type": "auto"
             },
             "filterable": false
-          }
+          },
+          "noValue": "No failed logins"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -1030,11 +1241,13 @@
             },
             "renameByName": {
               "country": "Country",
-              "Value": "Failures"
+              "Value": "Failures",
+              "Value #A": "Failures"
             },
             "indexByName": {
               "country": 0,
-              "Value": 1
+              "Value": 1,
+              "Value #A": 1
             }
           }
         },
@@ -1063,7 +1276,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 23
       },
       "id": 15
     },
@@ -1077,14 +1290,14 @@
       "description": "Silent refreshes, logouts and rejected cookies. A burst of rejections from one IP points at forged or replayed tokens.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1093,25 +1306,121 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "refreshed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "logout"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "access rejected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rejected \\(missing/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rejected \\(revoked/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rejected \\(invalid/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
             "sum"
-          ]
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1121,7 +1430,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Token refreshed\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Token refreshed\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "refreshed"
         },
         {
@@ -1130,7 +1439,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (reason) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Token refresh rejected\" | regexp `rejected \\((?P<reason>\\w+)\\)` [$__auto]))",
+          "expr": "sum by (reason) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Token refresh rejected\" | regexp `rejected \\((?P<reason>\\w+)\\)` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "refresh rejected ({{reason}})"
         },
         {
@@ -1139,7 +1448,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Access token rejected\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Access token rejected\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "access rejected"
         },
         {
@@ -1148,7 +1457,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Logout: \" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Logout: \" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "logout"
         }
       ],
@@ -1156,10 +1465,11 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 22
+        "y": 24
       },
       "id": 16,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "timeseries",
@@ -1178,7 +1488,7 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1197,11 +1507,12 @@
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "lastNotNull",
@@ -1259,76 +1570,9 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 24
       },
       "id": 17
-    },
-    {
-      "type": "timeseries",
-      "title": "CSRF failures",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "description": "Unsafe requests without a matching CSRF token. Usually a stale tab, a burst means a cross-site attempt.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            }
-          },
-          "min": 0,
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "sum"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sum(count_over_time({job=\"backend\", logger=\"django.security.csrf\"} [$__auto]))",
-          "legendFormat": "csrf"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 30
-      },
-      "id": 18,
-      "interval": "1m"
     },
     {
       "type": "timeseries",
@@ -1340,14 +1584,14 @@
       "description": "Responses of the sign-in, token and password endpoints from the nginx access log. Empty where nginx does not run (dev).",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1356,21 +1600,220 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ 4..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ 429$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ 5..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ 2..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "jwt/refresh 200"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "jwt/create 200"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "jwt/create 401"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (endpoint, status) (count_over_time({job=\"nginx\", logtype=\"access\"} | regexp `\"request_uri\": \"/api/auth/(?P<endpoint>jwt/[a-z]+|users/(?:set_password|reset_password|reset_password_confirm|request_email_change|confirm_email_change|activation))/` | endpoint != \"\" [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "{{endpoint}} {{status}}"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 19,
+      "interval": "5m",
+      "maxDataPoints": 60
+    },
+    {
+      "type": "timeseries",
+      "title": "CSRF failures",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Unsafe requests without a matching CSRF token. Usually a stale tab, a burst means a cross-site attempt.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
+          },
+          "min": 0,
+          "decimals": 0,
+          "noValue": "No CSRF failures"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "csrf"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1384,18 +1827,19 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (endpoint, status) (count_over_time({job=\"nginx\", logtype=\"access\"} | regexp `\"request_uri\": \"/api/auth/(?P<endpoint>jwt/[a-z]+|users/(?:set_password|reset_password|reset_password_confirm|request_email_change|confirm_email_change|activation))/` [$__auto]))",
-          "legendFormat": "{{endpoint}} {{status}}"
+          "expr": "sum(count_over_time({job=\"backend\", logger=\"django.security.csrf\"} [$__interval] offset -${__interval_ms}ms))",
+          "legendFormat": "csrf"
         }
       ],
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 30
+        "y": 32
       },
-      "id": 19,
-      "interval": "1m"
+      "id": 18,
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "row",
@@ -1406,7 +1850,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 40
       },
       "id": 20
     },
@@ -1420,14 +1864,14 @@
       "description": "wrong_password = current password wrong, password_invalid = new password fails a rule, password_mismatch = the two new passwords differ, reset_link_invalid = spent or broken reset link.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1436,21 +1880,41 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "No rejected passwords"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wrong_password"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1464,7 +1928,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (code) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Password rejected\" | regexp `rejected \\((?P<code>[a-z_]+)` [$__auto]))",
+          "expr": "sum by (code) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"Password rejected\" | regexp `rejected \\((?P<code>[a-z_]+)` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "{{code}}"
         }
       ],
@@ -1472,13 +1936,14 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 39
+        "y": 41
       },
       "id": 21,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
-      "type": "piechart",
+      "type": "bargauge",
       "title": "Failed password rules",
       "datasource": {
         "type": "loki",
@@ -1488,17 +1953,77 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 39
+        "y": 41
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
-          "mappings": []
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "short",
+          "noValue": "No rejected passwords"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too common"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "only digits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too similar to account"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -1508,21 +2033,19 @@
           ],
           "fields": ""
         },
-        "pieType": "donut",
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "right",
-          "values": [
-            "value",
-            "percent"
-          ]
-        },
-        "displayLabels": []
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 28,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 13
+        }
       },
       "targets": [
         {
@@ -1579,14 +2102,14 @@
       "description": "Completed security-relevant account changes. Each one also triggers the account change alert.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1595,21 +2118,25 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "No account changes"
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1623,7 +2150,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (event) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |~ \" - (Password changed|Password reset|Email change requested|Email change rejected|Email changed|Account deleted)\" | regexp ` - (?P<event>Password changed|Password reset|Email change requested|Email change rejected|Email changed|Account deleted)` [$__auto]))",
+          "expr": "sum by (event) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |~ \" - (Password changed|Password reset|Email change requested|Email change rejected|Email changed|Account deleted)\" | regexp ` - (?P<event>Password changed|Password reset|Email change requested|Email change rejected|Email changed|Account deleted)` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "{{event}}"
         }
       ],
@@ -1631,10 +2158,11 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 39
+        "y": 41
       },
       "id": 23,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "row",
@@ -1645,7 +2173,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 49
       },
       "id": 24
     },
@@ -1659,14 +2187,14 @@
       "description": "Logins to this monitoring site. Successes come from the auth token debug line, failures from the login form.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1675,21 +2203,70 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "throttled"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1703,7 +2280,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"grafana\", logger=\"auth\"} |= \"User auth token created\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"grafana\", logger=\"auth\"} |= \"User auth token created\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "success"
         },
         {
@@ -1712,7 +2289,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"grafana\", logger=\"authn.service\"} |= \"Failed to authenticate request\" |= \"client=auth.client.form\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"grafana\", logger=\"authn.service\"} |= \"Failed to authenticate request\" |= \"client=auth.client.form\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "failed"
         }
       ],
@@ -1720,10 +2297,11 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 50
       },
       "id": 25,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "table",
@@ -1736,7 +2314,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 50
       },
       "fieldConfig": {
         "defaults": {
@@ -1748,7 +2326,39 @@
             "filterable": false
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logins"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -1789,12 +2399,14 @@
             "renameByName": {
               "userID": "User ID",
               "clientIP": "Client IP",
-              "Value": "Logins"
+              "Value": "Logins",
+              "Value #A": "Logins"
             },
             "indexByName": {
               "userID": 0,
               "clientIP": 1,
-              "Value": 2
+              "Value": 2,
+              "Value #A": 2
             }
           }
         },
@@ -1823,7 +2435,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 58
       },
       "id": 27
     },
@@ -1837,14 +2449,14 @@
       "description": "From the server's /var/log/auth.log. Only the production host mounts it, so this stays empty locally.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -1853,21 +2465,85 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
           "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ssh accepted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ssh failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sudo failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "account change"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "calcs": [
             "sum"
@@ -1881,7 +2557,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ `Accepted \\S+ for \\S+ from \\S+` [$__auto]))",
+          "expr": "sum(count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ `Accepted \\S+ for \\S+ from \\S+` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "ssh accepted"
         },
         {
@@ -1890,7 +2566,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ \"Failed password|Invalid user|authentication failure\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ \"Failed password|Invalid user|authentication failure\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "ssh failed"
         },
         {
@@ -1899,7 +2575,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"host\", program=\"sudo\"} |~ \"authentication failure|incorrect password|NOT in sudoers\" [$__auto]))",
+          "expr": "sum(count_over_time({job=\"host\", program=\"sudo\"} |~ \"authentication failure|incorrect password|NOT in sudoers\" [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "sudo failed"
         },
         {
@@ -1908,7 +2584,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({job=\"host\", program=~\"useradd|userdel|usermod|groupadd|gpasswd|passwd|chpasswd\"} [$__auto]))",
+          "expr": "sum(count_over_time({job=\"host\", program=~\"useradd|userdel|usermod|groupadd|gpasswd|passwd|chpasswd\"} [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "account change"
         }
       ],
@@ -1916,10 +2592,11 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 57
+        "y": 59
       },
       "id": 28,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "table",
@@ -1932,7 +2609,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 57
+        "y": 59
       },
       "fieldConfig": {
         "defaults": {
@@ -1942,9 +2619,42 @@
               "type": "auto"
             },
             "filterable": false
-          }
+          },
+          "noValue": "No failed SSH logins"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
@@ -1971,7 +2681,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sort_desc(topk(10, sum by (ip) (count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ \"Failed password|Invalid user|authentication failure\" | regexp `from (?P<ip>\\S+)` [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (ip) (count_over_time({job=\"host\", program=~\"sshd(-session)?\"} |~ \"Failed password|Invalid user|authentication failure\" | regexp `.* from (?P<ip>\\S+)` | ip != \"\" [$__range]))))",
           "queryType": "instant"
         }
       ],
@@ -1984,11 +2694,13 @@
             },
             "renameByName": {
               "ip": "Client IP",
-              "Value": "Failures"
+              "Value": "Failures",
+              "Value #A": "Failures"
             },
             "indexByName": {
               "ip": 0,
-              "Value": 1
+              "Value": 1,
+              "Value #A": 1
             }
           }
         },
@@ -2017,7 +2729,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 67
       },
       "id": 30
     },
@@ -2031,14 +2743,14 @@
       "description": "Rejected pairing codes per frame serial and failed device signatures per frame ID.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 2,
-            "fillOpacity": 60,
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
@@ -2047,25 +2759,31 @@
             "stacking": {
               "mode": "normal",
               "group": "A"
-            }
+            },
+            "barAlignment": 1,
+            "barWidthFactor": 0.8
           },
           "min": 0,
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "No frame auth failures"
         },
         "overrides": []
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
             "sum"
-          ]
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
         }
       },
       "targets": [
@@ -2075,7 +2793,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (serial) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"OTP rejected for frame\" | regexp `OTP rejected for frame (?P<serial>\\S+)` [$__auto]))",
+          "expr": "sum by (serial) (count_over_time({job=\"backend\", logger=\"admin.audit\"} |= \"OTP rejected for frame\" | regexp `OTP rejected for frame (?P<serial>\\S+)` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "OTP rejected {{serial}}"
         },
         {
@@ -2084,7 +2802,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (frame) (count_over_time({job=\"backend\", logger=\"frames.auth\", level=\"WARNING\"} | regexp `failed for frame (?P<frame>\\S+):` [$__auto]))",
+          "expr": "sum by (frame) (count_over_time({job=\"backend\", logger=\"frames.auth\", level=\"WARNING\"} | regexp `failed for frame (?P<frame>\\S+):` [$__interval] offset -${__interval_ms}ms))",
           "legendFormat": "signature failed {{frame}}"
         }
       ],
@@ -2092,131 +2810,133 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 66
+        "y": 68
       },
       "id": 31,
-      "interval": "1m"
+      "interval": "5m",
+      "maxDataPoints": 60
     },
     {
       "type": "row",
       "title": "Logs",
-      "collapsed": false,
-      "panels": [],
+      "collapsed": true,
+      "panels": [
+        {
+          "type": "logs",
+          "title": "App auth log",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 14,
+            "w": 24,
+            "x": 0,
+            "y": 77
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"backend\", logger=~\"admin.audit|django.security.csrf|frames.auth\"} |~ \"(?i)login|logout|token|password|email|account deleted|otp|csrf|forbidden|signature\" |= \"$search\""
+            }
+          ],
+          "description": "Sign-ins, tokens, password and account changes, CSRF and frame auth from the backend.",
+          "id": 33
+        },
+        {
+          "type": "logs",
+          "title": "Grafana auth log",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 91
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"grafana\", logger=~\"auth|authn.service\"} |~ \"User auth token created|Failed to authenticate request\" |= \"$search\""
+            }
+          ],
+          "description": "Grafana logins. The session token in these lines is redacted by alloy.",
+          "id": 34
+        },
+        {
+          "type": "logs",
+          "title": "Host auth log",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 99
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"host\", program=~\"sshd(-session)?|sudo|useradd|userdel|usermod|groupadd|gpasswd|passwd|chpasswd\"} |= \"$search\""
+            }
+          ],
+          "description": "SSH, sudo and account tools from /var/log/auth.log. Production only.",
+          "id": 35
+        }
+      ],
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 74
+        "y": 76
       },
       "id": 32
-    },
-    {
-      "type": "logs",
-      "title": "App auth log",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 14,
-        "w": 24,
-        "x": 0,
-        "y": 75
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{job=\"backend\", logger=~\"admin.audit|django.security.csrf|frames.auth\"} |~ \"(?i)login|logout|token|password|email|account deleted|otp|csrf|forbidden|signature\" |= \"$search\""
-        }
-      ],
-      "description": "Sign-ins, tokens, password and account changes, CSRF and frame auth from the backend.",
-      "id": 33
-    },
-    {
-      "type": "logs",
-      "title": "Grafana auth log",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 89
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{job=\"grafana\", logger=~\"auth|authn.service\"} |~ \"User auth token created|Failed to authenticate request\" |= \"$search\""
-        }
-      ],
-      "description": "Grafana logins. The session token in these lines is redacted by alloy.",
-      "id": 34
-    },
-    {
-      "type": "logs",
-      "title": "Host auth log",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 97
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{job=\"host\", program=~\"sshd(-session)?|sudo|useradd|userdel|usermod|groupadd|gpasswd|passwd|chpasswd\"} |= \"$search\""
-        }
-      ],
-      "description": "SSH, sudo and account tools from /var/log/auth.log. Production only.",
-      "id": 35
     }
   ]
 }

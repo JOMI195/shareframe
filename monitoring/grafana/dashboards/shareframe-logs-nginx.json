@@ -10,9 +10,9 @@
   "version": 15,
   "editable": true,
   "graphTooltip": 1,
-  "refresh": "1m",
+  "refresh": "5m",
   "time": {
-    "from": "now-1h",
+    "from": "now-24h",
     "to": "now"
   },
   "templating": {
@@ -207,7 +207,7 @@
       ],
       "asDropdown": true,
       "includeVars": false,
-      "keepTime": true,
+      "keepTime": false,
       "icon": "external link",
       "targetBlank": false,
       "url": ""
@@ -222,8 +222,8 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
+        "h": 3,
+        "w": 6,
         "x": 0,
         "y": 0
       },
@@ -231,7 +231,8 @@
         "defaults": {
           "unit": "short",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "blue"
           },
           "mappings": [],
           "thresholds": {
@@ -257,12 +258,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "area",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -271,7 +275,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(rate({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} [$__auto]))"
+          "expr": "sum(rate({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} [5m]))"
         }
       ],
       "description": "Requests per second across the selected vhosts.",
@@ -285,16 +289,17 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 3,
+        "h": 3,
+        "w": 6,
+        "x": 6,
         "y": 0
       },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "blue"
           },
           "mappings": [],
           "thresholds": {
@@ -319,12 +324,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
+        "colorMode": "none",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -347,9 +355,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
+        "h": 3,
+        "w": 6,
+        "x": 12,
         "y": 0
       },
       "fieldConfig": {
@@ -363,7 +371,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -390,12 +398,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -418,9 +429,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
+        "h": 3,
+        "w": 6,
+        "x": 18,
         "y": 0
       },
       "fieldConfig": {
@@ -434,7 +445,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -456,12 +467,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -484,10 +498,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 12,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -500,7 +514,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -513,7 +527,7 @@
               }
             ]
           },
-          "decimals": 3
+          "decimals": 0
         },
         "overrides": []
       },
@@ -527,12 +541,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -541,7 +558,10 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()"
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__range]) by ()",
+          "queryType": "instant",
+          "instant": true,
+          "range": false
         }
       ],
       "description": "95th percentile of nginx request_time for /api/ requests, as clients experience them.",
@@ -555,10 +575,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 15,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -571,7 +591,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -584,7 +604,7 @@
               }
             ]
           },
-          "decimals": 3
+          "decimals": 0
         },
         "overrides": []
       },
@@ -598,12 +618,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -612,7 +635,10 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"upstream_response_time\": \"(?P<urt>[0-9.]+)\"` | urt != \"\" | unwrap urt [$__auto]) by ()"
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"upstream_response_time\": \"(?P<urt>[0-9.]+)\"` | urt != \"\" | unwrap urt [$__range]) by ()",
+          "queryType": "instant",
+          "instant": true,
+          "range": false
         }
       ],
       "description": "95th percentile of upstream_response_time for /api/: the share of the response time spent in the backend. Close to API p95 means the backend is the bottleneck, far below means network or client.",
@@ -626,10 +652,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 18,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
@@ -642,7 +668,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "transparent",
                 "value": null
               },
               {
@@ -655,7 +681,7 @@
               }
             ]
           },
-          "decimals": 3
+          "decimals": 0
         },
         "overrides": []
       },
@@ -669,12 +695,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
+        "colorMode": "background_solid",
+        "graphMode": "none",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -683,7 +712,10 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} != `\"request_uri\": \"/api/` != `\"request_uri\": \"/ws/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()"
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} != `\"request_uri\": \"/api/` != `\"request_uri\": \"/ws/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__range]) by ()",
+          "queryType": "instant",
+          "instant": true,
+          "range": false
         }
       ],
       "description": "95th percentile of nginx request_time for everything outside /api/ and /ws/: the frontend app and its assets.",
@@ -697,16 +729,17 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 21,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 3
       },
       "fieldConfig": {
         "defaults": {
           "unit": "Bps",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "blue"
           },
           "mappings": [],
           "thresholds": {
@@ -732,12 +765,15 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "area",
         "justifyMode": "auto",
         "wideLayout": true,
         "showPercentChange": false,
-        "percentChangeColorMode": "standard"
+        "percentChangeColorMode": "standard",
+        "text": {
+          "valueSize": 34
+        }
       },
       "targets": [
         {
@@ -746,94 +782,23 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(rate({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"body_bytes_sent\": \"(?P<sent>[0-9]+)\"` | unwrap sent [$__auto]))"
+          "expr": "sum(rate({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"body_bytes_sent\": \"(?P<sent>[0-9]+)\"` | unwrap sent [5m]))"
         }
       ],
       "description": "Response body throughput.",
       "id": 106
     },
     {
-      "type": "timeseries",
-      "title": "p95 response time: API vs static",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "description": "Splits nginx response time by what was served. Static files are fast and would hide slow API calls in a combined percentile.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "axisPlacement": "auto",
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()",
-          "legendFormat": "API (total)"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"upstream_response_time\": \"(?P<urt>[0-9.]+)\"` | urt != \"\" | unwrap urt [$__auto]) by ()",
-          "legendFormat": "API (backend)"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} != `\"request_uri\": \"/api/` != `\"request_uri\": \"/ws/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()",
-          "legendFormat": "static"
-        }
-      ],
-      "id": 113,
+      "type": "row",
+      "title": "Traffic",
+      "id": 114,
+      "collapsed": false,
+      "panels": [],
       "gridPos": {
-        "h": 7,
+        "h": 1,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 6
       }
     },
     {
@@ -847,7 +812,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 11
+        "y": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -856,16 +821,16 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
             "axisPlacement": "auto",
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
             }
           }
@@ -945,23 +910,41 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^1..$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
           }
         ]
       },
       "options": {
         "tooltip": {
           "mode": "multi",
-          "sort": "desc"
+          "sort": "desc",
+          "hideZeros": false
         },
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "width": 340
         }
       },
       "targets": [
@@ -976,7 +959,274 @@
         }
       ],
       "description": "From the nginx json access log; empty in dev (no nginx).",
-      "id": 1
+      "id": 1,
+      "interval": "1m",
+      "maxDataPoints": 120
+    },
+    {
+      "type": "timeseries",
+      "title": "p95 response time: API vs static",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Splits nginx response time by what was served. Static files are fast and would hide slow API calls in a combined percentile.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API (total)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API (backend)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "static"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()",
+          "legendFormat": "API (total)"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} |= `\"request_uri\": \"/api/` | regexp `\"upstream_response_time\": \"(?P<urt>[0-9.]+)\"` | urt != \"\" | unwrap urt [$__auto]) by ()",
+          "legendFormat": "API (backend)"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\", status!=\"101\"} != `\"request_uri\": \"/api/` != `\"request_uri\": \"/ws/` | regexp `\"request_time\": \"(?P<rt>[0-9.]+)\"` | unwrap rt [$__auto]) by ()",
+          "legendFormat": "static"
+        }
+      ],
+      "id": 113,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "interval": "1m"
+    },
+    {
+      "type": "row",
+      "title": "Top requests",
+      "id": 115,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top request URIs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sort_desc(topk(10, sum by (path) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"request_uri\": \"(?P<path>[^?\"]*)` [$__range]))))",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "path": "URI",
+              "Value": "Requests",
+              "Value #A": "Requests"
+            },
+            "indexByName": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Busiest paths in the selected range, query strings stripped. Uses a regexp capture rather than | json so only one label is extracted.",
+      "id": 2
     },
     {
       "type": "table",
@@ -986,10 +1236,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
+        "h": 11,
         "w": 12,
         "x": 12,
-        "y": 11
+        "y": 16
       },
       "fieldConfig": {
         "defaults": {
@@ -1848,6 +2098,49 @@
                     }
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
               }
             ]
           }
@@ -1893,13 +2186,15 @@
               "ip": "Client IP",
               "country": "Country",
               "city": "City",
-              "Value": "Requests"
+              "Value": "Requests",
+              "Value #A": "Requests"
             },
             "indexByName": {
               "ip": 0,
               "country": 1,
               "city": 2,
-              "Value": 3
+              "Value": 3,
+              "Value #A": 3
             }
           }
         },
@@ -1921,99 +2216,15 @@
     },
     {
       "type": "table",
-      "title": "Top request URIs",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 19
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "countRows": false,
-          "fields": ""
-        },
-        "sortBy": [
-          {
-            "displayName": "Requests",
-            "desc": true
-          }
-        ]
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sort_desc(topk(10, sum by (path) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"request_uri\": \"(?P<path>[^?\"]*)` [$__range]))))",
-          "queryType": "instant"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "path": "URI",
-              "Value": "Requests"
-            },
-            "indexByName": {}
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": {},
-            "sort": [
-              {
-                "field": "Requests",
-                "desc": true
-              }
-            ]
-          }
-        }
-      ],
-      "description": "Busiest paths in the selected range, query strings stripped. Uses a regexp capture rather than | json so only one label is extracted.",
-      "id": 2
-    },
-    {
-      "type": "table",
-      "title": "Top countries",
+      "title": "Top user agents",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
+        "w": 24,
+        "x": 0,
         "y": 27
       },
       "fieldConfig": {
@@ -2024,931 +2235,53 @@
               "type": "auto"
             },
             "filterable": false
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "AC": {
-                  "text": "🇦🇨 Ascension Island (AC)"
-                },
-                "AD": {
-                  "text": "🇦🇩 Andorra (AD)"
-                },
-                "AE": {
-                  "text": "🇦🇪 United Arab Emirates (AE)"
-                },
-                "AF": {
-                  "text": "🇦🇫 Afghanistan (AF)"
-                },
-                "AG": {
-                  "text": "🇦🇬 Antigua & Barbuda (AG)"
-                },
-                "AI": {
-                  "text": "🇦🇮 Anguilla (AI)"
-                },
-                "AL": {
-                  "text": "🇦🇱 Albania (AL)"
-                },
-                "AM": {
-                  "text": "🇦🇲 Armenia (AM)"
-                },
-                "AN": {
-                  "text": "🇦🇳 Curaçao (AN)"
-                },
-                "AO": {
-                  "text": "🇦🇴 Angola (AO)"
-                },
-                "AQ": {
-                  "text": "🇦🇶 Antarctica (AQ)"
-                },
-                "AR": {
-                  "text": "🇦🇷 Argentina (AR)"
-                },
-                "AS": {
-                  "text": "🇦🇸 American Samoa (AS)"
-                },
-                "AT": {
-                  "text": "🇦🇹 Austria (AT)"
-                },
-                "AU": {
-                  "text": "🇦🇺 Australia (AU)"
-                },
-                "AW": {
-                  "text": "🇦🇼 Aruba (AW)"
-                },
-                "AX": {
-                  "text": "🇦🇽 Åland Islands (AX)"
-                },
-                "AZ": {
-                  "text": "🇦🇿 Azerbaijan (AZ)"
-                },
-                "BA": {
-                  "text": "🇧🇦 Bosnia & Herzegovina (BA)"
-                },
-                "BB": {
-                  "text": "🇧🇧 Barbados (BB)"
-                },
-                "BD": {
-                  "text": "🇧🇩 Bangladesh (BD)"
-                },
-                "BE": {
-                  "text": "🇧🇪 Belgium (BE)"
-                },
-                "BF": {
-                  "text": "🇧🇫 Burkina Faso (BF)"
-                },
-                "BG": {
-                  "text": "🇧🇬 Bulgaria (BG)"
-                },
-                "BH": {
-                  "text": "🇧🇭 Bahrain (BH)"
-                },
-                "BI": {
-                  "text": "🇧🇮 Burundi (BI)"
-                },
-                "BJ": {
-                  "text": "🇧🇯 Benin (BJ)"
-                },
-                "BL": {
-                  "text": "🇧🇱 St. Barthélemy (BL)"
-                },
-                "BM": {
-                  "text": "🇧🇲 Bermuda (BM)"
-                },
-                "BN": {
-                  "text": "🇧🇳 Brunei (BN)"
-                },
-                "BO": {
-                  "text": "🇧🇴 Bolivia (BO)"
-                },
-                "BQ": {
-                  "text": "🇧🇶 Caribbean Netherlands (BQ)"
-                },
-                "BR": {
-                  "text": "🇧🇷 Brazil (BR)"
-                },
-                "BS": {
-                  "text": "🇧🇸 Bahamas (BS)"
-                },
-                "BT": {
-                  "text": "🇧🇹 Bhutan (BT)"
-                },
-                "BU": {
-                  "text": "🇧🇺 Myanmar (Burma) (BU)"
-                },
-                "BV": {
-                  "text": "🇧🇻 Bouvet Island (BV)"
-                },
-                "BW": {
-                  "text": "🇧🇼 Botswana (BW)"
-                },
-                "BY": {
-                  "text": "🇧🇾 Belarus (BY)"
-                },
-                "BZ": {
-                  "text": "🇧🇿 Belize (BZ)"
-                },
-                "CA": {
-                  "text": "🇨🇦 Canada (CA)"
-                },
-                "CC": {
-                  "text": "🇨🇨 Cocos (Keeling) Islands (CC)"
-                },
-                "CD": {
-                  "text": "🇨🇩 Congo - Kinshasa (CD)"
-                },
-                "CF": {
-                  "text": "🇨🇫 Central African Republic (CF)"
-                },
-                "CG": {
-                  "text": "🇨🇬 Congo - Brazzaville (CG)"
-                },
-                "CH": {
-                  "text": "🇨🇭 Switzerland (CH)"
-                },
-                "CI": {
-                  "text": "🇨🇮 Côte d’Ivoire (CI)"
-                },
-                "CK": {
-                  "text": "🇨🇰 Cook Islands (CK)"
-                },
-                "CL": {
-                  "text": "🇨🇱 Chile (CL)"
-                },
-                "CM": {
-                  "text": "🇨🇲 Cameroon (CM)"
-                },
-                "CN": {
-                  "text": "🇨🇳 China (CN)"
-                },
-                "CO": {
-                  "text": "🇨🇴 Colombia (CO)"
-                },
-                "CP": {
-                  "text": "🇨🇵 Clipperton Island (CP)"
-                },
-                "CQ": {
-                  "text": "🇨🇶 Sark (CQ)"
-                },
-                "CR": {
-                  "text": "🇨🇷 Costa Rica (CR)"
-                },
-                "CS": {
-                  "text": "🇨🇸 Serbia (CS)"
-                },
-                "CU": {
-                  "text": "🇨🇺 Cuba (CU)"
-                },
-                "CV": {
-                  "text": "🇨🇻 Cape Verde (CV)"
-                },
-                "CW": {
-                  "text": "🇨🇼 Curaçao (CW)"
-                },
-                "CX": {
-                  "text": "🇨🇽 Christmas Island (CX)"
-                },
-                "CY": {
-                  "text": "🇨🇾 Cyprus (CY)"
-                },
-                "CZ": {
-                  "text": "🇨🇿 Czechia (CZ)"
-                },
-                "DD": {
-                  "text": "🇩🇩 Germany (DD)"
-                },
-                "DE": {
-                  "text": "🇩🇪 Germany (DE)"
-                },
-                "DG": {
-                  "text": "🇩🇬 Diego Garcia (DG)"
-                },
-                "DJ": {
-                  "text": "🇩🇯 Djibouti (DJ)"
-                },
-                "DK": {
-                  "text": "🇩🇰 Denmark (DK)"
-                },
-                "DM": {
-                  "text": "🇩🇲 Dominica (DM)"
-                },
-                "DO": {
-                  "text": "🇩🇴 Dominican Republic (DO)"
-                },
-                "DY": {
-                  "text": "🇩🇾 Benin (DY)"
-                },
-                "DZ": {
-                  "text": "🇩🇿 Algeria (DZ)"
-                },
-                "EA": {
-                  "text": "🇪🇦 Ceuta & Melilla (EA)"
-                },
-                "EC": {
-                  "text": "🇪🇨 Ecuador (EC)"
-                },
-                "EE": {
-                  "text": "🇪🇪 Estonia (EE)"
-                },
-                "EG": {
-                  "text": "🇪🇬 Egypt (EG)"
-                },
-                "EH": {
-                  "text": "🇪🇭 Western Sahara (EH)"
-                },
-                "ER": {
-                  "text": "🇪🇷 Eritrea (ER)"
-                },
-                "ES": {
-                  "text": "🇪🇸 Spain (ES)"
-                },
-                "ET": {
-                  "text": "🇪🇹 Ethiopia (ET)"
-                },
-                "EU": {
-                  "text": "🇪🇺 European Union (EU)"
-                },
-                "EZ": {
-                  "text": "🇪🇿 Eurozone (EZ)"
-                },
-                "FI": {
-                  "text": "🇫🇮 Finland (FI)"
-                },
-                "FJ": {
-                  "text": "🇫🇯 Fiji (FJ)"
-                },
-                "FK": {
-                  "text": "🇫🇰 Falkland Islands (FK)"
-                },
-                "FM": {
-                  "text": "🇫🇲 Micronesia (FM)"
-                },
-                "FO": {
-                  "text": "🇫🇴 Faroe Islands (FO)"
-                },
-                "FR": {
-                  "text": "🇫🇷 France (FR)"
-                },
-                "FX": {
-                  "text": "🇫🇽 France (FX)"
-                },
-                "GA": {
-                  "text": "🇬🇦 Gabon (GA)"
-                },
-                "GB": {
-                  "text": "🇬🇧 United Kingdom (GB)"
-                },
-                "GD": {
-                  "text": "🇬🇩 Grenada (GD)"
-                },
-                "GE": {
-                  "text": "🇬🇪 Georgia (GE)"
-                },
-                "GF": {
-                  "text": "🇬🇫 French Guiana (GF)"
-                },
-                "GG": {
-                  "text": "🇬🇬 Guernsey (GG)"
-                },
-                "GH": {
-                  "text": "🇬🇭 Ghana (GH)"
-                },
-                "GI": {
-                  "text": "🇬🇮 Gibraltar (GI)"
-                },
-                "GL": {
-                  "text": "🇬🇱 Greenland (GL)"
-                },
-                "GM": {
-                  "text": "🇬🇲 Gambia (GM)"
-                },
-                "GN": {
-                  "text": "🇬🇳 Guinea (GN)"
-                },
-                "GP": {
-                  "text": "🇬🇵 Guadeloupe (GP)"
-                },
-                "GQ": {
-                  "text": "🇬🇶 Equatorial Guinea (GQ)"
-                },
-                "GR": {
-                  "text": "🇬🇷 Greece (GR)"
-                },
-                "GS": {
-                  "text": "🇬🇸 South Georgia & South Sandwich Islands (GS)"
-                },
-                "GT": {
-                  "text": "🇬🇹 Guatemala (GT)"
-                },
-                "GU": {
-                  "text": "🇬🇺 Guam (GU)"
-                },
-                "GW": {
-                  "text": "🇬🇼 Guinea-Bissau (GW)"
-                },
-                "GY": {
-                  "text": "🇬🇾 Guyana (GY)"
-                },
-                "HK": {
-                  "text": "🇭🇰 Hong Kong SAR China (HK)"
-                },
-                "HM": {
-                  "text": "🇭🇲 Heard & McDonald Islands (HM)"
-                },
-                "HN": {
-                  "text": "🇭🇳 Honduras (HN)"
-                },
-                "HR": {
-                  "text": "🇭🇷 Croatia (HR)"
-                },
-                "HT": {
-                  "text": "🇭🇹 Haiti (HT)"
-                },
-                "HU": {
-                  "text": "🇭🇺 Hungary (HU)"
-                },
-                "HV": {
-                  "text": "🇭🇻 Burkina Faso (HV)"
-                },
-                "IC": {
-                  "text": "🇮🇨 Canary Islands (IC)"
-                },
-                "ID": {
-                  "text": "🇮🇩 Indonesia (ID)"
-                },
-                "IE": {
-                  "text": "🇮🇪 Ireland (IE)"
-                },
-                "IL": {
-                  "text": "🇮🇱 Israel (IL)"
-                },
-                "IM": {
-                  "text": "🇮🇲 Isle of Man (IM)"
-                },
-                "IN": {
-                  "text": "🇮🇳 India (IN)"
-                },
-                "IO": {
-                  "text": "🇮🇴 British Indian Ocean Territory (IO)"
-                },
-                "IQ": {
-                  "text": "🇮🇶 Iraq (IQ)"
-                },
-                "IR": {
-                  "text": "🇮🇷 Iran (IR)"
-                },
-                "IS": {
-                  "text": "🇮🇸 Iceland (IS)"
-                },
-                "IT": {
-                  "text": "🇮🇹 Italy (IT)"
-                },
-                "JE": {
-                  "text": "🇯🇪 Jersey (JE)"
-                },
-                "JM": {
-                  "text": "🇯🇲 Jamaica (JM)"
-                },
-                "JO": {
-                  "text": "🇯🇴 Jordan (JO)"
-                },
-                "JP": {
-                  "text": "🇯🇵 Japan (JP)"
-                },
-                "KE": {
-                  "text": "🇰🇪 Kenya (KE)"
-                },
-                "KG": {
-                  "text": "🇰🇬 Kyrgyzstan (KG)"
-                },
-                "KH": {
-                  "text": "🇰🇭 Cambodia (KH)"
-                },
-                "KI": {
-                  "text": "🇰🇮 Kiribati (KI)"
-                },
-                "KM": {
-                  "text": "🇰🇲 Comoros (KM)"
-                },
-                "KN": {
-                  "text": "🇰🇳 St. Kitts & Nevis (KN)"
-                },
-                "KP": {
-                  "text": "🇰🇵 North Korea (KP)"
-                },
-                "KR": {
-                  "text": "🇰🇷 South Korea (KR)"
-                },
-                "KW": {
-                  "text": "🇰🇼 Kuwait (KW)"
-                },
-                "KY": {
-                  "text": "🇰🇾 Cayman Islands (KY)"
-                },
-                "KZ": {
-                  "text": "🇰🇿 Kazakhstan (KZ)"
-                },
-                "LA": {
-                  "text": "🇱🇦 Laos (LA)"
-                },
-                "LB": {
-                  "text": "🇱🇧 Lebanon (LB)"
-                },
-                "LC": {
-                  "text": "🇱🇨 St. Lucia (LC)"
-                },
-                "LI": {
-                  "text": "🇱🇮 Liechtenstein (LI)"
-                },
-                "LK": {
-                  "text": "🇱🇰 Sri Lanka (LK)"
-                },
-                "LR": {
-                  "text": "🇱🇷 Liberia (LR)"
-                },
-                "LS": {
-                  "text": "🇱🇸 Lesotho (LS)"
-                },
-                "LT": {
-                  "text": "🇱🇹 Lithuania (LT)"
-                },
-                "LU": {
-                  "text": "🇱🇺 Luxembourg (LU)"
-                },
-                "LV": {
-                  "text": "🇱🇻 Latvia (LV)"
-                },
-                "LY": {
-                  "text": "🇱🇾 Libya (LY)"
-                },
-                "MA": {
-                  "text": "🇲🇦 Morocco (MA)"
-                },
-                "MC": {
-                  "text": "🇲🇨 Monaco (MC)"
-                },
-                "MD": {
-                  "text": "🇲🇩 Moldova (MD)"
-                },
-                "ME": {
-                  "text": "🇲🇪 Montenegro (ME)"
-                },
-                "MF": {
-                  "text": "🇲🇫 St. Martin (MF)"
-                },
-                "MG": {
-                  "text": "🇲🇬 Madagascar (MG)"
-                },
-                "MH": {
-                  "text": "🇲🇭 Marshall Islands (MH)"
-                },
-                "MK": {
-                  "text": "🇲🇰 North Macedonia (MK)"
-                },
-                "ML": {
-                  "text": "🇲🇱 Mali (ML)"
-                },
-                "MM": {
-                  "text": "🇲🇲 Myanmar (Burma) (MM)"
-                },
-                "MN": {
-                  "text": "🇲🇳 Mongolia (MN)"
-                },
-                "MO": {
-                  "text": "🇲🇴 Macao SAR China (MO)"
-                },
-                "MP": {
-                  "text": "🇲🇵 Northern Mariana Islands (MP)"
-                },
-                "MQ": {
-                  "text": "🇲🇶 Martinique (MQ)"
-                },
-                "MR": {
-                  "text": "🇲🇷 Mauritania (MR)"
-                },
-                "MS": {
-                  "text": "🇲🇸 Montserrat (MS)"
-                },
-                "MT": {
-                  "text": "🇲🇹 Malta (MT)"
-                },
-                "MU": {
-                  "text": "🇲🇺 Mauritius (MU)"
-                },
-                "MV": {
-                  "text": "🇲🇻 Maldives (MV)"
-                },
-                "MW": {
-                  "text": "🇲🇼 Malawi (MW)"
-                },
-                "MX": {
-                  "text": "🇲🇽 Mexico (MX)"
-                },
-                "MY": {
-                  "text": "🇲🇾 Malaysia (MY)"
-                },
-                "MZ": {
-                  "text": "🇲🇿 Mozambique (MZ)"
-                },
-                "NA": {
-                  "text": "🇳🇦 Namibia (NA)"
-                },
-                "NC": {
-                  "text": "🇳🇨 New Caledonia (NC)"
-                },
-                "NE": {
-                  "text": "🇳🇪 Niger (NE)"
-                },
-                "NF": {
-                  "text": "🇳🇫 Norfolk Island (NF)"
-                },
-                "NG": {
-                  "text": "🇳🇬 Nigeria (NG)"
-                },
-                "NH": {
-                  "text": "🇳🇭 Vanuatu (NH)"
-                },
-                "NI": {
-                  "text": "🇳🇮 Nicaragua (NI)"
-                },
-                "NL": {
-                  "text": "🇳🇱 Netherlands (NL)"
-                },
-                "NO": {
-                  "text": "🇳🇴 Norway (NO)"
-                },
-                "NP": {
-                  "text": "🇳🇵 Nepal (NP)"
-                },
-                "NR": {
-                  "text": "🇳🇷 Nauru (NR)"
-                },
-                "NU": {
-                  "text": "🇳🇺 Niue (NU)"
-                },
-                "NZ": {
-                  "text": "🇳🇿 New Zealand (NZ)"
-                },
-                "OM": {
-                  "text": "🇴🇲 Oman (OM)"
-                },
-                "PA": {
-                  "text": "🇵🇦 Panama (PA)"
-                },
-                "PE": {
-                  "text": "🇵🇪 Peru (PE)"
-                },
-                "PF": {
-                  "text": "🇵🇫 French Polynesia (PF)"
-                },
-                "PG": {
-                  "text": "🇵🇬 Papua New Guinea (PG)"
-                },
-                "PH": {
-                  "text": "🇵🇭 Philippines (PH)"
-                },
-                "PK": {
-                  "text": "🇵🇰 Pakistan (PK)"
-                },
-                "PL": {
-                  "text": "🇵🇱 Poland (PL)"
-                },
-                "PM": {
-                  "text": "🇵🇲 St. Pierre & Miquelon (PM)"
-                },
-                "PN": {
-                  "text": "🇵🇳 Pitcairn Islands (PN)"
-                },
-                "PR": {
-                  "text": "🇵🇷 Puerto Rico (PR)"
-                },
-                "PS": {
-                  "text": "🇵🇸 Palestinian Territories (PS)"
-                },
-                "PT": {
-                  "text": "🇵🇹 Portugal (PT)"
-                },
-                "PW": {
-                  "text": "🇵🇼 Palau (PW)"
-                },
-                "PY": {
-                  "text": "🇵🇾 Paraguay (PY)"
-                },
-                "QA": {
-                  "text": "🇶🇦 Qatar (QA)"
-                },
-                "RE": {
-                  "text": "🇷🇪 Réunion (RE)"
-                },
-                "RH": {
-                  "text": "🇷🇭 Zimbabwe (RH)"
-                },
-                "RO": {
-                  "text": "🇷🇴 Romania (RO)"
-                },
-                "RS": {
-                  "text": "🇷🇸 Serbia (RS)"
-                },
-                "RU": {
-                  "text": "🇷🇺 Russia (RU)"
-                },
-                "RW": {
-                  "text": "🇷🇼 Rwanda (RW)"
-                },
-                "SA": {
-                  "text": "🇸🇦 Saudi Arabia (SA)"
-                },
-                "SB": {
-                  "text": "🇸🇧 Solomon Islands (SB)"
-                },
-                "SC": {
-                  "text": "🇸🇨 Seychelles (SC)"
-                },
-                "SD": {
-                  "text": "🇸🇩 Sudan (SD)"
-                },
-                "SE": {
-                  "text": "🇸🇪 Sweden (SE)"
-                },
-                "SG": {
-                  "text": "🇸🇬 Singapore (SG)"
-                },
-                "SH": {
-                  "text": "🇸🇭 St. Helena (SH)"
-                },
-                "SI": {
-                  "text": "🇸🇮 Slovenia (SI)"
-                },
-                "SJ": {
-                  "text": "🇸🇯 Svalbard & Jan Mayen (SJ)"
-                },
-                "SK": {
-                  "text": "🇸🇰 Slovakia (SK)"
-                },
-                "SL": {
-                  "text": "🇸🇱 Sierra Leone (SL)"
-                },
-                "SM": {
-                  "text": "🇸🇲 San Marino (SM)"
-                },
-                "SN": {
-                  "text": "🇸🇳 Senegal (SN)"
-                },
-                "SO": {
-                  "text": "🇸🇴 Somalia (SO)"
-                },
-                "SR": {
-                  "text": "🇸🇷 Suriname (SR)"
-                },
-                "SS": {
-                  "text": "🇸🇸 South Sudan (SS)"
-                },
-                "ST": {
-                  "text": "🇸🇹 São Tomé & Príncipe (ST)"
-                },
-                "SU": {
-                  "text": "🇸🇺 Russia (SU)"
-                },
-                "SV": {
-                  "text": "🇸🇻 El Salvador (SV)"
-                },
-                "SX": {
-                  "text": "🇸🇽 Sint Maarten (SX)"
-                },
-                "SY": {
-                  "text": "🇸🇾 Syria (SY)"
-                },
-                "SZ": {
-                  "text": "🇸🇿 Eswatini (SZ)"
-                },
-                "TA": {
-                  "text": "🇹🇦 Tristan da Cunha (TA)"
-                },
-                "TC": {
-                  "text": "🇹🇨 Turks & Caicos Islands (TC)"
-                },
-                "TD": {
-                  "text": "🇹🇩 Chad (TD)"
-                },
-                "TF": {
-                  "text": "🇹🇫 French Southern Territories (TF)"
-                },
-                "TG": {
-                  "text": "🇹🇬 Togo (TG)"
-                },
-                "TH": {
-                  "text": "🇹🇭 Thailand (TH)"
-                },
-                "TJ": {
-                  "text": "🇹🇯 Tajikistan (TJ)"
-                },
-                "TK": {
-                  "text": "🇹🇰 Tokelau (TK)"
-                },
-                "TL": {
-                  "text": "🇹🇱 Timor-Leste (TL)"
-                },
-                "TM": {
-                  "text": "🇹🇲 Turkmenistan (TM)"
-                },
-                "TN": {
-                  "text": "🇹🇳 Tunisia (TN)"
-                },
-                "TO": {
-                  "text": "🇹🇴 Tonga (TO)"
-                },
-                "TP": {
-                  "text": "🇹🇵 Timor-Leste (TP)"
-                },
-                "TR": {
-                  "text": "🇹🇷 Türkiye (TR)"
-                },
-                "TT": {
-                  "text": "🇹🇹 Trinidad & Tobago (TT)"
-                },
-                "TV": {
-                  "text": "🇹🇻 Tuvalu (TV)"
-                },
-                "TW": {
-                  "text": "🇹🇼 Taiwan (TW)"
-                },
-                "TZ": {
-                  "text": "🇹🇿 Tanzania (TZ)"
-                },
-                "UA": {
-                  "text": "🇺🇦 Ukraine (UA)"
-                },
-                "UG": {
-                  "text": "🇺🇬 Uganda (UG)"
-                },
-                "UK": {
-                  "text": "🇺🇰 United Kingdom (UK)"
-                },
-                "UM": {
-                  "text": "🇺🇲 U.S. Outlying Islands (UM)"
-                },
-                "UN": {
-                  "text": "🇺🇳 United Nations (UN)"
-                },
-                "US": {
-                  "text": "🇺🇸 United States (US)"
-                },
-                "UY": {
-                  "text": "🇺🇾 Uruguay (UY)"
-                },
-                "UZ": {
-                  "text": "🇺🇿 Uzbekistan (UZ)"
-                },
-                "VA": {
-                  "text": "🇻🇦 Vatican City (VA)"
-                },
-                "VC": {
-                  "text": "🇻🇨 St. Vincent & Grenadines (VC)"
-                },
-                "VD": {
-                  "text": "🇻🇩 Vietnam (VD)"
-                },
-                "VE": {
-                  "text": "🇻🇪 Venezuela (VE)"
-                },
-                "VG": {
-                  "text": "🇻🇬 British Virgin Islands (VG)"
-                },
-                "VI": {
-                  "text": "🇻🇮 U.S. Virgin Islands (VI)"
-                },
-                "VN": {
-                  "text": "🇻🇳 Vietnam (VN)"
-                },
-                "VU": {
-                  "text": "🇻🇺 Vanuatu (VU)"
-                },
-                "WF": {
-                  "text": "🇼🇫 Wallis & Futuna (WF)"
-                },
-                "WS": {
-                  "text": "🇼🇸 Samoa (WS)"
-                },
-                "XK": {
-                  "text": "🇽🇰 Kosovo (XK)"
-                },
-                "YD": {
-                  "text": "🇾🇩 Yemen (YD)"
-                },
-                "YE": {
-                  "text": "🇾🇪 Yemen (YE)"
-                },
-                "YT": {
-                  "text": "🇾🇹 Mayotte (YT)"
-                },
-                "YU": {
-                  "text": "🇾🇺 Serbia (YU)"
-                },
-                "ZA": {
-                  "text": "🇿🇦 South Africa (ZA)"
-                },
-                "ZM": {
-                  "text": "🇿🇲 Zambia (ZM)"
-                },
-                "ZR": {
-                  "text": "🇿🇷 Congo - Kinshasa (ZR)"
-                },
-                "ZW": {
-                  "text": "🇿🇼 Zimbabwe (ZW)"
-                },
-                "unknown": {
-                  "text": "🏳️ Unknown"
-                }
-              }
-            }
-          ]
+          }
         },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "countRows": false,
-          "fields": ""
-        },
-        "sortBy": [
+        "overrides": [
           {
-            "displayName": "Requests",
-            "desc": true
-          }
-        ]
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sort_desc(topk(10, sum by (country) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} [$__range]))))",
-          "queryType": "instant"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
             },
-            "renameByName": {
-              "country": "Country",
-              "Value": "Requests"
-            },
-            "indexByName": {}
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": {},
-            "sort": [
+            "properties": [
               {
-                "field": "Requests",
-                "desc": true
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User agent"
+            },
+            "properties": [
+              {
+                "id": "custom.inspect",
+                "value": true
               }
             ]
           }
-        }
-      ],
-      "description": "GeoIP country of the client, paired with 'Top cities'. 'unknown' covers private/LAN addresses, which is everything outside real prod.",
-      "id": 5
-    },
-    {
-      "type": "table",
-      "title": "Top user agents",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 19
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false
-          }
-        },
-        "overrides": []
+        ]
       },
       "options": {
         "showHeader": true,
@@ -2988,7 +2321,8 @@
             },
             "renameByName": {
               "ua": "User agent",
-              "Value": "Requests"
+              "Value": "Requests",
+              "Value #A": "Requests"
             },
             "indexByName": {}
           }
@@ -3010,943 +2344,17 @@
       "id": 107
     },
     {
-      "type": "table",
-      "title": "Top cities",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
+      "type": "row",
+      "title": "Origins",
+      "id": 116,
+      "collapsed": false,
+      "panels": [],
       "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 12,
+        "h": 1,
+        "w": 24,
+        "x": 0,
         "y": 36
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": false
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Country"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "AC": {
-                        "text": "🇦🇨 Ascension Island (AC)"
-                      },
-                      "AD": {
-                        "text": "🇦🇩 Andorra (AD)"
-                      },
-                      "AE": {
-                        "text": "🇦🇪 United Arab Emirates (AE)"
-                      },
-                      "AF": {
-                        "text": "🇦🇫 Afghanistan (AF)"
-                      },
-                      "AG": {
-                        "text": "🇦🇬 Antigua & Barbuda (AG)"
-                      },
-                      "AI": {
-                        "text": "🇦🇮 Anguilla (AI)"
-                      },
-                      "AL": {
-                        "text": "🇦🇱 Albania (AL)"
-                      },
-                      "AM": {
-                        "text": "🇦🇲 Armenia (AM)"
-                      },
-                      "AN": {
-                        "text": "🇦🇳 Curaçao (AN)"
-                      },
-                      "AO": {
-                        "text": "🇦🇴 Angola (AO)"
-                      },
-                      "AQ": {
-                        "text": "🇦🇶 Antarctica (AQ)"
-                      },
-                      "AR": {
-                        "text": "🇦🇷 Argentina (AR)"
-                      },
-                      "AS": {
-                        "text": "🇦🇸 American Samoa (AS)"
-                      },
-                      "AT": {
-                        "text": "🇦🇹 Austria (AT)"
-                      },
-                      "AU": {
-                        "text": "🇦🇺 Australia (AU)"
-                      },
-                      "AW": {
-                        "text": "🇦🇼 Aruba (AW)"
-                      },
-                      "AX": {
-                        "text": "🇦🇽 Åland Islands (AX)"
-                      },
-                      "AZ": {
-                        "text": "🇦🇿 Azerbaijan (AZ)"
-                      },
-                      "BA": {
-                        "text": "🇧🇦 Bosnia & Herzegovina (BA)"
-                      },
-                      "BB": {
-                        "text": "🇧🇧 Barbados (BB)"
-                      },
-                      "BD": {
-                        "text": "🇧🇩 Bangladesh (BD)"
-                      },
-                      "BE": {
-                        "text": "🇧🇪 Belgium (BE)"
-                      },
-                      "BF": {
-                        "text": "🇧🇫 Burkina Faso (BF)"
-                      },
-                      "BG": {
-                        "text": "🇧🇬 Bulgaria (BG)"
-                      },
-                      "BH": {
-                        "text": "🇧🇭 Bahrain (BH)"
-                      },
-                      "BI": {
-                        "text": "🇧🇮 Burundi (BI)"
-                      },
-                      "BJ": {
-                        "text": "🇧🇯 Benin (BJ)"
-                      },
-                      "BL": {
-                        "text": "🇧🇱 St. Barthélemy (BL)"
-                      },
-                      "BM": {
-                        "text": "🇧🇲 Bermuda (BM)"
-                      },
-                      "BN": {
-                        "text": "🇧🇳 Brunei (BN)"
-                      },
-                      "BO": {
-                        "text": "🇧🇴 Bolivia (BO)"
-                      },
-                      "BQ": {
-                        "text": "🇧🇶 Caribbean Netherlands (BQ)"
-                      },
-                      "BR": {
-                        "text": "🇧🇷 Brazil (BR)"
-                      },
-                      "BS": {
-                        "text": "🇧🇸 Bahamas (BS)"
-                      },
-                      "BT": {
-                        "text": "🇧🇹 Bhutan (BT)"
-                      },
-                      "BU": {
-                        "text": "🇧🇺 Myanmar (Burma) (BU)"
-                      },
-                      "BV": {
-                        "text": "🇧🇻 Bouvet Island (BV)"
-                      },
-                      "BW": {
-                        "text": "🇧🇼 Botswana (BW)"
-                      },
-                      "BY": {
-                        "text": "🇧🇾 Belarus (BY)"
-                      },
-                      "BZ": {
-                        "text": "🇧🇿 Belize (BZ)"
-                      },
-                      "CA": {
-                        "text": "🇨🇦 Canada (CA)"
-                      },
-                      "CC": {
-                        "text": "🇨🇨 Cocos (Keeling) Islands (CC)"
-                      },
-                      "CD": {
-                        "text": "🇨🇩 Congo - Kinshasa (CD)"
-                      },
-                      "CF": {
-                        "text": "🇨🇫 Central African Republic (CF)"
-                      },
-                      "CG": {
-                        "text": "🇨🇬 Congo - Brazzaville (CG)"
-                      },
-                      "CH": {
-                        "text": "🇨🇭 Switzerland (CH)"
-                      },
-                      "CI": {
-                        "text": "🇨🇮 Côte d’Ivoire (CI)"
-                      },
-                      "CK": {
-                        "text": "🇨🇰 Cook Islands (CK)"
-                      },
-                      "CL": {
-                        "text": "🇨🇱 Chile (CL)"
-                      },
-                      "CM": {
-                        "text": "🇨🇲 Cameroon (CM)"
-                      },
-                      "CN": {
-                        "text": "🇨🇳 China (CN)"
-                      },
-                      "CO": {
-                        "text": "🇨🇴 Colombia (CO)"
-                      },
-                      "CP": {
-                        "text": "🇨🇵 Clipperton Island (CP)"
-                      },
-                      "CQ": {
-                        "text": "🇨🇶 Sark (CQ)"
-                      },
-                      "CR": {
-                        "text": "🇨🇷 Costa Rica (CR)"
-                      },
-                      "CS": {
-                        "text": "🇨🇸 Serbia (CS)"
-                      },
-                      "CU": {
-                        "text": "🇨🇺 Cuba (CU)"
-                      },
-                      "CV": {
-                        "text": "🇨🇻 Cape Verde (CV)"
-                      },
-                      "CW": {
-                        "text": "🇨🇼 Curaçao (CW)"
-                      },
-                      "CX": {
-                        "text": "🇨🇽 Christmas Island (CX)"
-                      },
-                      "CY": {
-                        "text": "🇨🇾 Cyprus (CY)"
-                      },
-                      "CZ": {
-                        "text": "🇨🇿 Czechia (CZ)"
-                      },
-                      "DD": {
-                        "text": "🇩🇩 Germany (DD)"
-                      },
-                      "DE": {
-                        "text": "🇩🇪 Germany (DE)"
-                      },
-                      "DG": {
-                        "text": "🇩🇬 Diego Garcia (DG)"
-                      },
-                      "DJ": {
-                        "text": "🇩🇯 Djibouti (DJ)"
-                      },
-                      "DK": {
-                        "text": "🇩🇰 Denmark (DK)"
-                      },
-                      "DM": {
-                        "text": "🇩🇲 Dominica (DM)"
-                      },
-                      "DO": {
-                        "text": "🇩🇴 Dominican Republic (DO)"
-                      },
-                      "DY": {
-                        "text": "🇩🇾 Benin (DY)"
-                      },
-                      "DZ": {
-                        "text": "🇩🇿 Algeria (DZ)"
-                      },
-                      "EA": {
-                        "text": "🇪🇦 Ceuta & Melilla (EA)"
-                      },
-                      "EC": {
-                        "text": "🇪🇨 Ecuador (EC)"
-                      },
-                      "EE": {
-                        "text": "🇪🇪 Estonia (EE)"
-                      },
-                      "EG": {
-                        "text": "🇪🇬 Egypt (EG)"
-                      },
-                      "EH": {
-                        "text": "🇪🇭 Western Sahara (EH)"
-                      },
-                      "ER": {
-                        "text": "🇪🇷 Eritrea (ER)"
-                      },
-                      "ES": {
-                        "text": "🇪🇸 Spain (ES)"
-                      },
-                      "ET": {
-                        "text": "🇪🇹 Ethiopia (ET)"
-                      },
-                      "EU": {
-                        "text": "🇪🇺 European Union (EU)"
-                      },
-                      "EZ": {
-                        "text": "🇪🇿 Eurozone (EZ)"
-                      },
-                      "FI": {
-                        "text": "🇫🇮 Finland (FI)"
-                      },
-                      "FJ": {
-                        "text": "🇫🇯 Fiji (FJ)"
-                      },
-                      "FK": {
-                        "text": "🇫🇰 Falkland Islands (FK)"
-                      },
-                      "FM": {
-                        "text": "🇫🇲 Micronesia (FM)"
-                      },
-                      "FO": {
-                        "text": "🇫🇴 Faroe Islands (FO)"
-                      },
-                      "FR": {
-                        "text": "🇫🇷 France (FR)"
-                      },
-                      "FX": {
-                        "text": "🇫🇽 France (FX)"
-                      },
-                      "GA": {
-                        "text": "🇬🇦 Gabon (GA)"
-                      },
-                      "GB": {
-                        "text": "🇬🇧 United Kingdom (GB)"
-                      },
-                      "GD": {
-                        "text": "🇬🇩 Grenada (GD)"
-                      },
-                      "GE": {
-                        "text": "🇬🇪 Georgia (GE)"
-                      },
-                      "GF": {
-                        "text": "🇬🇫 French Guiana (GF)"
-                      },
-                      "GG": {
-                        "text": "🇬🇬 Guernsey (GG)"
-                      },
-                      "GH": {
-                        "text": "🇬🇭 Ghana (GH)"
-                      },
-                      "GI": {
-                        "text": "🇬🇮 Gibraltar (GI)"
-                      },
-                      "GL": {
-                        "text": "🇬🇱 Greenland (GL)"
-                      },
-                      "GM": {
-                        "text": "🇬🇲 Gambia (GM)"
-                      },
-                      "GN": {
-                        "text": "🇬🇳 Guinea (GN)"
-                      },
-                      "GP": {
-                        "text": "🇬🇵 Guadeloupe (GP)"
-                      },
-                      "GQ": {
-                        "text": "🇬🇶 Equatorial Guinea (GQ)"
-                      },
-                      "GR": {
-                        "text": "🇬🇷 Greece (GR)"
-                      },
-                      "GS": {
-                        "text": "🇬🇸 South Georgia & South Sandwich Islands (GS)"
-                      },
-                      "GT": {
-                        "text": "🇬🇹 Guatemala (GT)"
-                      },
-                      "GU": {
-                        "text": "🇬🇺 Guam (GU)"
-                      },
-                      "GW": {
-                        "text": "🇬🇼 Guinea-Bissau (GW)"
-                      },
-                      "GY": {
-                        "text": "🇬🇾 Guyana (GY)"
-                      },
-                      "HK": {
-                        "text": "🇭🇰 Hong Kong SAR China (HK)"
-                      },
-                      "HM": {
-                        "text": "🇭🇲 Heard & McDonald Islands (HM)"
-                      },
-                      "HN": {
-                        "text": "🇭🇳 Honduras (HN)"
-                      },
-                      "HR": {
-                        "text": "🇭🇷 Croatia (HR)"
-                      },
-                      "HT": {
-                        "text": "🇭🇹 Haiti (HT)"
-                      },
-                      "HU": {
-                        "text": "🇭🇺 Hungary (HU)"
-                      },
-                      "HV": {
-                        "text": "🇭🇻 Burkina Faso (HV)"
-                      },
-                      "IC": {
-                        "text": "🇮🇨 Canary Islands (IC)"
-                      },
-                      "ID": {
-                        "text": "🇮🇩 Indonesia (ID)"
-                      },
-                      "IE": {
-                        "text": "🇮🇪 Ireland (IE)"
-                      },
-                      "IL": {
-                        "text": "🇮🇱 Israel (IL)"
-                      },
-                      "IM": {
-                        "text": "🇮🇲 Isle of Man (IM)"
-                      },
-                      "IN": {
-                        "text": "🇮🇳 India (IN)"
-                      },
-                      "IO": {
-                        "text": "🇮🇴 British Indian Ocean Territory (IO)"
-                      },
-                      "IQ": {
-                        "text": "🇮🇶 Iraq (IQ)"
-                      },
-                      "IR": {
-                        "text": "🇮🇷 Iran (IR)"
-                      },
-                      "IS": {
-                        "text": "🇮🇸 Iceland (IS)"
-                      },
-                      "IT": {
-                        "text": "🇮🇹 Italy (IT)"
-                      },
-                      "JE": {
-                        "text": "🇯🇪 Jersey (JE)"
-                      },
-                      "JM": {
-                        "text": "🇯🇲 Jamaica (JM)"
-                      },
-                      "JO": {
-                        "text": "🇯🇴 Jordan (JO)"
-                      },
-                      "JP": {
-                        "text": "🇯🇵 Japan (JP)"
-                      },
-                      "KE": {
-                        "text": "🇰🇪 Kenya (KE)"
-                      },
-                      "KG": {
-                        "text": "🇰🇬 Kyrgyzstan (KG)"
-                      },
-                      "KH": {
-                        "text": "🇰🇭 Cambodia (KH)"
-                      },
-                      "KI": {
-                        "text": "🇰🇮 Kiribati (KI)"
-                      },
-                      "KM": {
-                        "text": "🇰🇲 Comoros (KM)"
-                      },
-                      "KN": {
-                        "text": "🇰🇳 St. Kitts & Nevis (KN)"
-                      },
-                      "KP": {
-                        "text": "🇰🇵 North Korea (KP)"
-                      },
-                      "KR": {
-                        "text": "🇰🇷 South Korea (KR)"
-                      },
-                      "KW": {
-                        "text": "🇰🇼 Kuwait (KW)"
-                      },
-                      "KY": {
-                        "text": "🇰🇾 Cayman Islands (KY)"
-                      },
-                      "KZ": {
-                        "text": "🇰🇿 Kazakhstan (KZ)"
-                      },
-                      "LA": {
-                        "text": "🇱🇦 Laos (LA)"
-                      },
-                      "LB": {
-                        "text": "🇱🇧 Lebanon (LB)"
-                      },
-                      "LC": {
-                        "text": "🇱🇨 St. Lucia (LC)"
-                      },
-                      "LI": {
-                        "text": "🇱🇮 Liechtenstein (LI)"
-                      },
-                      "LK": {
-                        "text": "🇱🇰 Sri Lanka (LK)"
-                      },
-                      "LR": {
-                        "text": "🇱🇷 Liberia (LR)"
-                      },
-                      "LS": {
-                        "text": "🇱🇸 Lesotho (LS)"
-                      },
-                      "LT": {
-                        "text": "🇱🇹 Lithuania (LT)"
-                      },
-                      "LU": {
-                        "text": "🇱🇺 Luxembourg (LU)"
-                      },
-                      "LV": {
-                        "text": "🇱🇻 Latvia (LV)"
-                      },
-                      "LY": {
-                        "text": "🇱🇾 Libya (LY)"
-                      },
-                      "MA": {
-                        "text": "🇲🇦 Morocco (MA)"
-                      },
-                      "MC": {
-                        "text": "🇲🇨 Monaco (MC)"
-                      },
-                      "MD": {
-                        "text": "🇲🇩 Moldova (MD)"
-                      },
-                      "ME": {
-                        "text": "🇲🇪 Montenegro (ME)"
-                      },
-                      "MF": {
-                        "text": "🇲🇫 St. Martin (MF)"
-                      },
-                      "MG": {
-                        "text": "🇲🇬 Madagascar (MG)"
-                      },
-                      "MH": {
-                        "text": "🇲🇭 Marshall Islands (MH)"
-                      },
-                      "MK": {
-                        "text": "🇲🇰 North Macedonia (MK)"
-                      },
-                      "ML": {
-                        "text": "🇲🇱 Mali (ML)"
-                      },
-                      "MM": {
-                        "text": "🇲🇲 Myanmar (Burma) (MM)"
-                      },
-                      "MN": {
-                        "text": "🇲🇳 Mongolia (MN)"
-                      },
-                      "MO": {
-                        "text": "🇲🇴 Macao SAR China (MO)"
-                      },
-                      "MP": {
-                        "text": "🇲🇵 Northern Mariana Islands (MP)"
-                      },
-                      "MQ": {
-                        "text": "🇲🇶 Martinique (MQ)"
-                      },
-                      "MR": {
-                        "text": "🇲🇷 Mauritania (MR)"
-                      },
-                      "MS": {
-                        "text": "🇲🇸 Montserrat (MS)"
-                      },
-                      "MT": {
-                        "text": "🇲🇹 Malta (MT)"
-                      },
-                      "MU": {
-                        "text": "🇲🇺 Mauritius (MU)"
-                      },
-                      "MV": {
-                        "text": "🇲🇻 Maldives (MV)"
-                      },
-                      "MW": {
-                        "text": "🇲🇼 Malawi (MW)"
-                      },
-                      "MX": {
-                        "text": "🇲🇽 Mexico (MX)"
-                      },
-                      "MY": {
-                        "text": "🇲🇾 Malaysia (MY)"
-                      },
-                      "MZ": {
-                        "text": "🇲🇿 Mozambique (MZ)"
-                      },
-                      "NA": {
-                        "text": "🇳🇦 Namibia (NA)"
-                      },
-                      "NC": {
-                        "text": "🇳🇨 New Caledonia (NC)"
-                      },
-                      "NE": {
-                        "text": "🇳🇪 Niger (NE)"
-                      },
-                      "NF": {
-                        "text": "🇳🇫 Norfolk Island (NF)"
-                      },
-                      "NG": {
-                        "text": "🇳🇬 Nigeria (NG)"
-                      },
-                      "NH": {
-                        "text": "🇳🇭 Vanuatu (NH)"
-                      },
-                      "NI": {
-                        "text": "🇳🇮 Nicaragua (NI)"
-                      },
-                      "NL": {
-                        "text": "🇳🇱 Netherlands (NL)"
-                      },
-                      "NO": {
-                        "text": "🇳🇴 Norway (NO)"
-                      },
-                      "NP": {
-                        "text": "🇳🇵 Nepal (NP)"
-                      },
-                      "NR": {
-                        "text": "🇳🇷 Nauru (NR)"
-                      },
-                      "NU": {
-                        "text": "🇳🇺 Niue (NU)"
-                      },
-                      "NZ": {
-                        "text": "🇳🇿 New Zealand (NZ)"
-                      },
-                      "OM": {
-                        "text": "🇴🇲 Oman (OM)"
-                      },
-                      "PA": {
-                        "text": "🇵🇦 Panama (PA)"
-                      },
-                      "PE": {
-                        "text": "🇵🇪 Peru (PE)"
-                      },
-                      "PF": {
-                        "text": "🇵🇫 French Polynesia (PF)"
-                      },
-                      "PG": {
-                        "text": "🇵🇬 Papua New Guinea (PG)"
-                      },
-                      "PH": {
-                        "text": "🇵🇭 Philippines (PH)"
-                      },
-                      "PK": {
-                        "text": "🇵🇰 Pakistan (PK)"
-                      },
-                      "PL": {
-                        "text": "🇵🇱 Poland (PL)"
-                      },
-                      "PM": {
-                        "text": "🇵🇲 St. Pierre & Miquelon (PM)"
-                      },
-                      "PN": {
-                        "text": "🇵🇳 Pitcairn Islands (PN)"
-                      },
-                      "PR": {
-                        "text": "🇵🇷 Puerto Rico (PR)"
-                      },
-                      "PS": {
-                        "text": "🇵🇸 Palestinian Territories (PS)"
-                      },
-                      "PT": {
-                        "text": "🇵🇹 Portugal (PT)"
-                      },
-                      "PW": {
-                        "text": "🇵🇼 Palau (PW)"
-                      },
-                      "PY": {
-                        "text": "🇵🇾 Paraguay (PY)"
-                      },
-                      "QA": {
-                        "text": "🇶🇦 Qatar (QA)"
-                      },
-                      "RE": {
-                        "text": "🇷🇪 Réunion (RE)"
-                      },
-                      "RH": {
-                        "text": "🇷🇭 Zimbabwe (RH)"
-                      },
-                      "RO": {
-                        "text": "🇷🇴 Romania (RO)"
-                      },
-                      "RS": {
-                        "text": "🇷🇸 Serbia (RS)"
-                      },
-                      "RU": {
-                        "text": "🇷🇺 Russia (RU)"
-                      },
-                      "RW": {
-                        "text": "🇷🇼 Rwanda (RW)"
-                      },
-                      "SA": {
-                        "text": "🇸🇦 Saudi Arabia (SA)"
-                      },
-                      "SB": {
-                        "text": "🇸🇧 Solomon Islands (SB)"
-                      },
-                      "SC": {
-                        "text": "🇸🇨 Seychelles (SC)"
-                      },
-                      "SD": {
-                        "text": "🇸🇩 Sudan (SD)"
-                      },
-                      "SE": {
-                        "text": "🇸🇪 Sweden (SE)"
-                      },
-                      "SG": {
-                        "text": "🇸🇬 Singapore (SG)"
-                      },
-                      "SH": {
-                        "text": "🇸🇭 St. Helena (SH)"
-                      },
-                      "SI": {
-                        "text": "🇸🇮 Slovenia (SI)"
-                      },
-                      "SJ": {
-                        "text": "🇸🇯 Svalbard & Jan Mayen (SJ)"
-                      },
-                      "SK": {
-                        "text": "🇸🇰 Slovakia (SK)"
-                      },
-                      "SL": {
-                        "text": "🇸🇱 Sierra Leone (SL)"
-                      },
-                      "SM": {
-                        "text": "🇸🇲 San Marino (SM)"
-                      },
-                      "SN": {
-                        "text": "🇸🇳 Senegal (SN)"
-                      },
-                      "SO": {
-                        "text": "🇸🇴 Somalia (SO)"
-                      },
-                      "SR": {
-                        "text": "🇸🇷 Suriname (SR)"
-                      },
-                      "SS": {
-                        "text": "🇸🇸 South Sudan (SS)"
-                      },
-                      "ST": {
-                        "text": "🇸🇹 São Tomé & Príncipe (ST)"
-                      },
-                      "SU": {
-                        "text": "🇸🇺 Russia (SU)"
-                      },
-                      "SV": {
-                        "text": "🇸🇻 El Salvador (SV)"
-                      },
-                      "SX": {
-                        "text": "🇸🇽 Sint Maarten (SX)"
-                      },
-                      "SY": {
-                        "text": "🇸🇾 Syria (SY)"
-                      },
-                      "SZ": {
-                        "text": "🇸🇿 Eswatini (SZ)"
-                      },
-                      "TA": {
-                        "text": "🇹🇦 Tristan da Cunha (TA)"
-                      },
-                      "TC": {
-                        "text": "🇹🇨 Turks & Caicos Islands (TC)"
-                      },
-                      "TD": {
-                        "text": "🇹🇩 Chad (TD)"
-                      },
-                      "TF": {
-                        "text": "🇹🇫 French Southern Territories (TF)"
-                      },
-                      "TG": {
-                        "text": "🇹🇬 Togo (TG)"
-                      },
-                      "TH": {
-                        "text": "🇹🇭 Thailand (TH)"
-                      },
-                      "TJ": {
-                        "text": "🇹🇯 Tajikistan (TJ)"
-                      },
-                      "TK": {
-                        "text": "🇹🇰 Tokelau (TK)"
-                      },
-                      "TL": {
-                        "text": "🇹🇱 Timor-Leste (TL)"
-                      },
-                      "TM": {
-                        "text": "🇹🇲 Turkmenistan (TM)"
-                      },
-                      "TN": {
-                        "text": "🇹🇳 Tunisia (TN)"
-                      },
-                      "TO": {
-                        "text": "🇹🇴 Tonga (TO)"
-                      },
-                      "TP": {
-                        "text": "🇹🇵 Timor-Leste (TP)"
-                      },
-                      "TR": {
-                        "text": "🇹🇷 Türkiye (TR)"
-                      },
-                      "TT": {
-                        "text": "🇹🇹 Trinidad & Tobago (TT)"
-                      },
-                      "TV": {
-                        "text": "🇹🇻 Tuvalu (TV)"
-                      },
-                      "TW": {
-                        "text": "🇹🇼 Taiwan (TW)"
-                      },
-                      "TZ": {
-                        "text": "🇹🇿 Tanzania (TZ)"
-                      },
-                      "UA": {
-                        "text": "🇺🇦 Ukraine (UA)"
-                      },
-                      "UG": {
-                        "text": "🇺🇬 Uganda (UG)"
-                      },
-                      "UK": {
-                        "text": "🇺🇰 United Kingdom (UK)"
-                      },
-                      "UM": {
-                        "text": "🇺🇲 U.S. Outlying Islands (UM)"
-                      },
-                      "UN": {
-                        "text": "🇺🇳 United Nations (UN)"
-                      },
-                      "US": {
-                        "text": "🇺🇸 United States (US)"
-                      },
-                      "UY": {
-                        "text": "🇺🇾 Uruguay (UY)"
-                      },
-                      "UZ": {
-                        "text": "🇺🇿 Uzbekistan (UZ)"
-                      },
-                      "VA": {
-                        "text": "🇻🇦 Vatican City (VA)"
-                      },
-                      "VC": {
-                        "text": "🇻🇨 St. Vincent & Grenadines (VC)"
-                      },
-                      "VD": {
-                        "text": "🇻🇩 Vietnam (VD)"
-                      },
-                      "VE": {
-                        "text": "🇻🇪 Venezuela (VE)"
-                      },
-                      "VG": {
-                        "text": "🇻🇬 British Virgin Islands (VG)"
-                      },
-                      "VI": {
-                        "text": "🇻🇮 U.S. Virgin Islands (VI)"
-                      },
-                      "VN": {
-                        "text": "🇻🇳 Vietnam (VN)"
-                      },
-                      "VU": {
-                        "text": "🇻🇺 Vanuatu (VU)"
-                      },
-                      "WF": {
-                        "text": "🇼🇫 Wallis & Futuna (WF)"
-                      },
-                      "WS": {
-                        "text": "🇼🇸 Samoa (WS)"
-                      },
-                      "XK": {
-                        "text": "🇽🇰 Kosovo (XK)"
-                      },
-                      "YD": {
-                        "text": "🇾🇩 Yemen (YD)"
-                      },
-                      "YE": {
-                        "text": "🇾🇪 Yemen (YE)"
-                      },
-                      "YT": {
-                        "text": "🇾🇹 Mayotte (YT)"
-                      },
-                      "YU": {
-                        "text": "🇾🇺 Serbia (YU)"
-                      },
-                      "ZA": {
-                        "text": "🇿🇦 South Africa (ZA)"
-                      },
-                      "ZM": {
-                        "text": "🇿🇲 Zambia (ZM)"
-                      },
-                      "ZR": {
-                        "text": "🇿🇷 Congo - Kinshasa (ZR)"
-                      },
-                      "ZW": {
-                        "text": "🇿🇼 Zimbabwe (ZW)"
-                      },
-                      "unknown": {
-                        "text": "🏳️ Unknown"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "countRows": false,
-          "fields": ""
-        },
-        "sortBy": [
-          {
-            "displayName": "Requests",
-            "desc": true
-          }
-        ]
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "sort_desc(topk(10, sum by (country, city) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"geoip_city\": \"(?P<city>[^\"]*)\"` [$__range]))))",
-          "queryType": "instant"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "city": "City",
-              "country": "Country",
-              "Value": "Requests"
-            },
-            "indexByName": {
-              "city": 0,
-              "country": 1,
-              "Value": 2
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": {},
-            "sort": [
-              {
-                "field": "Requests",
-                "desc": true
-              }
-            ]
-          }
-        }
-      ],
-      "description": "GeoIP city of the client, drilling down on 'Requests by country'. Captured at query time rather than as a Loki label, since city is high-cardinality. 'unknown' is expected for a large share of traffic - GeoLite2 city coverage is much thinner than country coverage, especially for IPv6 and mobile ranges.",
-      "id": 109
+      }
     },
     {
       "type": "geomap",
@@ -3956,10 +2364,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 18,
-        "w": 12,
+        "h": 14,
+        "w": 24,
         "x": 0,
-        "y": 27
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -4848,7 +3256,19 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Value"
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Requests"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
             },
             "properties": [
               {
@@ -4861,11 +3281,13 @@
       },
       "options": {
         "view": {
-          "id": "zero",
-          "lat": 20,
+          "id": "fit",
+          "allLayers": true,
+          "lat": 0,
           "lon": 0,
-          "zoom": 1,
-          "allLayers": true
+          "zoom": 4,
+          "maxZoom": 5,
+          "padding": 20
         },
         "controls": {
           "showZoom": true,
@@ -4899,67 +3321,15 @@
             "config": {
               "style": {
                 "size": {
-                  "field": "Value",
+                  "field": "Value #B",
                   "fixed": 12,
-                  "min": 10,
-                  "max": 30
+                  "min": 14,
+                  "max": 36
                 },
                 "color": {
-                  "fixed": "semi-dark-blue"
+                  "fixed": "#1F4FD8"
                 },
-                "opacity": 0.25,
-                "symbol": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/marker/circle.svg"
-                },
-                "symbolAlign": {
-                  "horizontal": "center",
-                  "vertical": "center"
-                },
-                "rotation": {
-                  "mode": "mod",
-                  "fixed": 0,
-                  "min": -360,
-                  "max": 360
-                },
-                "textConfig": {
-                  "fontSize": 12,
-                  "offsetX": 0,
-                  "offsetY": 0,
-                  "textAlign": "center",
-                  "textBaseline": "middle"
-                }
-              },
-              "showLegend": false
-            },
-            "tooltip": true,
-            "opacity": 0.4
-          },
-          {
-            "type": "markers",
-            "name": "By city",
-            "filterData": {
-              "id": "byRefId",
-              "options": "A"
-            },
-            "location": {
-              "mode": "coords",
-              "latitude": "lat",
-              "longitude": "lon"
-            },
-            "config": {
-              "style": {
-                "size": {
-                  "field": "Value",
-                  "fixed": 5,
-                  "min": 4,
-                  "max": 16
-                },
-                "color": {
-                  "field": "Value",
-                  "fixed": "dark-green"
-                },
-                "opacity": 0.8,
+                "opacity": 0.7,
                 "symbol": {
                   "mode": "fixed",
                   "fixed": "img/icons/marker/circle.svg"
@@ -4985,7 +3355,58 @@
               "showLegend": true
             },
             "tooltip": true,
-            "opacity": 0.9
+            "opacity": 1
+          },
+          {
+            "type": "markers",
+            "name": "By city",
+            "filterData": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "style": {
+                "size": {
+                  "field": "Value #A",
+                  "fixed": 5,
+                  "min": 6,
+                  "max": 14
+                },
+                "color": {
+                  "fixed": "#C4001A"
+                },
+                "opacity": 0.9,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "symbolAlign": {
+                  "horizontal": "center",
+                  "vertical": "center"
+                },
+                "rotation": {
+                  "mode": "mod",
+                  "fixed": 0,
+                  "min": -360,
+                  "max": 360
+                },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "textAlign": "center",
+                  "textBaseline": "middle"
+                }
+              },
+              "showLegend": true
+            },
+            "tooltip": true,
+            "opacity": 1
           }
         ]
       },
@@ -5037,67 +3458,921 @@
           }
         }
       ],
-      "description": "Where the traffic comes from. Green dots are GeoIP city coordinates, one per client IP; the blue halos are country centroids covering every request, including the IPs GeoLite2 resolves to a country but no city. 'unknown' has no location and never appears here, so the map stays empty outside real prod. Basemap tiles are fetched by the browser.",
+      "description": "Where the traffic comes from. Red dots are GeoIP city coordinates, one per client IP; the blue circles are country centroids covering every request, including the IPs GeoLite2 resolves to a country but no city. 'unknown' has no location and never appears here, so the map stays empty outside real prod. The map tiles come from OpenStreetMap, are fetched by the browser and stay light in both themes.",
       "id": 110
     },
     {
-      "type": "logs",
-      "title": "nginx access log",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 24,
-        "x": 0,
-        "y": 45
-      },
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "{job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} |= \"$search\" | json | line_format \"{{.remote_addr}} {{.request_method}} {{.http_host}}{{.request_uri}} -> {{.status}} ({{.request_time}}s, {{.body_bytes_sent}}b) {{.http_user_agent}}\""
-        }
-      ],
-      "description": "One line per request. Expand a line to see every JSON field.",
-      "id": 3
-    },
-    {
-      "type": "logs",
-      "title": "nginx error log",
+      "type": "table",
+      "title": "Top countries",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
         "h": 11,
-        "w": 24,
+        "w": 12,
         "x": 0,
-        "y": 57
+        "y": 51
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "AC": {
+                  "text": "🇦🇨 Ascension Island (AC)"
+                },
+                "AD": {
+                  "text": "🇦🇩 Andorra (AD)"
+                },
+                "AE": {
+                  "text": "🇦🇪 United Arab Emirates (AE)"
+                },
+                "AF": {
+                  "text": "🇦🇫 Afghanistan (AF)"
+                },
+                "AG": {
+                  "text": "🇦🇬 Antigua & Barbuda (AG)"
+                },
+                "AI": {
+                  "text": "🇦🇮 Anguilla (AI)"
+                },
+                "AL": {
+                  "text": "🇦🇱 Albania (AL)"
+                },
+                "AM": {
+                  "text": "🇦🇲 Armenia (AM)"
+                },
+                "AN": {
+                  "text": "🇦🇳 Curaçao (AN)"
+                },
+                "AO": {
+                  "text": "🇦🇴 Angola (AO)"
+                },
+                "AQ": {
+                  "text": "🇦🇶 Antarctica (AQ)"
+                },
+                "AR": {
+                  "text": "🇦🇷 Argentina (AR)"
+                },
+                "AS": {
+                  "text": "🇦🇸 American Samoa (AS)"
+                },
+                "AT": {
+                  "text": "🇦🇹 Austria (AT)"
+                },
+                "AU": {
+                  "text": "🇦🇺 Australia (AU)"
+                },
+                "AW": {
+                  "text": "🇦🇼 Aruba (AW)"
+                },
+                "AX": {
+                  "text": "🇦🇽 Åland Islands (AX)"
+                },
+                "AZ": {
+                  "text": "🇦🇿 Azerbaijan (AZ)"
+                },
+                "BA": {
+                  "text": "🇧🇦 Bosnia & Herzegovina (BA)"
+                },
+                "BB": {
+                  "text": "🇧🇧 Barbados (BB)"
+                },
+                "BD": {
+                  "text": "🇧🇩 Bangladesh (BD)"
+                },
+                "BE": {
+                  "text": "🇧🇪 Belgium (BE)"
+                },
+                "BF": {
+                  "text": "🇧🇫 Burkina Faso (BF)"
+                },
+                "BG": {
+                  "text": "🇧🇬 Bulgaria (BG)"
+                },
+                "BH": {
+                  "text": "🇧🇭 Bahrain (BH)"
+                },
+                "BI": {
+                  "text": "🇧🇮 Burundi (BI)"
+                },
+                "BJ": {
+                  "text": "🇧🇯 Benin (BJ)"
+                },
+                "BL": {
+                  "text": "🇧🇱 St. Barthélemy (BL)"
+                },
+                "BM": {
+                  "text": "🇧🇲 Bermuda (BM)"
+                },
+                "BN": {
+                  "text": "🇧🇳 Brunei (BN)"
+                },
+                "BO": {
+                  "text": "🇧🇴 Bolivia (BO)"
+                },
+                "BQ": {
+                  "text": "🇧🇶 Caribbean Netherlands (BQ)"
+                },
+                "BR": {
+                  "text": "🇧🇷 Brazil (BR)"
+                },
+                "BS": {
+                  "text": "🇧🇸 Bahamas (BS)"
+                },
+                "BT": {
+                  "text": "🇧🇹 Bhutan (BT)"
+                },
+                "BU": {
+                  "text": "🇧🇺 Myanmar (Burma) (BU)"
+                },
+                "BV": {
+                  "text": "🇧🇻 Bouvet Island (BV)"
+                },
+                "BW": {
+                  "text": "🇧🇼 Botswana (BW)"
+                },
+                "BY": {
+                  "text": "🇧🇾 Belarus (BY)"
+                },
+                "BZ": {
+                  "text": "🇧🇿 Belize (BZ)"
+                },
+                "CA": {
+                  "text": "🇨🇦 Canada (CA)"
+                },
+                "CC": {
+                  "text": "🇨🇨 Cocos (Keeling) Islands (CC)"
+                },
+                "CD": {
+                  "text": "🇨🇩 Congo - Kinshasa (CD)"
+                },
+                "CF": {
+                  "text": "🇨🇫 Central African Republic (CF)"
+                },
+                "CG": {
+                  "text": "🇨🇬 Congo - Brazzaville (CG)"
+                },
+                "CH": {
+                  "text": "🇨🇭 Switzerland (CH)"
+                },
+                "CI": {
+                  "text": "🇨🇮 Côte d’Ivoire (CI)"
+                },
+                "CK": {
+                  "text": "🇨🇰 Cook Islands (CK)"
+                },
+                "CL": {
+                  "text": "🇨🇱 Chile (CL)"
+                },
+                "CM": {
+                  "text": "🇨🇲 Cameroon (CM)"
+                },
+                "CN": {
+                  "text": "🇨🇳 China (CN)"
+                },
+                "CO": {
+                  "text": "🇨🇴 Colombia (CO)"
+                },
+                "CP": {
+                  "text": "🇨🇵 Clipperton Island (CP)"
+                },
+                "CQ": {
+                  "text": "🇨🇶 Sark (CQ)"
+                },
+                "CR": {
+                  "text": "🇨🇷 Costa Rica (CR)"
+                },
+                "CS": {
+                  "text": "🇨🇸 Serbia (CS)"
+                },
+                "CU": {
+                  "text": "🇨🇺 Cuba (CU)"
+                },
+                "CV": {
+                  "text": "🇨🇻 Cape Verde (CV)"
+                },
+                "CW": {
+                  "text": "🇨🇼 Curaçao (CW)"
+                },
+                "CX": {
+                  "text": "🇨🇽 Christmas Island (CX)"
+                },
+                "CY": {
+                  "text": "🇨🇾 Cyprus (CY)"
+                },
+                "CZ": {
+                  "text": "🇨🇿 Czechia (CZ)"
+                },
+                "DD": {
+                  "text": "🇩🇩 Germany (DD)"
+                },
+                "DE": {
+                  "text": "🇩🇪 Germany (DE)"
+                },
+                "DG": {
+                  "text": "🇩🇬 Diego Garcia (DG)"
+                },
+                "DJ": {
+                  "text": "🇩🇯 Djibouti (DJ)"
+                },
+                "DK": {
+                  "text": "🇩🇰 Denmark (DK)"
+                },
+                "DM": {
+                  "text": "🇩🇲 Dominica (DM)"
+                },
+                "DO": {
+                  "text": "🇩🇴 Dominican Republic (DO)"
+                },
+                "DY": {
+                  "text": "🇩🇾 Benin (DY)"
+                },
+                "DZ": {
+                  "text": "🇩🇿 Algeria (DZ)"
+                },
+                "EA": {
+                  "text": "🇪🇦 Ceuta & Melilla (EA)"
+                },
+                "EC": {
+                  "text": "🇪🇨 Ecuador (EC)"
+                },
+                "EE": {
+                  "text": "🇪🇪 Estonia (EE)"
+                },
+                "EG": {
+                  "text": "🇪🇬 Egypt (EG)"
+                },
+                "EH": {
+                  "text": "🇪🇭 Western Sahara (EH)"
+                },
+                "ER": {
+                  "text": "🇪🇷 Eritrea (ER)"
+                },
+                "ES": {
+                  "text": "🇪🇸 Spain (ES)"
+                },
+                "ET": {
+                  "text": "🇪🇹 Ethiopia (ET)"
+                },
+                "EU": {
+                  "text": "🇪🇺 European Union (EU)"
+                },
+                "EZ": {
+                  "text": "🇪🇿 Eurozone (EZ)"
+                },
+                "FI": {
+                  "text": "🇫🇮 Finland (FI)"
+                },
+                "FJ": {
+                  "text": "🇫🇯 Fiji (FJ)"
+                },
+                "FK": {
+                  "text": "🇫🇰 Falkland Islands (FK)"
+                },
+                "FM": {
+                  "text": "🇫🇲 Micronesia (FM)"
+                },
+                "FO": {
+                  "text": "🇫🇴 Faroe Islands (FO)"
+                },
+                "FR": {
+                  "text": "🇫🇷 France (FR)"
+                },
+                "FX": {
+                  "text": "🇫🇽 France (FX)"
+                },
+                "GA": {
+                  "text": "🇬🇦 Gabon (GA)"
+                },
+                "GB": {
+                  "text": "🇬🇧 United Kingdom (GB)"
+                },
+                "GD": {
+                  "text": "🇬🇩 Grenada (GD)"
+                },
+                "GE": {
+                  "text": "🇬🇪 Georgia (GE)"
+                },
+                "GF": {
+                  "text": "🇬🇫 French Guiana (GF)"
+                },
+                "GG": {
+                  "text": "🇬🇬 Guernsey (GG)"
+                },
+                "GH": {
+                  "text": "🇬🇭 Ghana (GH)"
+                },
+                "GI": {
+                  "text": "🇬🇮 Gibraltar (GI)"
+                },
+                "GL": {
+                  "text": "🇬🇱 Greenland (GL)"
+                },
+                "GM": {
+                  "text": "🇬🇲 Gambia (GM)"
+                },
+                "GN": {
+                  "text": "🇬🇳 Guinea (GN)"
+                },
+                "GP": {
+                  "text": "🇬🇵 Guadeloupe (GP)"
+                },
+                "GQ": {
+                  "text": "🇬🇶 Equatorial Guinea (GQ)"
+                },
+                "GR": {
+                  "text": "🇬🇷 Greece (GR)"
+                },
+                "GS": {
+                  "text": "🇬🇸 South Georgia & South Sandwich Islands (GS)"
+                },
+                "GT": {
+                  "text": "🇬🇹 Guatemala (GT)"
+                },
+                "GU": {
+                  "text": "🇬🇺 Guam (GU)"
+                },
+                "GW": {
+                  "text": "🇬🇼 Guinea-Bissau (GW)"
+                },
+                "GY": {
+                  "text": "🇬🇾 Guyana (GY)"
+                },
+                "HK": {
+                  "text": "🇭🇰 Hong Kong SAR China (HK)"
+                },
+                "HM": {
+                  "text": "🇭🇲 Heard & McDonald Islands (HM)"
+                },
+                "HN": {
+                  "text": "🇭🇳 Honduras (HN)"
+                },
+                "HR": {
+                  "text": "🇭🇷 Croatia (HR)"
+                },
+                "HT": {
+                  "text": "🇭🇹 Haiti (HT)"
+                },
+                "HU": {
+                  "text": "🇭🇺 Hungary (HU)"
+                },
+                "HV": {
+                  "text": "🇭🇻 Burkina Faso (HV)"
+                },
+                "IC": {
+                  "text": "🇮🇨 Canary Islands (IC)"
+                },
+                "ID": {
+                  "text": "🇮🇩 Indonesia (ID)"
+                },
+                "IE": {
+                  "text": "🇮🇪 Ireland (IE)"
+                },
+                "IL": {
+                  "text": "🇮🇱 Israel (IL)"
+                },
+                "IM": {
+                  "text": "🇮🇲 Isle of Man (IM)"
+                },
+                "IN": {
+                  "text": "🇮🇳 India (IN)"
+                },
+                "IO": {
+                  "text": "🇮🇴 British Indian Ocean Territory (IO)"
+                },
+                "IQ": {
+                  "text": "🇮🇶 Iraq (IQ)"
+                },
+                "IR": {
+                  "text": "🇮🇷 Iran (IR)"
+                },
+                "IS": {
+                  "text": "🇮🇸 Iceland (IS)"
+                },
+                "IT": {
+                  "text": "🇮🇹 Italy (IT)"
+                },
+                "JE": {
+                  "text": "🇯🇪 Jersey (JE)"
+                },
+                "JM": {
+                  "text": "🇯🇲 Jamaica (JM)"
+                },
+                "JO": {
+                  "text": "🇯🇴 Jordan (JO)"
+                },
+                "JP": {
+                  "text": "🇯🇵 Japan (JP)"
+                },
+                "KE": {
+                  "text": "🇰🇪 Kenya (KE)"
+                },
+                "KG": {
+                  "text": "🇰🇬 Kyrgyzstan (KG)"
+                },
+                "KH": {
+                  "text": "🇰🇭 Cambodia (KH)"
+                },
+                "KI": {
+                  "text": "🇰🇮 Kiribati (KI)"
+                },
+                "KM": {
+                  "text": "🇰🇲 Comoros (KM)"
+                },
+                "KN": {
+                  "text": "🇰🇳 St. Kitts & Nevis (KN)"
+                },
+                "KP": {
+                  "text": "🇰🇵 North Korea (KP)"
+                },
+                "KR": {
+                  "text": "🇰🇷 South Korea (KR)"
+                },
+                "KW": {
+                  "text": "🇰🇼 Kuwait (KW)"
+                },
+                "KY": {
+                  "text": "🇰🇾 Cayman Islands (KY)"
+                },
+                "KZ": {
+                  "text": "🇰🇿 Kazakhstan (KZ)"
+                },
+                "LA": {
+                  "text": "🇱🇦 Laos (LA)"
+                },
+                "LB": {
+                  "text": "🇱🇧 Lebanon (LB)"
+                },
+                "LC": {
+                  "text": "🇱🇨 St. Lucia (LC)"
+                },
+                "LI": {
+                  "text": "🇱🇮 Liechtenstein (LI)"
+                },
+                "LK": {
+                  "text": "🇱🇰 Sri Lanka (LK)"
+                },
+                "LR": {
+                  "text": "🇱🇷 Liberia (LR)"
+                },
+                "LS": {
+                  "text": "🇱🇸 Lesotho (LS)"
+                },
+                "LT": {
+                  "text": "🇱🇹 Lithuania (LT)"
+                },
+                "LU": {
+                  "text": "🇱🇺 Luxembourg (LU)"
+                },
+                "LV": {
+                  "text": "🇱🇻 Latvia (LV)"
+                },
+                "LY": {
+                  "text": "🇱🇾 Libya (LY)"
+                },
+                "MA": {
+                  "text": "🇲🇦 Morocco (MA)"
+                },
+                "MC": {
+                  "text": "🇲🇨 Monaco (MC)"
+                },
+                "MD": {
+                  "text": "🇲🇩 Moldova (MD)"
+                },
+                "ME": {
+                  "text": "🇲🇪 Montenegro (ME)"
+                },
+                "MF": {
+                  "text": "🇲🇫 St. Martin (MF)"
+                },
+                "MG": {
+                  "text": "🇲🇬 Madagascar (MG)"
+                },
+                "MH": {
+                  "text": "🇲🇭 Marshall Islands (MH)"
+                },
+                "MK": {
+                  "text": "🇲🇰 North Macedonia (MK)"
+                },
+                "ML": {
+                  "text": "🇲🇱 Mali (ML)"
+                },
+                "MM": {
+                  "text": "🇲🇲 Myanmar (Burma) (MM)"
+                },
+                "MN": {
+                  "text": "🇲🇳 Mongolia (MN)"
+                },
+                "MO": {
+                  "text": "🇲🇴 Macao SAR China (MO)"
+                },
+                "MP": {
+                  "text": "🇲🇵 Northern Mariana Islands (MP)"
+                },
+                "MQ": {
+                  "text": "🇲🇶 Martinique (MQ)"
+                },
+                "MR": {
+                  "text": "🇲🇷 Mauritania (MR)"
+                },
+                "MS": {
+                  "text": "🇲🇸 Montserrat (MS)"
+                },
+                "MT": {
+                  "text": "🇲🇹 Malta (MT)"
+                },
+                "MU": {
+                  "text": "🇲🇺 Mauritius (MU)"
+                },
+                "MV": {
+                  "text": "🇲🇻 Maldives (MV)"
+                },
+                "MW": {
+                  "text": "🇲🇼 Malawi (MW)"
+                },
+                "MX": {
+                  "text": "🇲🇽 Mexico (MX)"
+                },
+                "MY": {
+                  "text": "🇲🇾 Malaysia (MY)"
+                },
+                "MZ": {
+                  "text": "🇲🇿 Mozambique (MZ)"
+                },
+                "NA": {
+                  "text": "🇳🇦 Namibia (NA)"
+                },
+                "NC": {
+                  "text": "🇳🇨 New Caledonia (NC)"
+                },
+                "NE": {
+                  "text": "🇳🇪 Niger (NE)"
+                },
+                "NF": {
+                  "text": "🇳🇫 Norfolk Island (NF)"
+                },
+                "NG": {
+                  "text": "🇳🇬 Nigeria (NG)"
+                },
+                "NH": {
+                  "text": "🇳🇭 Vanuatu (NH)"
+                },
+                "NI": {
+                  "text": "🇳🇮 Nicaragua (NI)"
+                },
+                "NL": {
+                  "text": "🇳🇱 Netherlands (NL)"
+                },
+                "NO": {
+                  "text": "🇳🇴 Norway (NO)"
+                },
+                "NP": {
+                  "text": "🇳🇵 Nepal (NP)"
+                },
+                "NR": {
+                  "text": "🇳🇷 Nauru (NR)"
+                },
+                "NU": {
+                  "text": "🇳🇺 Niue (NU)"
+                },
+                "NZ": {
+                  "text": "🇳🇿 New Zealand (NZ)"
+                },
+                "OM": {
+                  "text": "🇴🇲 Oman (OM)"
+                },
+                "PA": {
+                  "text": "🇵🇦 Panama (PA)"
+                },
+                "PE": {
+                  "text": "🇵🇪 Peru (PE)"
+                },
+                "PF": {
+                  "text": "🇵🇫 French Polynesia (PF)"
+                },
+                "PG": {
+                  "text": "🇵🇬 Papua New Guinea (PG)"
+                },
+                "PH": {
+                  "text": "🇵🇭 Philippines (PH)"
+                },
+                "PK": {
+                  "text": "🇵🇰 Pakistan (PK)"
+                },
+                "PL": {
+                  "text": "🇵🇱 Poland (PL)"
+                },
+                "PM": {
+                  "text": "🇵🇲 St. Pierre & Miquelon (PM)"
+                },
+                "PN": {
+                  "text": "🇵🇳 Pitcairn Islands (PN)"
+                },
+                "PR": {
+                  "text": "🇵🇷 Puerto Rico (PR)"
+                },
+                "PS": {
+                  "text": "🇵🇸 Palestinian Territories (PS)"
+                },
+                "PT": {
+                  "text": "🇵🇹 Portugal (PT)"
+                },
+                "PW": {
+                  "text": "🇵🇼 Palau (PW)"
+                },
+                "PY": {
+                  "text": "🇵🇾 Paraguay (PY)"
+                },
+                "QA": {
+                  "text": "🇶🇦 Qatar (QA)"
+                },
+                "RE": {
+                  "text": "🇷🇪 Réunion (RE)"
+                },
+                "RH": {
+                  "text": "🇷🇭 Zimbabwe (RH)"
+                },
+                "RO": {
+                  "text": "🇷🇴 Romania (RO)"
+                },
+                "RS": {
+                  "text": "🇷🇸 Serbia (RS)"
+                },
+                "RU": {
+                  "text": "🇷🇺 Russia (RU)"
+                },
+                "RW": {
+                  "text": "🇷🇼 Rwanda (RW)"
+                },
+                "SA": {
+                  "text": "🇸🇦 Saudi Arabia (SA)"
+                },
+                "SB": {
+                  "text": "🇸🇧 Solomon Islands (SB)"
+                },
+                "SC": {
+                  "text": "🇸🇨 Seychelles (SC)"
+                },
+                "SD": {
+                  "text": "🇸🇩 Sudan (SD)"
+                },
+                "SE": {
+                  "text": "🇸🇪 Sweden (SE)"
+                },
+                "SG": {
+                  "text": "🇸🇬 Singapore (SG)"
+                },
+                "SH": {
+                  "text": "🇸🇭 St. Helena (SH)"
+                },
+                "SI": {
+                  "text": "🇸🇮 Slovenia (SI)"
+                },
+                "SJ": {
+                  "text": "🇸🇯 Svalbard & Jan Mayen (SJ)"
+                },
+                "SK": {
+                  "text": "🇸🇰 Slovakia (SK)"
+                },
+                "SL": {
+                  "text": "🇸🇱 Sierra Leone (SL)"
+                },
+                "SM": {
+                  "text": "🇸🇲 San Marino (SM)"
+                },
+                "SN": {
+                  "text": "🇸🇳 Senegal (SN)"
+                },
+                "SO": {
+                  "text": "🇸🇴 Somalia (SO)"
+                },
+                "SR": {
+                  "text": "🇸🇷 Suriname (SR)"
+                },
+                "SS": {
+                  "text": "🇸🇸 South Sudan (SS)"
+                },
+                "ST": {
+                  "text": "🇸🇹 São Tomé & Príncipe (ST)"
+                },
+                "SU": {
+                  "text": "🇸🇺 Russia (SU)"
+                },
+                "SV": {
+                  "text": "🇸🇻 El Salvador (SV)"
+                },
+                "SX": {
+                  "text": "🇸🇽 Sint Maarten (SX)"
+                },
+                "SY": {
+                  "text": "🇸🇾 Syria (SY)"
+                },
+                "SZ": {
+                  "text": "🇸🇿 Eswatini (SZ)"
+                },
+                "TA": {
+                  "text": "🇹🇦 Tristan da Cunha (TA)"
+                },
+                "TC": {
+                  "text": "🇹🇨 Turks & Caicos Islands (TC)"
+                },
+                "TD": {
+                  "text": "🇹🇩 Chad (TD)"
+                },
+                "TF": {
+                  "text": "🇹🇫 French Southern Territories (TF)"
+                },
+                "TG": {
+                  "text": "🇹🇬 Togo (TG)"
+                },
+                "TH": {
+                  "text": "🇹🇭 Thailand (TH)"
+                },
+                "TJ": {
+                  "text": "🇹🇯 Tajikistan (TJ)"
+                },
+                "TK": {
+                  "text": "🇹🇰 Tokelau (TK)"
+                },
+                "TL": {
+                  "text": "🇹🇱 Timor-Leste (TL)"
+                },
+                "TM": {
+                  "text": "🇹🇲 Turkmenistan (TM)"
+                },
+                "TN": {
+                  "text": "🇹🇳 Tunisia (TN)"
+                },
+                "TO": {
+                  "text": "🇹🇴 Tonga (TO)"
+                },
+                "TP": {
+                  "text": "🇹🇵 Timor-Leste (TP)"
+                },
+                "TR": {
+                  "text": "🇹🇷 Türkiye (TR)"
+                },
+                "TT": {
+                  "text": "🇹🇹 Trinidad & Tobago (TT)"
+                },
+                "TV": {
+                  "text": "🇹🇻 Tuvalu (TV)"
+                },
+                "TW": {
+                  "text": "🇹🇼 Taiwan (TW)"
+                },
+                "TZ": {
+                  "text": "🇹🇿 Tanzania (TZ)"
+                },
+                "UA": {
+                  "text": "🇺🇦 Ukraine (UA)"
+                },
+                "UG": {
+                  "text": "🇺🇬 Uganda (UG)"
+                },
+                "UK": {
+                  "text": "🇺🇰 United Kingdom (UK)"
+                },
+                "UM": {
+                  "text": "🇺🇲 U.S. Outlying Islands (UM)"
+                },
+                "UN": {
+                  "text": "🇺🇳 United Nations (UN)"
+                },
+                "US": {
+                  "text": "🇺🇸 United States (US)"
+                },
+                "UY": {
+                  "text": "🇺🇾 Uruguay (UY)"
+                },
+                "UZ": {
+                  "text": "🇺🇿 Uzbekistan (UZ)"
+                },
+                "VA": {
+                  "text": "🇻🇦 Vatican City (VA)"
+                },
+                "VC": {
+                  "text": "🇻🇨 St. Vincent & Grenadines (VC)"
+                },
+                "VD": {
+                  "text": "🇻🇩 Vietnam (VD)"
+                },
+                "VE": {
+                  "text": "🇻🇪 Venezuela (VE)"
+                },
+                "VG": {
+                  "text": "🇻🇬 British Virgin Islands (VG)"
+                },
+                "VI": {
+                  "text": "🇻🇮 U.S. Virgin Islands (VI)"
+                },
+                "VN": {
+                  "text": "🇻🇳 Vietnam (VN)"
+                },
+                "VU": {
+                  "text": "🇻🇺 Vanuatu (VU)"
+                },
+                "WF": {
+                  "text": "🇼🇫 Wallis & Futuna (WF)"
+                },
+                "WS": {
+                  "text": "🇼🇸 Samoa (WS)"
+                },
+                "XK": {
+                  "text": "🇽🇰 Kosovo (XK)"
+                },
+                "YD": {
+                  "text": "🇾🇩 Yemen (YD)"
+                },
+                "YE": {
+                  "text": "🇾🇪 Yemen (YE)"
+                },
+                "YT": {
+                  "text": "🇾🇹 Mayotte (YT)"
+                },
+                "YU": {
+                  "text": "🇾🇺 Serbia (YU)"
+                },
+                "ZA": {
+                  "text": "🇿🇦 South Africa (ZA)"
+                },
+                "ZM": {
+                  "text": "🇿🇲 Zambia (ZM)"
+                },
+                "ZR": {
+                  "text": "🇿🇷 Congo - Kinshasa (ZR)"
+                },
+                "ZW": {
+                  "text": "🇿🇼 Zimbabwe (ZW)"
+                },
+                "unknown": {
+                  "text": "🏳️ Unknown"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "sortOrder": "Descending",
-        "showLabels": false,
-        "showCommonLabels": false,
-        "prettifyLogMessage": false
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {
@@ -5106,11 +4381,1110 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{job=\"nginx\", logtype=\"error\", level=~\"$nginxlevel\", server_name=~\"$vhost|\", server_name!~\"$monvhost\"} |= \"$search\""
+          "expr": "sort_desc(topk(10, sum by (country) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} [$__range]))))",
+          "queryType": "instant"
         }
       ],
-      "description": "nginx-level problems: upstream failures, buffering warnings, TLS issues. Add 'notice' to the level filter to also see worker start/reload lines.",
-      "id": 4
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "country": "Country",
+              "Value": "Requests",
+              "Value #A": "Requests"
+            },
+            "indexByName": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "description": "GeoIP country of the client, paired with 'Top cities'. 'unknown' covers private/LAN addresses, which is everything outside real prod.",
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "Top cities",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 12,
+        "y": 51
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Country"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "AC": {
+                        "text": "🇦🇨 Ascension Island (AC)"
+                      },
+                      "AD": {
+                        "text": "🇦🇩 Andorra (AD)"
+                      },
+                      "AE": {
+                        "text": "🇦🇪 United Arab Emirates (AE)"
+                      },
+                      "AF": {
+                        "text": "🇦🇫 Afghanistan (AF)"
+                      },
+                      "AG": {
+                        "text": "🇦🇬 Antigua & Barbuda (AG)"
+                      },
+                      "AI": {
+                        "text": "🇦🇮 Anguilla (AI)"
+                      },
+                      "AL": {
+                        "text": "🇦🇱 Albania (AL)"
+                      },
+                      "AM": {
+                        "text": "🇦🇲 Armenia (AM)"
+                      },
+                      "AN": {
+                        "text": "🇦🇳 Curaçao (AN)"
+                      },
+                      "AO": {
+                        "text": "🇦🇴 Angola (AO)"
+                      },
+                      "AQ": {
+                        "text": "🇦🇶 Antarctica (AQ)"
+                      },
+                      "AR": {
+                        "text": "🇦🇷 Argentina (AR)"
+                      },
+                      "AS": {
+                        "text": "🇦🇸 American Samoa (AS)"
+                      },
+                      "AT": {
+                        "text": "🇦🇹 Austria (AT)"
+                      },
+                      "AU": {
+                        "text": "🇦🇺 Australia (AU)"
+                      },
+                      "AW": {
+                        "text": "🇦🇼 Aruba (AW)"
+                      },
+                      "AX": {
+                        "text": "🇦🇽 Åland Islands (AX)"
+                      },
+                      "AZ": {
+                        "text": "🇦🇿 Azerbaijan (AZ)"
+                      },
+                      "BA": {
+                        "text": "🇧🇦 Bosnia & Herzegovina (BA)"
+                      },
+                      "BB": {
+                        "text": "🇧🇧 Barbados (BB)"
+                      },
+                      "BD": {
+                        "text": "🇧🇩 Bangladesh (BD)"
+                      },
+                      "BE": {
+                        "text": "🇧🇪 Belgium (BE)"
+                      },
+                      "BF": {
+                        "text": "🇧🇫 Burkina Faso (BF)"
+                      },
+                      "BG": {
+                        "text": "🇧🇬 Bulgaria (BG)"
+                      },
+                      "BH": {
+                        "text": "🇧🇭 Bahrain (BH)"
+                      },
+                      "BI": {
+                        "text": "🇧🇮 Burundi (BI)"
+                      },
+                      "BJ": {
+                        "text": "🇧🇯 Benin (BJ)"
+                      },
+                      "BL": {
+                        "text": "🇧🇱 St. Barthélemy (BL)"
+                      },
+                      "BM": {
+                        "text": "🇧🇲 Bermuda (BM)"
+                      },
+                      "BN": {
+                        "text": "🇧🇳 Brunei (BN)"
+                      },
+                      "BO": {
+                        "text": "🇧🇴 Bolivia (BO)"
+                      },
+                      "BQ": {
+                        "text": "🇧🇶 Caribbean Netherlands (BQ)"
+                      },
+                      "BR": {
+                        "text": "🇧🇷 Brazil (BR)"
+                      },
+                      "BS": {
+                        "text": "🇧🇸 Bahamas (BS)"
+                      },
+                      "BT": {
+                        "text": "🇧🇹 Bhutan (BT)"
+                      },
+                      "BU": {
+                        "text": "🇧🇺 Myanmar (Burma) (BU)"
+                      },
+                      "BV": {
+                        "text": "🇧🇻 Bouvet Island (BV)"
+                      },
+                      "BW": {
+                        "text": "🇧🇼 Botswana (BW)"
+                      },
+                      "BY": {
+                        "text": "🇧🇾 Belarus (BY)"
+                      },
+                      "BZ": {
+                        "text": "🇧🇿 Belize (BZ)"
+                      },
+                      "CA": {
+                        "text": "🇨🇦 Canada (CA)"
+                      },
+                      "CC": {
+                        "text": "🇨🇨 Cocos (Keeling) Islands (CC)"
+                      },
+                      "CD": {
+                        "text": "🇨🇩 Congo - Kinshasa (CD)"
+                      },
+                      "CF": {
+                        "text": "🇨🇫 Central African Republic (CF)"
+                      },
+                      "CG": {
+                        "text": "🇨🇬 Congo - Brazzaville (CG)"
+                      },
+                      "CH": {
+                        "text": "🇨🇭 Switzerland (CH)"
+                      },
+                      "CI": {
+                        "text": "🇨🇮 Côte d’Ivoire (CI)"
+                      },
+                      "CK": {
+                        "text": "🇨🇰 Cook Islands (CK)"
+                      },
+                      "CL": {
+                        "text": "🇨🇱 Chile (CL)"
+                      },
+                      "CM": {
+                        "text": "🇨🇲 Cameroon (CM)"
+                      },
+                      "CN": {
+                        "text": "🇨🇳 China (CN)"
+                      },
+                      "CO": {
+                        "text": "🇨🇴 Colombia (CO)"
+                      },
+                      "CP": {
+                        "text": "🇨🇵 Clipperton Island (CP)"
+                      },
+                      "CQ": {
+                        "text": "🇨🇶 Sark (CQ)"
+                      },
+                      "CR": {
+                        "text": "🇨🇷 Costa Rica (CR)"
+                      },
+                      "CS": {
+                        "text": "🇨🇸 Serbia (CS)"
+                      },
+                      "CU": {
+                        "text": "🇨🇺 Cuba (CU)"
+                      },
+                      "CV": {
+                        "text": "🇨🇻 Cape Verde (CV)"
+                      },
+                      "CW": {
+                        "text": "🇨🇼 Curaçao (CW)"
+                      },
+                      "CX": {
+                        "text": "🇨🇽 Christmas Island (CX)"
+                      },
+                      "CY": {
+                        "text": "🇨🇾 Cyprus (CY)"
+                      },
+                      "CZ": {
+                        "text": "🇨🇿 Czechia (CZ)"
+                      },
+                      "DD": {
+                        "text": "🇩🇩 Germany (DD)"
+                      },
+                      "DE": {
+                        "text": "🇩🇪 Germany (DE)"
+                      },
+                      "DG": {
+                        "text": "🇩🇬 Diego Garcia (DG)"
+                      },
+                      "DJ": {
+                        "text": "🇩🇯 Djibouti (DJ)"
+                      },
+                      "DK": {
+                        "text": "🇩🇰 Denmark (DK)"
+                      },
+                      "DM": {
+                        "text": "🇩🇲 Dominica (DM)"
+                      },
+                      "DO": {
+                        "text": "🇩🇴 Dominican Republic (DO)"
+                      },
+                      "DY": {
+                        "text": "🇩🇾 Benin (DY)"
+                      },
+                      "DZ": {
+                        "text": "🇩🇿 Algeria (DZ)"
+                      },
+                      "EA": {
+                        "text": "🇪🇦 Ceuta & Melilla (EA)"
+                      },
+                      "EC": {
+                        "text": "🇪🇨 Ecuador (EC)"
+                      },
+                      "EE": {
+                        "text": "🇪🇪 Estonia (EE)"
+                      },
+                      "EG": {
+                        "text": "🇪🇬 Egypt (EG)"
+                      },
+                      "EH": {
+                        "text": "🇪🇭 Western Sahara (EH)"
+                      },
+                      "ER": {
+                        "text": "🇪🇷 Eritrea (ER)"
+                      },
+                      "ES": {
+                        "text": "🇪🇸 Spain (ES)"
+                      },
+                      "ET": {
+                        "text": "🇪🇹 Ethiopia (ET)"
+                      },
+                      "EU": {
+                        "text": "🇪🇺 European Union (EU)"
+                      },
+                      "EZ": {
+                        "text": "🇪🇿 Eurozone (EZ)"
+                      },
+                      "FI": {
+                        "text": "🇫🇮 Finland (FI)"
+                      },
+                      "FJ": {
+                        "text": "🇫🇯 Fiji (FJ)"
+                      },
+                      "FK": {
+                        "text": "🇫🇰 Falkland Islands (FK)"
+                      },
+                      "FM": {
+                        "text": "🇫🇲 Micronesia (FM)"
+                      },
+                      "FO": {
+                        "text": "🇫🇴 Faroe Islands (FO)"
+                      },
+                      "FR": {
+                        "text": "🇫🇷 France (FR)"
+                      },
+                      "FX": {
+                        "text": "🇫🇽 France (FX)"
+                      },
+                      "GA": {
+                        "text": "🇬🇦 Gabon (GA)"
+                      },
+                      "GB": {
+                        "text": "🇬🇧 United Kingdom (GB)"
+                      },
+                      "GD": {
+                        "text": "🇬🇩 Grenada (GD)"
+                      },
+                      "GE": {
+                        "text": "🇬🇪 Georgia (GE)"
+                      },
+                      "GF": {
+                        "text": "🇬🇫 French Guiana (GF)"
+                      },
+                      "GG": {
+                        "text": "🇬🇬 Guernsey (GG)"
+                      },
+                      "GH": {
+                        "text": "🇬🇭 Ghana (GH)"
+                      },
+                      "GI": {
+                        "text": "🇬🇮 Gibraltar (GI)"
+                      },
+                      "GL": {
+                        "text": "🇬🇱 Greenland (GL)"
+                      },
+                      "GM": {
+                        "text": "🇬🇲 Gambia (GM)"
+                      },
+                      "GN": {
+                        "text": "🇬🇳 Guinea (GN)"
+                      },
+                      "GP": {
+                        "text": "🇬🇵 Guadeloupe (GP)"
+                      },
+                      "GQ": {
+                        "text": "🇬🇶 Equatorial Guinea (GQ)"
+                      },
+                      "GR": {
+                        "text": "🇬🇷 Greece (GR)"
+                      },
+                      "GS": {
+                        "text": "🇬🇸 South Georgia & South Sandwich Islands (GS)"
+                      },
+                      "GT": {
+                        "text": "🇬🇹 Guatemala (GT)"
+                      },
+                      "GU": {
+                        "text": "🇬🇺 Guam (GU)"
+                      },
+                      "GW": {
+                        "text": "🇬🇼 Guinea-Bissau (GW)"
+                      },
+                      "GY": {
+                        "text": "🇬🇾 Guyana (GY)"
+                      },
+                      "HK": {
+                        "text": "🇭🇰 Hong Kong SAR China (HK)"
+                      },
+                      "HM": {
+                        "text": "🇭🇲 Heard & McDonald Islands (HM)"
+                      },
+                      "HN": {
+                        "text": "🇭🇳 Honduras (HN)"
+                      },
+                      "HR": {
+                        "text": "🇭🇷 Croatia (HR)"
+                      },
+                      "HT": {
+                        "text": "🇭🇹 Haiti (HT)"
+                      },
+                      "HU": {
+                        "text": "🇭🇺 Hungary (HU)"
+                      },
+                      "HV": {
+                        "text": "🇭🇻 Burkina Faso (HV)"
+                      },
+                      "IC": {
+                        "text": "🇮🇨 Canary Islands (IC)"
+                      },
+                      "ID": {
+                        "text": "🇮🇩 Indonesia (ID)"
+                      },
+                      "IE": {
+                        "text": "🇮🇪 Ireland (IE)"
+                      },
+                      "IL": {
+                        "text": "🇮🇱 Israel (IL)"
+                      },
+                      "IM": {
+                        "text": "🇮🇲 Isle of Man (IM)"
+                      },
+                      "IN": {
+                        "text": "🇮🇳 India (IN)"
+                      },
+                      "IO": {
+                        "text": "🇮🇴 British Indian Ocean Territory (IO)"
+                      },
+                      "IQ": {
+                        "text": "🇮🇶 Iraq (IQ)"
+                      },
+                      "IR": {
+                        "text": "🇮🇷 Iran (IR)"
+                      },
+                      "IS": {
+                        "text": "🇮🇸 Iceland (IS)"
+                      },
+                      "IT": {
+                        "text": "🇮🇹 Italy (IT)"
+                      },
+                      "JE": {
+                        "text": "🇯🇪 Jersey (JE)"
+                      },
+                      "JM": {
+                        "text": "🇯🇲 Jamaica (JM)"
+                      },
+                      "JO": {
+                        "text": "🇯🇴 Jordan (JO)"
+                      },
+                      "JP": {
+                        "text": "🇯🇵 Japan (JP)"
+                      },
+                      "KE": {
+                        "text": "🇰🇪 Kenya (KE)"
+                      },
+                      "KG": {
+                        "text": "🇰🇬 Kyrgyzstan (KG)"
+                      },
+                      "KH": {
+                        "text": "🇰🇭 Cambodia (KH)"
+                      },
+                      "KI": {
+                        "text": "🇰🇮 Kiribati (KI)"
+                      },
+                      "KM": {
+                        "text": "🇰🇲 Comoros (KM)"
+                      },
+                      "KN": {
+                        "text": "🇰🇳 St. Kitts & Nevis (KN)"
+                      },
+                      "KP": {
+                        "text": "🇰🇵 North Korea (KP)"
+                      },
+                      "KR": {
+                        "text": "🇰🇷 South Korea (KR)"
+                      },
+                      "KW": {
+                        "text": "🇰🇼 Kuwait (KW)"
+                      },
+                      "KY": {
+                        "text": "🇰🇾 Cayman Islands (KY)"
+                      },
+                      "KZ": {
+                        "text": "🇰🇿 Kazakhstan (KZ)"
+                      },
+                      "LA": {
+                        "text": "🇱🇦 Laos (LA)"
+                      },
+                      "LB": {
+                        "text": "🇱🇧 Lebanon (LB)"
+                      },
+                      "LC": {
+                        "text": "🇱🇨 St. Lucia (LC)"
+                      },
+                      "LI": {
+                        "text": "🇱🇮 Liechtenstein (LI)"
+                      },
+                      "LK": {
+                        "text": "🇱🇰 Sri Lanka (LK)"
+                      },
+                      "LR": {
+                        "text": "🇱🇷 Liberia (LR)"
+                      },
+                      "LS": {
+                        "text": "🇱🇸 Lesotho (LS)"
+                      },
+                      "LT": {
+                        "text": "🇱🇹 Lithuania (LT)"
+                      },
+                      "LU": {
+                        "text": "🇱🇺 Luxembourg (LU)"
+                      },
+                      "LV": {
+                        "text": "🇱🇻 Latvia (LV)"
+                      },
+                      "LY": {
+                        "text": "🇱🇾 Libya (LY)"
+                      },
+                      "MA": {
+                        "text": "🇲🇦 Morocco (MA)"
+                      },
+                      "MC": {
+                        "text": "🇲🇨 Monaco (MC)"
+                      },
+                      "MD": {
+                        "text": "🇲🇩 Moldova (MD)"
+                      },
+                      "ME": {
+                        "text": "🇲🇪 Montenegro (ME)"
+                      },
+                      "MF": {
+                        "text": "🇲🇫 St. Martin (MF)"
+                      },
+                      "MG": {
+                        "text": "🇲🇬 Madagascar (MG)"
+                      },
+                      "MH": {
+                        "text": "🇲🇭 Marshall Islands (MH)"
+                      },
+                      "MK": {
+                        "text": "🇲🇰 North Macedonia (MK)"
+                      },
+                      "ML": {
+                        "text": "🇲🇱 Mali (ML)"
+                      },
+                      "MM": {
+                        "text": "🇲🇲 Myanmar (Burma) (MM)"
+                      },
+                      "MN": {
+                        "text": "🇲🇳 Mongolia (MN)"
+                      },
+                      "MO": {
+                        "text": "🇲🇴 Macao SAR China (MO)"
+                      },
+                      "MP": {
+                        "text": "🇲🇵 Northern Mariana Islands (MP)"
+                      },
+                      "MQ": {
+                        "text": "🇲🇶 Martinique (MQ)"
+                      },
+                      "MR": {
+                        "text": "🇲🇷 Mauritania (MR)"
+                      },
+                      "MS": {
+                        "text": "🇲🇸 Montserrat (MS)"
+                      },
+                      "MT": {
+                        "text": "🇲🇹 Malta (MT)"
+                      },
+                      "MU": {
+                        "text": "🇲🇺 Mauritius (MU)"
+                      },
+                      "MV": {
+                        "text": "🇲🇻 Maldives (MV)"
+                      },
+                      "MW": {
+                        "text": "🇲🇼 Malawi (MW)"
+                      },
+                      "MX": {
+                        "text": "🇲🇽 Mexico (MX)"
+                      },
+                      "MY": {
+                        "text": "🇲🇾 Malaysia (MY)"
+                      },
+                      "MZ": {
+                        "text": "🇲🇿 Mozambique (MZ)"
+                      },
+                      "NA": {
+                        "text": "🇳🇦 Namibia (NA)"
+                      },
+                      "NC": {
+                        "text": "🇳🇨 New Caledonia (NC)"
+                      },
+                      "NE": {
+                        "text": "🇳🇪 Niger (NE)"
+                      },
+                      "NF": {
+                        "text": "🇳🇫 Norfolk Island (NF)"
+                      },
+                      "NG": {
+                        "text": "🇳🇬 Nigeria (NG)"
+                      },
+                      "NH": {
+                        "text": "🇳🇭 Vanuatu (NH)"
+                      },
+                      "NI": {
+                        "text": "🇳🇮 Nicaragua (NI)"
+                      },
+                      "NL": {
+                        "text": "🇳🇱 Netherlands (NL)"
+                      },
+                      "NO": {
+                        "text": "🇳🇴 Norway (NO)"
+                      },
+                      "NP": {
+                        "text": "🇳🇵 Nepal (NP)"
+                      },
+                      "NR": {
+                        "text": "🇳🇷 Nauru (NR)"
+                      },
+                      "NU": {
+                        "text": "🇳🇺 Niue (NU)"
+                      },
+                      "NZ": {
+                        "text": "🇳🇿 New Zealand (NZ)"
+                      },
+                      "OM": {
+                        "text": "🇴🇲 Oman (OM)"
+                      },
+                      "PA": {
+                        "text": "🇵🇦 Panama (PA)"
+                      },
+                      "PE": {
+                        "text": "🇵🇪 Peru (PE)"
+                      },
+                      "PF": {
+                        "text": "🇵🇫 French Polynesia (PF)"
+                      },
+                      "PG": {
+                        "text": "🇵🇬 Papua New Guinea (PG)"
+                      },
+                      "PH": {
+                        "text": "🇵🇭 Philippines (PH)"
+                      },
+                      "PK": {
+                        "text": "🇵🇰 Pakistan (PK)"
+                      },
+                      "PL": {
+                        "text": "🇵🇱 Poland (PL)"
+                      },
+                      "PM": {
+                        "text": "🇵🇲 St. Pierre & Miquelon (PM)"
+                      },
+                      "PN": {
+                        "text": "🇵🇳 Pitcairn Islands (PN)"
+                      },
+                      "PR": {
+                        "text": "🇵🇷 Puerto Rico (PR)"
+                      },
+                      "PS": {
+                        "text": "🇵🇸 Palestinian Territories (PS)"
+                      },
+                      "PT": {
+                        "text": "🇵🇹 Portugal (PT)"
+                      },
+                      "PW": {
+                        "text": "🇵🇼 Palau (PW)"
+                      },
+                      "PY": {
+                        "text": "🇵🇾 Paraguay (PY)"
+                      },
+                      "QA": {
+                        "text": "🇶🇦 Qatar (QA)"
+                      },
+                      "RE": {
+                        "text": "🇷🇪 Réunion (RE)"
+                      },
+                      "RH": {
+                        "text": "🇷🇭 Zimbabwe (RH)"
+                      },
+                      "RO": {
+                        "text": "🇷🇴 Romania (RO)"
+                      },
+                      "RS": {
+                        "text": "🇷🇸 Serbia (RS)"
+                      },
+                      "RU": {
+                        "text": "🇷🇺 Russia (RU)"
+                      },
+                      "RW": {
+                        "text": "🇷🇼 Rwanda (RW)"
+                      },
+                      "SA": {
+                        "text": "🇸🇦 Saudi Arabia (SA)"
+                      },
+                      "SB": {
+                        "text": "🇸🇧 Solomon Islands (SB)"
+                      },
+                      "SC": {
+                        "text": "🇸🇨 Seychelles (SC)"
+                      },
+                      "SD": {
+                        "text": "🇸🇩 Sudan (SD)"
+                      },
+                      "SE": {
+                        "text": "🇸🇪 Sweden (SE)"
+                      },
+                      "SG": {
+                        "text": "🇸🇬 Singapore (SG)"
+                      },
+                      "SH": {
+                        "text": "🇸🇭 St. Helena (SH)"
+                      },
+                      "SI": {
+                        "text": "🇸🇮 Slovenia (SI)"
+                      },
+                      "SJ": {
+                        "text": "🇸🇯 Svalbard & Jan Mayen (SJ)"
+                      },
+                      "SK": {
+                        "text": "🇸🇰 Slovakia (SK)"
+                      },
+                      "SL": {
+                        "text": "🇸🇱 Sierra Leone (SL)"
+                      },
+                      "SM": {
+                        "text": "🇸🇲 San Marino (SM)"
+                      },
+                      "SN": {
+                        "text": "🇸🇳 Senegal (SN)"
+                      },
+                      "SO": {
+                        "text": "🇸🇴 Somalia (SO)"
+                      },
+                      "SR": {
+                        "text": "🇸🇷 Suriname (SR)"
+                      },
+                      "SS": {
+                        "text": "🇸🇸 South Sudan (SS)"
+                      },
+                      "ST": {
+                        "text": "🇸🇹 São Tomé & Príncipe (ST)"
+                      },
+                      "SU": {
+                        "text": "🇸🇺 Russia (SU)"
+                      },
+                      "SV": {
+                        "text": "🇸🇻 El Salvador (SV)"
+                      },
+                      "SX": {
+                        "text": "🇸🇽 Sint Maarten (SX)"
+                      },
+                      "SY": {
+                        "text": "🇸🇾 Syria (SY)"
+                      },
+                      "SZ": {
+                        "text": "🇸🇿 Eswatini (SZ)"
+                      },
+                      "TA": {
+                        "text": "🇹🇦 Tristan da Cunha (TA)"
+                      },
+                      "TC": {
+                        "text": "🇹🇨 Turks & Caicos Islands (TC)"
+                      },
+                      "TD": {
+                        "text": "🇹🇩 Chad (TD)"
+                      },
+                      "TF": {
+                        "text": "🇹🇫 French Southern Territories (TF)"
+                      },
+                      "TG": {
+                        "text": "🇹🇬 Togo (TG)"
+                      },
+                      "TH": {
+                        "text": "🇹🇭 Thailand (TH)"
+                      },
+                      "TJ": {
+                        "text": "🇹🇯 Tajikistan (TJ)"
+                      },
+                      "TK": {
+                        "text": "🇹🇰 Tokelau (TK)"
+                      },
+                      "TL": {
+                        "text": "🇹🇱 Timor-Leste (TL)"
+                      },
+                      "TM": {
+                        "text": "🇹🇲 Turkmenistan (TM)"
+                      },
+                      "TN": {
+                        "text": "🇹🇳 Tunisia (TN)"
+                      },
+                      "TO": {
+                        "text": "🇹🇴 Tonga (TO)"
+                      },
+                      "TP": {
+                        "text": "🇹🇵 Timor-Leste (TP)"
+                      },
+                      "TR": {
+                        "text": "🇹🇷 Türkiye (TR)"
+                      },
+                      "TT": {
+                        "text": "🇹🇹 Trinidad & Tobago (TT)"
+                      },
+                      "TV": {
+                        "text": "🇹🇻 Tuvalu (TV)"
+                      },
+                      "TW": {
+                        "text": "🇹🇼 Taiwan (TW)"
+                      },
+                      "TZ": {
+                        "text": "🇹🇿 Tanzania (TZ)"
+                      },
+                      "UA": {
+                        "text": "🇺🇦 Ukraine (UA)"
+                      },
+                      "UG": {
+                        "text": "🇺🇬 Uganda (UG)"
+                      },
+                      "UK": {
+                        "text": "🇺🇰 United Kingdom (UK)"
+                      },
+                      "UM": {
+                        "text": "🇺🇲 U.S. Outlying Islands (UM)"
+                      },
+                      "UN": {
+                        "text": "🇺🇳 United Nations (UN)"
+                      },
+                      "US": {
+                        "text": "🇺🇸 United States (US)"
+                      },
+                      "UY": {
+                        "text": "🇺🇾 Uruguay (UY)"
+                      },
+                      "UZ": {
+                        "text": "🇺🇿 Uzbekistan (UZ)"
+                      },
+                      "VA": {
+                        "text": "🇻🇦 Vatican City (VA)"
+                      },
+                      "VC": {
+                        "text": "🇻🇨 St. Vincent & Grenadines (VC)"
+                      },
+                      "VD": {
+                        "text": "🇻🇩 Vietnam (VD)"
+                      },
+                      "VE": {
+                        "text": "🇻🇪 Venezuela (VE)"
+                      },
+                      "VG": {
+                        "text": "🇻🇬 British Virgin Islands (VG)"
+                      },
+                      "VI": {
+                        "text": "🇻🇮 U.S. Virgin Islands (VI)"
+                      },
+                      "VN": {
+                        "text": "🇻🇳 Vietnam (VN)"
+                      },
+                      "VU": {
+                        "text": "🇻🇺 Vanuatu (VU)"
+                      },
+                      "WF": {
+                        "text": "🇼🇫 Wallis & Futuna (WF)"
+                      },
+                      "WS": {
+                        "text": "🇼🇸 Samoa (WS)"
+                      },
+                      "XK": {
+                        "text": "🇽🇰 Kosovo (XK)"
+                      },
+                      "YD": {
+                        "text": "🇾🇩 Yemen (YD)"
+                      },
+                      "YE": {
+                        "text": "🇾🇪 Yemen (YE)"
+                      },
+                      "YT": {
+                        "text": "🇾🇹 Mayotte (YT)"
+                      },
+                      "YU": {
+                        "text": "🇾🇺 Serbia (YU)"
+                      },
+                      "ZA": {
+                        "text": "🇿🇦 South Africa (ZA)"
+                      },
+                      "ZM": {
+                        "text": "🇿🇲 Zambia (ZM)"
+                      },
+                      "ZR": {
+                        "text": "🇿🇷 Congo - Kinshasa (ZR)"
+                      },
+                      "ZW": {
+                        "text": "🇿🇼 Zimbabwe (ZW)"
+                      },
+                      "unknown": {
+                        "text": "🏳️ Unknown"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sort_desc(topk(10, sum by (country, city) (count_over_time({job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} | regexp `\"geoip_city\": \"(?P<city>[^\"]*)\"` | label_format city=`{{ if .city }}{{ .city }}{{ else }}unknown{{ end }}` [$__range]))))",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "city": "City",
+              "country": "Country",
+              "Value": "Requests",
+              "Value #A": "Requests"
+            },
+            "indexByName": {
+              "city": 0,
+              "country": 1,
+              "Value": 2,
+              "Value #A": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "description": "GeoIP city of the client, drilling down on 'Top countries'. Captured at query time rather than as a Loki label, since city is high-cardinality. 'unknown' is expected for a large share of traffic - GeoLite2 city coverage is much thinner than country coverage, especially for IPv6 and mobile ranges.",
+      "id": 109
+    },
+    {
+      "type": "row",
+      "title": "Logs",
+      "id": 117,
+      "collapsed": true,
+      "panels": [
+        {
+          "type": "logs",
+          "title": "nginx access log",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 63
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"nginx\", logtype=\"access\", server_name=~\"$vhost\", server_name!~\"$monvhost\", http_host=~\"$host\"} |= \"$search\" | json | line_format \"{{.remote_addr}} {{.request_method}} {{.http_host}}{{.request_uri}} -> {{.status}} ({{.request_time}}s, {{.body_bytes_sent}}b) {{.http_user_agent}}\""
+            }
+          ],
+          "description": "One line per request. Expand a line to see every JSON field.",
+          "id": 3
+        },
+        {
+          "type": "logs",
+          "title": "nginx error log",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 75
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "sortOrder": "Descending",
+            "showLabels": false,
+            "showCommonLabels": false,
+            "prettifyLogMessage": false
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"nginx\", logtype=\"error\", level=~\"$nginxlevel\", server_name=~\"$vhost|\", server_name!~\"$monvhost\"} |= \"$search\""
+            }
+          ],
+          "description": "nginx-level problems: upstream failures, buffering warnings, TLS issues. Add 'notice' to the level filter to also see worker start/reload lines.",
+          "id": 4
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 62
+      }
     }
   ]
 }

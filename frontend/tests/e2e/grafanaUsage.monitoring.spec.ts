@@ -95,9 +95,9 @@ test.describe('grafana usage dashboard', () => {
     ['Sent 24h', 'A', () => business('shareframe_sent_images_sent_24h')],
     ['Images stored', 'A', () => business('shareframe_images_total')],
     ['Frames', 'A', () => business('shareframe_frames_registered')],
-    ['Uploads and deliveries per day', 'A', () => business('shareframe_images_uploaded_24h')],
-    ['Uploads and deliveries per day', 'B', () => business('shareframe_sent_images_sent_24h')],
-    ['Uploads and deliveries per day', 'C', () => business('shareframe_users_joined_24h')],
+    ['Uploads per day', 'A', () => business('shareframe_images_uploaded_24h')],
+    ['Deliveries per day', 'A', () => business('shareframe_sent_images_sent_24h')],
+    ['New users per day', 'A', () => business('shareframe_users_joined_24h')],
     ['Sent images by state', 'A', () => business('shareframe_sent_images_total')],
     ['Sent images by state', 'B', () => business('shareframe_sent_images_scheduled')],
     [
@@ -130,7 +130,7 @@ test.describe('grafana usage dashboard', () => {
     expect(commands.length).toBeGreaterThan(0);
     for (const { labels, value } of commands) {
       await expect
-        .poll(() => panelNumber(dashboard, 'Frame commands (24h)', { labels: { status: labels.status } }), BUSINESS_SCRAPE)
+        .poll(() => panelNumber(dashboard, 'Frame commands per day', { labels: { status: labels.status } }), BUSINESS_SCRAPE)
         .toBe(value);
     }
   });

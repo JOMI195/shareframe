@@ -25,14 +25,20 @@ export const defaultVariables = (variables: TemplateVariable[]): Variables => {
   return resolved;
 };
 
+/** Grafana writes a step in its largest whole unit, and Loki does not parse every unit everywhere. */
+const step = (secs: number) => {
+  const [unit, size] = ([['d', 86_400], ['h', 3_600], ['m', 60]] as const).find(([, size]) => secs % size === 0) ?? ['s', 1];
+  return `${secs / size}${unit}`;
+};
+
 export const builtinVariables = (rangeSecs: number, intervalSecs = 60): Variables => ({
   __range: `${rangeSecs}s`,
   __range_s: String(rangeSecs),
   __range_ms: String(rangeSecs * 1000),
-  __interval: `${intervalSecs}s`,
+  __interval: step(intervalSecs),
   __interval_ms: String(intervalSecs * 1000),
-  __rate_interval: `${intervalSecs * 4}s`,
-  __auto: `${intervalSecs}s`,
+  __rate_interval: step(intervalSecs * 4),
+  __auto: step(intervalSecs),
 });
 
 /** Fails on anything left unresolved, so a new dashboard variable cannot slip through as a literal. */
