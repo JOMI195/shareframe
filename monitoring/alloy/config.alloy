@@ -76,6 +76,18 @@ loki.process "containers" {
 		}
 	}
 
+	// Boot lines are kept longer than other logs (retention_stream in loki-config.yml).
+	// The strict shape keeps a frame from storing arbitrary text for that long.
+	stage.match {
+		selector = `{job="backend", logger="frames.telemetry"} |~ "\"kind\": \"event\", \"serial_number\": \"[^\"]+\", \"seq\": [0-9]{1,10}, \"time\": \"[^\"]{1,40}\", \"source\": \"boot\", \"message\": \"version=[^\"]{1,200}\"}$"`
+
+		stage.static_labels {
+			values = {
+				event = "boot",
+			}
+		}
+	}
+
 	// Frame heartbeat bodies carry the fleet telemetry the Frames dashboard reads.
 	stage.match {
 		selector = `{job="backend"} |= "log - " |= "serial_number"`
