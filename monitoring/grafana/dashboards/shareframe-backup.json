@@ -101,7 +101,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -118,7 +118,7 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
         "y": 0
@@ -189,7 +189,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -206,7 +206,7 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
         "y": 0
@@ -268,7 +268,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -285,7 +285,7 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
         "y": 0
@@ -357,7 +357,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -374,7 +374,7 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
         "y": 0
@@ -427,7 +427,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -444,10 +444,10 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
-        "y": 3
+        "y": 2
       },
       "id": 4
     },
@@ -496,7 +496,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -513,10 +513,10 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
-        "y": 3
+        "y": 2
       },
       "id": 5
     },
@@ -565,7 +565,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -582,10 +582,10 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
-        "y": 3
+        "y": 2
       },
       "id": 6
     },
@@ -634,7 +634,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -651,10 +651,10 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
-        "y": 3
+        "y": 2
       },
       "id": 7
     },
@@ -667,7 +667,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 6
+        "y": 4
       },
       "id": 101
     },
@@ -683,7 +683,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 7
+        "y": 5
       },
       "fieldConfig": {
         "defaults": {
@@ -751,7 +751,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 7
+        "y": 5
       },
       "fieldConfig": {
         "defaults": {
@@ -819,7 +819,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 15
+        "y": 13
       },
       "fieldConfig": {
         "defaults": {
@@ -887,7 +887,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 15
+        "y": 13
       },
       "fieldConfig": {
         "defaults": {
@@ -955,7 +955,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 15
+        "y": 13
       },
       "fieldConfig": {
         "defaults": {
@@ -1020,7 +1020,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 21
       },
       "id": 102
     },
@@ -1036,7 +1036,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 24
+        "y": 22
       },
       "fieldConfig": {
         "defaults": {
@@ -1124,7 +1124,7 @@
             "h": 14,
             "w": 24,
             "x": 0,
-            "y": 32
+            "y": 30
           },
           "options": {
             "showTime": true,
@@ -1154,7 +1154,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 29
       },
       "id": 103
     }

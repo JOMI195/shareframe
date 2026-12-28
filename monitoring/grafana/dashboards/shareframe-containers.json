@@ -86,7 +86,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
         "y": 0
@@ -128,7 +128,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -152,7 +152,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
         "y": 0
@@ -197,7 +197,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -221,7 +221,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
         "y": 0
@@ -266,7 +266,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -290,7 +290,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
         "y": 0
@@ -339,7 +339,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -363,10 +363,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
-        "y": 3
+        "y": 2
       },
       "fieldConfig": {
         "defaults": {
@@ -413,7 +413,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -437,10 +437,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
-        "y": 3
+        "y": 2
       },
       "fieldConfig": {
         "defaults": {
@@ -479,7 +479,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -503,10 +503,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
-        "y": 3
+        "y": 2
       },
       "fieldConfig": {
         "defaults": {
@@ -546,7 +546,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -571,10 +571,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
-        "y": 3
+        "y": 2
       },
       "fieldConfig": {
         "defaults": {
@@ -617,7 +617,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -643,7 +643,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 6
+        "y": 4
       },
       "id": 301
     },
@@ -658,7 +658,7 @@
         "h": 18,
         "w": 24,
         "x": 0,
-        "y": 7
+        "y": 5
       },
       "fieldConfig": {
         "defaults": {
@@ -858,6 +858,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
               }
             ]
           },
@@ -899,7 +903,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 165
+                "value": 150
               }
             ]
           },
@@ -909,10 +913,6 @@
               "options": "State"
             },
             "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
-              },
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -952,6 +952,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -960,12 +964,7 @@
               "id": "byName",
               "options": "Health"
             },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 95
-              }
-            ]
+            "properties": []
           },
           {
             "matcher": {
@@ -1187,10 +1186,10 @@
               "container_name": 0,
               "container_status": 1,
               "Value #B": 2,
-              "Value #H": 3,
-              "Value #A": 4,
-              "Value #C": 5,
-              "Value #D": 6,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #H": 5,
+              "Value #A": 6,
               "Value #E": 7,
               "Value #F": 8,
               "Value #G": 9
@@ -1210,7 +1209,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 23
       },
       "id": 302
     },
@@ -1225,7 +1224,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 26
+        "y": 24
       },
       "fieldConfig": {
         "defaults": {
@@ -1292,7 +1291,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 26
+        "y": 24
       },
       "fieldConfig": {
         "defaults": {
@@ -1356,7 +1355,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 32
       },
       "id": 311
     },
@@ -1368,10 +1367,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 35
+        "y": 33
       },
       "fieldConfig": {
         "defaults": {
@@ -1405,14 +1404,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Last *",
-          "sortDesc": true,
-          "width": 280
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1437,10 +1435,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 35
+        "y": 33
       },
       "fieldConfig": {
         "defaults": {
@@ -1474,14 +1472,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Last *",
-          "sortDesc": true,
-          "width": 280
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1506,10 +1503,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 44
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1545,14 +1542,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Last *",
-          "sortDesc": true,
-          "width": 280
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1577,10 +1573,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 44
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1628,14 +1624,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Max",
-          "sortDesc": true,
-          "width": 300
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1669,7 +1664,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 24,
         "x": 0,
         "y": 53
@@ -1720,14 +1715,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Max",
-          "sortDesc": true,
-          "width": 300
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1762,7 +1756,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 61
+        "y": 63
       },
       "id": 314
     },
@@ -1774,10 +1768,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 62
+        "y": 64
       },
       "fieldConfig": {
         "defaults": {
@@ -1811,14 +1805,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Last *",
-          "sortDesc": true,
-          "width": 280
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1844,10 +1837,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 9,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 62
+        "y": 64
       },
       "fieldConfig": {
         "defaults": {
@@ -1881,14 +1874,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Last *",
-          "sortDesc": true,
-          "width": 280
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1915,7 +1907,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 71
+        "y": 74
       },
       "panels": [
         {
@@ -1929,7 +1921,7 @@
             "h": 18,
             "w": 24,
             "x": 0,
-            "y": 72
+            "y": 75
           },
           "options": {
             "showTime": true,
