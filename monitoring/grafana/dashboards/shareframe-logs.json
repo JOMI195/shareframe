@@ -138,7 +138,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
         "y": 0
@@ -181,7 +181,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -206,7 +206,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
         "y": 0
@@ -252,7 +252,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -277,7 +277,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
         "y": 0
@@ -327,7 +327,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -351,7 +351,7 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
         "y": 0
@@ -396,7 +396,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -421,7 +421,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 3
+        "y": 2
       },
       "id": 5
     },
@@ -443,7 +443,7 @@
             "drawStyle": "line",
             "lineWidth": 0,
             "fillOpacity": 70,
-            "gradientMode": "opacity",
+            "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 5,
             "spanNulls": false,
@@ -550,7 +550,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 4
+        "y": 3
       },
       "id": 6,
       "interval": "2m"
@@ -681,7 +681,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 4
+        "y": 3
       },
       "id": 7,
       "interval": "2m"
@@ -756,7 +756,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 4
+        "y": 3
       },
       "id": 8,
       "interval": "2m"
@@ -829,7 +829,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 12
+        "y": 11
       },
       "id": 9,
       "interval": "2m"
@@ -902,7 +902,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 12
+        "y": 11
       },
       "id": 10,
       "interval": "2m"
@@ -972,7 +972,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 12
+        "y": 11
       },
       "id": 11,
       "interval": "2m"
@@ -1061,7 +1061,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 12
+        "y": 11
       },
       "id": 27,
       "interval": "2m"
@@ -1075,7 +1075,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 20
+        "y": 19
       },
       "id": 12
     },
@@ -1119,6 +1119,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 130
               }
             ]
           },
@@ -1135,6 +1139,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 130
               }
             ]
           },
@@ -1165,6 +1173,10 @@
                     }
                   ]
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 125
               }
             ]
           },
@@ -1187,8 +1199,35 @@
             },
             "properties": [
               {
+                "id": "custom.minWidth",
+                "value": 200
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^\\w+\\.tasks\\.(.*)$",
+                      "result": {
+                        "text": "$1",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Runs 24h"
+            },
+            "properties": [
+              {
                 "id": "custom.width",
-                "value": 570
+                "value": 100
               }
             ]
           }
@@ -1282,10 +1321,10 @@
             },
             "indexByName": {
               "task": 0,
-              "Value #A": 1,
-              "Value #B": 2,
+              "Value #D": 1,
+              "Value #A": 2,
               "Value #C": 3,
-              "Value #D": 4
+              "Value #B": 4
             }
           }
         }
@@ -1294,7 +1333,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 20
       },
       "id": 13
     },
@@ -1379,7 +1418,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 29
+        "y": 28
       },
       "id": 14
     },
@@ -1459,7 +1498,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 29
+        "y": 28
       },
       "id": 15
     },
@@ -1530,7 +1569,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 29
+        "y": 28
       },
       "id": 16,
       "interval": "2m"
@@ -1567,7 +1606,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 35
       },
       "id": 17
     },
@@ -1580,7 +1619,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 42
       },
       "id": 18
     },
@@ -1592,10 +1631,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 44
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1690,14 +1729,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Max",
-          "sortDesc": true,
-          "width": 300
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1723,10 +1761,10 @@
         "uid": "loki"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 44
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1821,14 +1859,13 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
             "max"
           ],
           "sortBy": "Max",
-          "sortDesc": true,
-          "width": 300
+          "sortDesc": true
         }
       },
       "targets": [
@@ -1855,7 +1892,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 53
       },
       "panels": [
         {
@@ -1869,7 +1906,7 @@
             "h": 18,
             "w": 24,
             "x": 0,
-            "y": 53
+            "y": 54
           },
           "options": {
             "showTime": true,

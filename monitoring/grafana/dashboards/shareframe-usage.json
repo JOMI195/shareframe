@@ -82,7 +82,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -99,12 +99,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
         "y": 0
       },
-      "id": 1
+      "id": 1,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -151,7 +152,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -168,12 +169,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
         "y": 0
       },
-      "id": 2
+      "id": 2,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -220,7 +222,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -237,12 +239,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
         "y": 0
       },
-      "id": 3
+      "id": 3,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -289,7 +292,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -306,12 +309,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
         "y": 0
       },
-      "id": 4
+      "id": 4,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -358,7 +362,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -375,12 +379,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 0,
-        "y": 3
+        "y": 2
       },
-      "id": 5
+      "id": 5,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -427,7 +432,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -444,12 +449,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 6,
-        "y": 3
+        "y": 2
       },
-      "id": 6
+      "id": 6,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -496,7 +502,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -513,12 +519,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
-        "y": 3
+        "y": 2
       },
-      "id": 7
+      "id": 7,
+      "maxDataPoints": 1500
     },
     {
       "type": "stat",
@@ -565,7 +572,7 @@
         "showPercentChange": false,
         "percentChangeColorMode": "standard",
         "text": {
-          "valueSize": 34
+          "valueSize": 22
         }
       },
       "targets": [
@@ -582,12 +589,13 @@
         }
       ],
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
-        "y": 3
+        "y": 2
       },
-      "id": 8
+      "id": 8,
+      "maxDataPoints": 1500
     },
     {
       "type": "row",
@@ -598,7 +606,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 6
+        "y": 4
       },
       "id": 9
     },
@@ -672,7 +680,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 7
+        "y": 5
       },
       "id": 11,
       "interval": "1d"
@@ -747,7 +755,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 7
+        "y": 5
       },
       "id": 20,
       "interval": "1d"
@@ -822,7 +830,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 7
+        "y": 5
       },
       "id": 21,
       "interval": "1d"
@@ -938,7 +946,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 15
+        "y": 13
       },
       "id": 10
     },
@@ -1087,7 +1095,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 15
+        "y": 13
       },
       "id": 15,
       "interval": "1d"
@@ -1201,7 +1209,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 21
       },
       "description": "Delivered and scheduled sent images; total is both together.",
       "targets": [
@@ -1343,7 +1351,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 21
       },
       "description": "Delivered sent images split into still shown on the frames and expired or deactivated.",
       "targets": [
@@ -1512,7 +1520,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 21
       },
       "id": 14
     }
